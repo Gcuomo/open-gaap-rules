@@ -16,6 +16,8 @@ from open_gaap_rules.paths import (
     get_engine_paths,
     get_engine_root,
     get_engine_version,
+    get_knowledge_dir,
+    get_metadata_dir,
     get_rego_dir,
     get_schemas_dir,
 )
@@ -34,6 +36,8 @@ __all__ = [
     "get_engine_paths",
     "get_engine_root",
     "get_engine_version",
+    "get_knowledge_dir",
+    "get_metadata_dir",
     "get_rego_dir",
     "get_schemas_dir",
     "resolve_opa_command",

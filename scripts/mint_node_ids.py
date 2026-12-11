@@ -1,0 +1,398 @@
+"""Idempotent Immutable Node Index Minter for open-gaap-rules.
+
+Mints permanent, never-reused ``ASC606-{R|B|G|H|L}xxx`` identifiers across all
+non-leaf nodes (Root, Branches, Rego Gates, Pass-2 Handoffs) and all schema
+leaves in ``schemas/asc606_contract_core.schema.json`` and
+``schemas/asc606_mod_primitives.schema.json``.
+
+Guarantees:
+- Existing ``x-node-id`` annotations and registry entries are NEVER mutated or reused.
+- Newly discovered unindexed leaves receive sequential ``ASC606-Lxxxx`` IDs and
+  increment monotonic ``next_sequence``.
+- Derived ``canonical_path`` and metadata fields stay synced in
+  ``metadata/asc606_node_index.json`` and are validated against
+  ``schemas/node_index.schema.json``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any, Mapping
+
+from jsonschema import Draft202012Validator
+
+from open_gaap_rules.paths import get_engine_paths
+from open_gaap_rules.topology import (
+    BRANCH_SPECS,
+    HANDOFF_TO_GATE,
+    REGO_MODULE_TO_GATE,
+    ROOT_ASC_POINTERS,
+    ROOT_CANONICAL_PATH,
+    ROOT_LABEL,
+    ROOT_PACKAGE,
+    derive_unique_leaf_canonical_path,
+    human_label,
+    route_leaf_to_gate_path,
+    sanitize_segment,
+    scan_rego_metadata,
+)
+from open_gaap_rules.verifiers.evidence_checklist import LEAF_REF_DEFS
+from open_gaap_rules.verifiers.irac_verifier import GATE_ALLOWED_VERDICTS
+
+NODE_INDEX_SCHEMA_VERSION = "1.0.0"
+NAMESPACE = "ASC606"
+
+
+def _format_id(kind: str, seq: int) -> str:
+    width = 4 if kind == "L" else 3
+    return f"{NAMESPACE}-{kind}{seq:0{width}d}"
+
+
+def _walk_schema_leaf_dicts(
+    node: dict[str, Any],
+    defs: dict[str, Any],
+    *,
+    prefix: str,
+    out: list[tuple[str, str, dict[str, Any]]],
+) -> None:
+    """Walk schema properties deterministically, returning (json_path, prop_name, prop_dict)."""
+    if "$ref" in node:
+        ref = str(node["$ref"])
+        if ref.startswith("#/$defs/"):
+            target_name = ref.split("/")[-1]
+            if target_name in LEAF_REF_DEFS:
+                return
+            _walk_schema_leaf_dicts(defs[target_name], defs, prefix=prefix, out=out)
+        return
+
+    props = node.get("properties")
+    if not isinstance(props, dict):
+        return
+
+    for prop_name in sorted(props.keys()):
+        prop_schema = props[prop_name]
+        if not isinstance(prop_schema, dict):
+            continue
+        path = f"{prefix}/{prop_name}"
+        ref = prop_schema.get("$ref")
+        is_leaf_ref = isinstance(ref, str) and ref.split("/")[-1] in LEAF_REF_DEFS
+
+        if isinstance(ref, str) and not is_leaf_ref:
+            _walk_schema_leaf_dicts(prop_schema, defs, prefix=path, out=out)
+        elif prop_schema.get("type") == "object" and "properties" in prop_schema:
+            _walk_schema_leaf_dicts(prop_schema, defs, prefix=path, out=out)
+        elif (
+            prop_schema.get("type") == "array"
+            and isinstance(prop_schema.get("items"), dict)
+            and (
+                "$ref" in prop_schema["items"]
+                or prop_schema["items"].get("type") == "object"
+            )
+        ):
+            _walk_schema_leaf_dicts(prop_schema["items"], defs, prefix=f"{path}[]", out=out)
+        else:
+            out.append((path, prop_name, prop_schema))
+
+
+def _load_existing_index(index_path: Path) -> dict[str, Any]:
+    if not index_path.exists():
+        return {
+            "schema_version": NODE_INDEX_SCHEMA_VERSION,
+            "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+            "namespace": NAMESPACE,
+            "next_sequence": {"R": 1, "B": 1, "G": 1, "L": 1, "H": 1},
+            "nodes": [],
+            "leaves": [],
+        }
+    return json.loads(index_path.read_text(encoding="utf-8"))
+
+
+def _allocate_id(kind: str, next_seq: dict[str, int], used_ids: set[str]) -> str:
+    seq = int(next_seq[kind])
+    while True:
+        candidate = _format_id(kind, seq)
+        seq += 1
+        if candidate not in used_ids:
+            next_seq[kind] = seq
+            used_ids.add(candidate)
+            return candidate
+
+
+def mint_node_ids(*, dry_run: bool = False) -> dict[str, Any]:
+    """Mint or sync permanent ASC606-* IDs across schemas and metadata/asc606_node_index.json."""
+    paths = get_engine_paths()
+    existing = _load_existing_index(paths.node_index_path)
+    next_seq: dict[str, int] = dict(existing["next_sequence"])
+    rego_meta = scan_rego_metadata(paths.rego_dir)
+
+    # Index existing non-leaf records by canonical_path and node_id (never reuse IDs!)
+    existing_nodes_by_path: dict[str, dict[str, Any]] = {}
+    existing_nodes_by_id: dict[str, dict[str, Any]] = {}
+    used_ids: set[str] = set()
+    for rec in existing.get("nodes", []):
+        nid = str(rec["node_id"])
+        used_ids.add(nid)
+        existing_nodes_by_id[nid] = rec
+        if rec.get("status") == "ACTIVE":
+            existing_nodes_by_path[str(rec["canonical_path"])] = rec
+
+    existing_leaves_by_key: dict[tuple[str, str], dict[str, Any]] = {}
+    existing_leaves_by_id: dict[str, dict[str, Any]] = {}
+    for rec in existing.get("leaves", []):
+        nid = str(rec["node_id"])
+        used_ids.add(nid)
+        existing_leaves_by_id[nid] = rec
+        if rec.get("status") == "ACTIVE":
+            existing_leaves_by_key[(str(rec["schema_file"]), str(rec["json_path"]))] = rec
+
+    # ------------------------------------------------------------------
+    # 1. Mint / Sync Non-Leaf Nodes: ROOT -> BRANCH -> GATE -> HANDOFF
+    # ------------------------------------------------------------------
+    new_nodes: list[dict[str, Any]] = []
+    id_by_canonical_path: dict[str, str] = {}
+    active_non_leaf_ids: set[str] = set()
+    display_counter = 1
+
+    def _upsert_node(
+        *,
+        kind: str,
+        node_type: str,
+        canonical_path: str,
+        label: str,
+        parent_id: str | None,
+        rego_package: str | None,
+        bare_asc_pointers: list[str],
+    ) -> str:
+        nonlocal display_counter
+        prev = existing_nodes_by_path.get(canonical_path)
+        if prev is not None:
+            nid = str(prev["node_id"])
+            superseded_by = list(prev.get("superseded_by", []))
+        else:
+            nid = _allocate_id(kind, next_seq, used_ids)
+            superseded_by = []
+
+        rec = {
+            "node_id": nid,
+            "node_type": node_type,
+            "label": label,
+            "parent_id": parent_id,
+            "canonical_path": canonical_path,
+            "rego_package": rego_package,
+            "bare_asc_pointers": bare_asc_pointers,
+            "display_order": display_counter,
+            "status": "ACTIVE",
+            "superseded_by": superseded_by,
+        }
+        display_counter += 1
+        new_nodes.append(rec)
+        id_by_canonical_path[canonical_path] = nid
+        active_non_leaf_ids.add(nid)
+        return nid
+
+    # Root (1)
+    root_id = _upsert_node(
+        kind="R",
+        node_type="ROOT",
+        canonical_path=ROOT_CANONICAL_PATH,
+        label=ROOT_LABEL,
+        parent_id=None,
+        rego_package=ROOT_PACKAGE,
+        bare_asc_pointers=list(ROOT_ASC_POINTERS),
+    )
+
+    # Branches (7)
+    for branch_path, branch_label, branch_pkg in BRANCH_SPECS:
+        _upsert_node(
+            kind="B",
+            node_type="BRANCH",
+            canonical_path=branch_path,
+            label=branch_label,
+            parent_id=root_id,
+            rego_package=branch_pkg,
+            bare_asc_pointers=[],
+        )
+
+    # Gates (29)
+    for stem, (branch_path, gate_path, gate_label) in REGO_MODULE_TO_GATE.items():
+        rm = rego_meta.get(stem, {})
+        _upsert_node(
+            kind="G",
+            node_type="GATE",
+            canonical_path=gate_path,
+            label=gate_label,
+            parent_id=id_by_canonical_path[branch_path],
+            rego_package=rm.get("rego_package"),
+            bare_asc_pointers=list(rm.get("bare_asc_pointers", [])),
+        )
+
+    # Handoffs (24)
+    for handoff_gate in sorted(GATE_ALLOWED_VERDICTS.keys()):
+        parent_gate_path = HANDOFF_TO_GATE.get(
+            handoff_gate, "asc606.overlays.contract_modifications"
+        )
+        parent_gate_id = id_by_canonical_path[parent_gate_path]
+        parent_rec = next(n for n in new_nodes if n["node_id"] == parent_gate_id)
+        handoff_path = f"{parent_gate_path}.handoff.{sanitize_segment(handoff_gate)}"
+        _upsert_node(
+            kind="H",
+            node_type="HANDOFF",
+            canonical_path=handoff_path,
+            label=f"Pass-2 Handoff: {human_label(handoff_gate)}",
+            parent_id=parent_gate_id,
+            rego_package=parent_rec["rego_package"],
+            bare_asc_pointers=list(parent_rec["bare_asc_pointers"]),
+        )
+
+    # Preserve any previously deprecated non-leaf nodes untouched
+    for prev_id, prev_rec in existing_nodes_by_id.items():
+        if prev_id not in active_non_leaf_ids:
+            preserved = dict(prev_rec)
+            preserved["status"] = "DEPRECATED"
+            new_nodes.append(preserved)
+
+    # ------------------------------------------------------------------
+    # 2. Mint / Sync All 256 Schema Leaves & Write x-node-id Into Schemas
+    # ------------------------------------------------------------------
+    schema_paths = [paths.contract_core_schema, paths.mod_primitives_schema]
+    schema_docs: dict[Path, dict[str, Any]] = {}
+    new_leaves: list[dict[str, Any]] = []
+    active_leaf_ids: set[str] = set()
+    used_leaf_paths: set[str] = set(id_by_canonical_path.keys())
+    leaf_display_counter = 1
+    minted_new_leaves = 0
+
+    for sp in schema_paths:
+        doc = json.loads(sp.read_text(encoding="utf-8"))
+        schema_docs[sp] = doc
+        defs = doc.get("$defs", {})
+        top_props = doc.get("properties", {})
+        leaf_tuples: list[tuple[str, str, dict[str, Any]]] = []
+        for section in ("facts", "computed"):
+            if section in top_props:
+                _walk_schema_leaf_dicts(
+                    top_props[section], defs, prefix=f"/{section}", out=leaf_tuples
+                )
+
+        # Deterministic sorted order by json_path
+        leaf_tuples.sort(key=lambda item: item[0])
+
+        for json_path, prop_name, prop_dict in leaf_tuples:
+            gate_path = route_leaf_to_gate_path(sp.name, json_path)
+            parent_gate_id = id_by_canonical_path[gate_path]
+            canonical_path = derive_unique_leaf_canonical_path(
+                gate_path=gate_path,
+                schema_name=sp.name,
+                json_path=json_path,
+                property_name=prop_name,
+                used_paths=used_leaf_paths,
+            )
+            used_leaf_paths.add(canonical_path)
+
+            existing_schema_id = prop_dict.get("x-node-id")
+            existing_reg_rec = existing_leaves_by_key.get((sp.name, json_path))
+
+            if isinstance(existing_schema_id, str) and existing_schema_id.strip():
+                leaf_id = existing_schema_id.strip()
+                used_ids.add(leaf_id)
+                # Ensure monotonic counter never lags behind pre-existing schema IDs
+                num = int(leaf_id.split("-L")[1])
+                if num >= next_seq["L"]:
+                    next_seq["L"] = num + 1
+                superseded_by = list(
+                    prop_dict.get("x-superseded-by")
+                    or (existing_reg_rec or {}).get("superseded_by", [])
+                )
+            elif existing_reg_rec is not None:
+                leaf_id = str(existing_reg_rec["node_id"])
+                superseded_by = list(existing_reg_rec.get("superseded_by", []))
+                prop_dict["x-node-id"] = leaf_id
+            else:
+                leaf_id = _allocate_id("L", next_seq, used_ids)
+                superseded_by = list(prop_dict.get("x-superseded-by", []))
+                prop_dict["x-node-id"] = leaf_id
+                minted_new_leaves += 1
+
+            # Keep x-node-id positioned cleanly right alongside x-epistemic-tier / x-discovery-source
+            tier = prop_dict.get("x-epistemic-tier")
+            source = prop_dict.get("x-discovery-source")
+            if not tier or not source:
+                raise ValueError(
+                    f"Leaf {sp.name}#{json_path} is missing x-epistemic-tier or x-discovery-source."
+                )
+
+            new_leaves.append(
+                {
+                    "node_id": leaf_id,
+                    "parent_gate_id": parent_gate_id,
+                    "schema_file": sp.name,
+                    "json_path": json_path,
+                    "canonical_path": canonical_path,
+                    "x_epistemic_tier": tier,
+                    "x_discovery_source": source,
+                    "display_order": leaf_display_counter,
+                    "status": "ACTIVE",
+                    "superseded_by": superseded_by,
+                }
+            )
+            leaf_display_counter += 1
+            active_leaf_ids.add(leaf_id)
+
+    # Preserve any previously deprecated leaf records untouched
+    for prev_id, prev_rec in existing_leaves_by_id.items():
+        if prev_id not in active_leaf_ids:
+            preserved = dict(prev_rec)
+            preserved["status"] = "DEPRECATED"
+            new_leaves.append(preserved)
+
+    registry = {
+        "schema_version": NODE_INDEX_SCHEMA_VERSION,
+        "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+        "namespace": NAMESPACE,
+        "next_sequence": next_seq,
+        "nodes": new_nodes,
+        "leaves": new_leaves,
+    }
+
+    # Validate registry against schemas/node_index.schema.json before writing anything
+    index_schema = json.loads(paths.node_index_schema.read_text(encoding="utf-8"))
+    Draft202012Validator(index_schema).validate(registry)
+
+    if not dry_run:
+        paths.metadata_dir.mkdir(parents=True, exist_ok=True)
+        paths.node_index_path.write_text(
+            json.dumps(registry, indent=2) + "\n", encoding="utf-8"
+        )
+        for sp, doc in schema_docs.items():
+            # Validate modified schema itself stays valid Draft 2020-12
+            Draft202012Validator.check_schema(doc)
+            sp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+    return {
+        "active_non_leaf_nodes": len(active_non_leaf_ids),
+        "active_leaves": len(active_leaf_ids),
+        "total_active_nodes": len(active_non_leaf_ids) + len(active_leaf_ids),
+        "minted_new_leaves": minted_new_leaves,
+        "next_sequence": next_seq,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Idempotently mint and sync permanent ASC606-* node IDs."
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate and report counts without modifying schema or registry files.",
+    )
+    args = parser.parse_args(argv)
+    summary = mint_node_ids(dry_run=args.dry_run)
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

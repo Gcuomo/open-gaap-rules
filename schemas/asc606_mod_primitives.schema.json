@@ -59,17 +59,20 @@
             "triggered_by_existing_contract_clause": {
               "type": "boolean",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "CONTRACT_TEXT"
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC606-L0225"
             },
             "pricing_formula_specified_in_original_contract": {
               "type": "boolean",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "CONTRACT_TEXT"
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC606-L0223"
             },
             "exercise_adds_uncontemplated_scope_or_terms": {
               "$ref": "#/$defs/triStateOrLegacyBool",
               "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
-              "x-discovery-source": "CONTRACT_TEXT"
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC606-L0222"
             },
             "clause_type": {
               "type": "string",
@@ -82,12 +85,14 @@
                 "OTHER"
               ],
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "CONTRACT_TEXT"
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC606-L0221"
             },
             "requires_mutual_renegotiation": {
               "type": "boolean",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "CONTRACT_TEXT"
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC606-L0224"
             }
           }
         },
@@ -113,27 +118,32 @@
                 "UNILATERAL_REQUEST_ONLY"
               ],
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "CONTRACT_TEXT"
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC606-L0215"
             },
             "parties_have_approved_scope_change": {
               "type": "boolean",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "CONTRACT_TEXT"
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC606-L0219"
             },
             "parties_have_approved_price_change": {
               "type": "boolean",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "CONTRACT_TEXT"
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC606-L0218"
             },
             "customary_business_practice_history": {
               "type": "boolean",
               "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
-              "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC606-L0216"
             },
             "legal_enforceability_disputed": {
               "type": "boolean",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC606-L0217"
             },
             "price_determination_status": {
               "type": "string",
@@ -144,7 +154,8 @@
                 "UNAPPROVED"
               ],
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "CONTRACT_TEXT"
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC606-L0220"
             }
           }
         },
@@ -168,7 +179,8 @@
                 "NO_PRICE_CHANGE"
               ],
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "CONTRACT_TEXT"
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC606-L0254"
             },
             "discount_rationale": {
               "type": "string",
@@ -179,12 +191,14 @@
                 "UNDOCUMENTED_OR_MIXED"
               ],
               "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
-              "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC606-L0253"
             },
             "price_change_is_zero": {
               "type": "boolean",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "CONTRACT_TEXT"
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC606-L0255"
             },
             "concession_history_facts": {
               "$ref": "#/$defs/concession_history_facts"
@@ -204,17 +218,20 @@
             "adds_goods_or_services": {
               "type": "boolean",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "CONTRACT_TEXT"
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC606-L0229"
             },
             "modifies_remaining_goods_or_services": {
               "type": "boolean",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "CONTRACT_TEXT"
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC606-L0231"
             },
             "existing_performance_obligations_partially_satisfied": {
               "type": "boolean",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC606-L0230"
             },
             "remaining_obligations": {
               "type": "array",
@@ -236,7 +253,8 @@
             "HYBRID_ALLOCATION"
           ],
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "CONTRACT_TEXT"
+          "x-discovery-source": "CONTRACT_TEXT",
+          "x-node-id": "ASC606-L0256"
         },
         "existing_formula_facts": {
           "$ref": "#/$defs/existing_formula_facts"
@@ -264,36 +282,42 @@
         "incremental_price_usd": {
           "type": "number",
           "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
-          "x-discovery-source": "COMPUTED_PYTHON"
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC606-L0212"
         },
         "incremental_ssp_usd": {
           "type": "number",
           "minimum": 0,
           "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
-          "x-discovery-source": "COMPUTED_PYTHON"
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC606-L0213"
         },
         "ssp_variance_pct": {
           "type": "number",
           "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
-          "x-discovery-source": "COMPUTED_PYTHON"
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC606-L0214"
         },
         "estimated_catchup_impact_usd": {
           "type": "number",
           "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
-          "x-discovery-source": "COMPUTED_PYTHON"
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC606-L0211"
         },
         "cumulative_contract_value_usd": {
           "type": "number",
           "minimum": 0,
           "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
-          "x-discovery-source": "COMPUTED_PYTHON"
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC606-L0210"
         },
         "concession_frequency_pct": {
           "type": "number",
           "minimum": 0,
           "maximum": 1,
           "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
-          "x-discovery-source": "COMPUTED_PYTHON"
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC606-L0209"
         }
       }
     },
@@ -336,48 +360,57 @@
           "type": "string",
           "minLength": 1,
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "CONTRACT_TEXT"
+          "x-discovery-source": "CONTRACT_TEXT",
+          "x-node-id": "ASC606-L0240"
         },
         "description": {
           "type": "string",
           "minLength": 1,
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "CONTRACT_TEXT"
+          "x-discovery-source": "CONTRACT_TEXT",
+          "x-node-id": "ASC606-L0237"
         },
         "is_added_by_modification": {
           "type": "boolean",
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "CONTRACT_TEXT"
+          "x-discovery-source": "CONTRACT_TEXT",
+          "x-node-id": "ASC606-L0239"
         },
         "sold_standalone_in_catalog": {
           "type": "boolean",
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+          "x-node-id": "ASC606-L0248"
         },
         "customer_can_benefit_with_readily_available_resources": {
           "$ref": "#/$defs/triStateOrLegacyBool",
           "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
-          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+          "x-node-id": "ASC606-L0236"
         },
         "requires_significant_integration_service": {
           "$ref": "#/$defs/triStateOrLegacyBool",
           "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
-          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+          "x-node-id": "ASC606-L0246"
         },
         "significantly_modifies_or_customizes_existing_items": {
           "$ref": "#/$defs/triStateOrLegacyBool",
           "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
-          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+          "x-node-id": "ASC606-L0247"
         },
         "highly_interdependent_or_interrelated": {
           "$ref": "#/$defs/triStateOrLegacyBool",
           "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
-          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+          "x-node-id": "ASC606-L0238"
         },
         "part_of_single_series_under_25_14b": {
           "$ref": "#/$defs/triStateOrLegacyBool",
           "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
-          "x-discovery-source": "CONTRACT_TEXT"
+          "x-discovery-source": "CONTRACT_TEXT",
+          "x-node-id": "ASC606-L0241"
         },
         "readily_available_facts": {
           "$ref": "#/$defs/readily_available_facts"
@@ -572,7 +605,8 @@
           ],
           "minimum": 0,
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+          "x-node-id": "ASC606-L0252"
         },
         "erp_segment_credit_memo_count_24m": {
           "type": [
@@ -581,7 +615,8 @@
           ],
           "minimum": 0,
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+          "x-node-id": "ASC606-L0251"
         },
         "avg_concession_pct_of_invoice": {
           "type": [
@@ -591,7 +626,8 @@
           "minimum": 0,
           "maximum": 1,
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+          "x-node-id": "ASC606-L0249"
         },
         "credit_memos_stem_solely_from_quality_defects": {
           "type": "string",
@@ -602,7 +638,8 @@
             "UNCLEAR"
           ],
           "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
-          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+          "x-node-id": "ASC606-L0250"
         }
       }
     },
@@ -617,22 +654,26 @@
           ],
           "minimum": 0,
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+          "x-node-id": "ASC606-L0243"
         },
         "uses_open_standard_interfaces": {
           "$ref": "#/$defs/triStateOrLegacyBool",
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+          "x-node-id": "ASC606-L0245"
         },
         "certified_third_party_integrators_exist": {
           "$ref": "#/$defs/triStateOrLegacyBool",
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+          "x-node-id": "ASC606-L0242"
         },
         "requires_proprietary_vendor_only_component": {
           "$ref": "#/$defs/triStateOrLegacyBool",
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+          "x-node-id": "ASC606-L0244"
         }
       }
     },
@@ -649,22 +690,26 @@
             "UNCLEAR"
           ],
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+          "x-node-id": "ASC606-L0233"
         },
         "third_party_partners_routinely_implement": {
           "$ref": "#/$defs/triStateOrLegacyBool",
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+          "x-node-id": "ASC606-L0235"
         },
         "customer_can_go_live_independently": {
           "$ref": "#/$defs/triStateOrLegacyBool",
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+          "x-node-id": "ASC606-L0232"
         },
         "single_combined_acceptance_milestone": {
           "$ref": "#/$defs/triStateOrLegacyBool",
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "CONTRACT_TEXT"
+          "x-discovery-source": "CONTRACT_TEXT",
+          "x-node-id": "ASC606-L0234"
         }
       }
     },
@@ -675,17 +720,20 @@
         "new_unit_price_matches_original_rate_card_or_index": {
           "$ref": "#/$defs/triStateOrLegacyBool",
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "CONTRACT_TEXT"
+          "x-discovery-source": "CONTRACT_TEXT",
+          "x-node-id": "ASC606-L0227"
         },
         "new_volume_within_original_min_max_tiers": {
           "$ref": "#/$defs/triStateOrLegacyBool",
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "CONTRACT_TEXT"
+          "x-discovery-source": "CONTRACT_TEXT",
+          "x-node-id": "ASC606-L0228"
         },
         "adds_new_sku_not_in_original_contract": {
           "$ref": "#/$defs/triStateOrLegacyBool",
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
-          "x-discovery-source": "CONTRACT_TEXT"
+          "x-discovery-source": "CONTRACT_TEXT",
+          "x-node-id": "ASC606-L0226"
         }
       }
     }

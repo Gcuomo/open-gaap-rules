@@ -1,0 +1,24 @@
+{
+  "kb_id": "KB-ASC606-L0147-GENERAL-01",
+  "node_id": "ASC606-L0147",
+  "industry_scope": [
+    "GENERAL",
+    "AEROSPACE_DEFENSE",
+    "INDUSTRIAL_MANUFACTURING",
+    "ENTERPRISE_SAAS"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "Distinguishing Objective Acceptance Formalities From Subjective Customer Trials",
+  "human_discovery_playbook": [
+    "Inspect the Statement of Work and Quality Assurance checklist to confirm whether acceptance tests specify measurable numeric tolerances (latency, throughput, dimensional limits) rather than subjective buyer satisfaction.",
+    "Ask QA Engineering whether factory pre-shipment testing replicates the exact contractual test protocol before title or physical possession transfers.",
+    "Query ERP delivery logs over the past 24 months for historical acceptance pass rates and sample sizes on comparable configurations, and confirm with Sales whether the customer holds a no-cause trial return right."
+  ],
+  "agent_prompt_hint": "Emit YES for acceptance_uses_objective_specs_only only when contract terms define verifiable technical tolerances and exclude subjective 'sole satisfaction' or free evaluation return windows. Emit UNCLEAR whenever acceptance language is ambiguous or historical QA pass-rate data is absent.",
+  "common_traps": [
+    "Treating a 30-day no-penalty evaluation trial as a mere formality because historical conversion rates look high.",
+    "Ignoring customer-site integration dependencies that cannot be verified during factory pre-shipment testing."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC606-L0079-GENERAL-01",
+  "node_id": "ASC606-L0079",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS",
+    "INDUSTRIAL_MANUFACTURING"
+  ],
+  "entry_type": "PRACTICE_TRAP",
+  "title": "Separating ERP Quality-Defect Credit Memos From Commercial Price Concessions",
+  "human_discovery_playbook": [
+    "Pull a 24-month ERP credit-memo register for the customer segment grouped by reason code (damaged shipment, billing error, SLA downtime credit, versus discretionary commercial write-down).",
+    "Interview Accounts Receivable and Regional Sales Operations to confirm whether discretionary fee reductions are routinely granted to preserve renewal relationships or ease customer cash constraints.",
+    "Cross-check credit-memo volume against total segment invoice count to confirm sample sufficiency before concluding no concession pattern exists."
+  ],
+  "agent_prompt_hint": "Classify credit_memos_stem_solely_from_quality_defects as YES only when ERP reason codes show every adjustment resulted from defects or clerical errors; emit MIXED or NO when commercial goodwill write-downs appear, and UNCLEAR if no 24-month ERP register is provided.",
+  "common_traps": [
+    "Assuming zero written discount amendments means zero commercial concessions when AR routinely posts uncontracted goodwill credit memos.",
+    "Conflating bad-debt credit write-offs caused by post-billing insolvency with upfront commercial price concessions."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

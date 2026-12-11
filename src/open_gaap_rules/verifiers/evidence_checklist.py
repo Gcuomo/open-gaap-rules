@@ -69,9 +69,24 @@ class LeafAnnotation:
     required: bool
     value_kind: str
     description: str
+    node_id: str | None = None
+    display_order: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+def _load_leaf_display_orders() -> dict[str, int]:
+    """Load optional leaf display_order map from metadata/asc606_node_index.json."""
+    index_path = _ENGINE_PATHS.node_index_path
+    if not index_path.exists():
+        return {}
+    doc = json.loads(index_path.read_text(encoding="utf-8"))
+    return {
+        str(leaf["node_id"]): int(leaf["display_order"])
+        for leaf in doc.get("leaves", [])
+        if "node_id" in leaf and "display_order" in leaf
+    }
 
 
 def _describe_value_kind(prop_schema: Mapping[str, Any]) -> str:
@@ -96,6 +111,7 @@ def _walk_schema_leaves(
     schema_name: str,
     prefix: str,
     out: list[LeafAnnotation],
+    display_orders: Mapping[str, int],
 ) -> None:
     if "$ref" in node:
         ref = str(node["$ref"])
@@ -109,6 +125,7 @@ def _walk_schema_leaves(
                 schema_name=schema_name,
                 prefix=prefix,
                 out=out,
+                display_orders=display_orders,
             )
         return
 
@@ -131,6 +148,7 @@ def _walk_schema_leaves(
                 schema_name=schema_name,
                 prefix=path,
                 out=out,
+                display_orders=display_orders,
             )
         elif prop_schema.get("type") == "object" and "properties" in prop_schema:
             _walk_schema_leaves(
@@ -139,6 +157,7 @@ def _walk_schema_leaves(
                 schema_name=schema_name,
                 prefix=path,
                 out=out,
+                display_orders=display_orders,
             )
         elif (
             prop_schema.get("type") == "array"
@@ -154,8 +173,10 @@ def _walk_schema_leaves(
                 schema_name=schema_name,
                 prefix=f"{path}[]",
                 out=out,
+                display_orders=display_orders,
             )
         else:
+            node_id = prop_schema.get("x-node-id")
             out.append(
                 LeafAnnotation(
                     schema_name=schema_name,
@@ -166,6 +187,10 @@ def _walk_schema_leaves(
                     required=prop_name in required_set,
                     value_kind=_describe_value_kind(prop_schema),
                     description=str(prop_schema.get("description", "")),
+                    node_id=str(node_id) if isinstance(node_id, str) else None,
+                    display_order=display_orders.get(str(node_id))
+                    if isinstance(node_id, str)
+                    else None,
                 )
             )
 
@@ -180,6 +205,7 @@ def extract_schema_leaf_annotations(
     doc = json.loads(path.read_text(encoding="utf-8"))
     defs = doc.get("$defs", {})
     top_props = doc.get("properties", {})
+    display_orders = _load_leaf_display_orders()
     leaves: list[LeafAnnotation] = []
     for section in sections:
         if section in top_props:
@@ -189,6 +215,7 @@ def extract_schema_leaf_annotations(
                 schema_name=path.name,
                 prefix=f"/{section}",
                 out=leaves,
+                display_orders=display_orders,
             )
     return leaves
 
@@ -251,17 +278,26 @@ def render_checklist_markdown(checklist: Mapping[str, Any]) -> str:
         t2_count = sum(1 for i in items if i["epistemic_tier"] == "TIER_2_QUASI_SUBJECTIVE")
         lines.append(f"## Source: `{source}` ({len(items)} leaves; {t2_count} Tier 2)")
         lines.append("")
-        lines.append("| Schema | JSON Path | Tier | Required | Type |")
-        lines.append("| :--- | :--- | :--- | :---: | :--- |")
-        for item in items:
+        lines.append("| Node ID | Order | Schema | JSON Path | Tier | Required | Type |")
+        lines.append("| :--- | :---: | :--- | :--- | :--- | :---: | :--- |")
+        sorted_items = sorted(
+            items,
+            key=lambda i: (
+                i["display_order"] if i.get("display_order") is not None else 999999,
+                i["json_path"],
+            ),
+        )
+        for item in sorted_items:
             tier_badge = (
                 "**TIER_2_QUASI_SUBJECTIVE**"
                 if item["epistemic_tier"] == "TIER_2_QUASI_SUBJECTIVE"
                 else f"`{item['epistemic_tier']}`"
             )
             req_str = "Yes" if item["required"] else "No"
+            nid_str = f"`{item['node_id']}`" if item.get("node_id") else "—"
+            ord_str = str(item["display_order"]) if item.get("display_order") is not None else "—"
             lines.append(
-                f"| `{item['schema_name']}` | `{item['json_path']}` | {tier_badge} | {req_str} | `{item['value_kind']}` |"
+                f"| {nid_str} | {ord_str} | `{item['schema_name']}` | `{item['json_path']}` | {tier_badge} | {req_str} | `{item['value_kind']}` |"
             )
         lines.append("")
 

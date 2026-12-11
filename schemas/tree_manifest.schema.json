@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://open-gaap-rules.local/schemas/tree_manifest.schema.json",
   "title": "Open GAAP Rules Canonical Decision Tree Manifest",
-  "description": "Versioned inverted-graph manifest describing ASC 606 branches, Rego v1 gates, 256 annotated leaves, and Pass-2 handoffs for web visualizers and WASM bundles. Contains bare ASC pointers only (zero copyrighted prose).",
+  "description": "Versioned inverted-graph manifest keyed by immutable ASCxxx/IFRSxx node IDs with derived canonical paths, display ordering, deprecation redirects, and bundled clean-room advisory knowledge cards.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,9 +11,18 @@
     "engine_version",
     "generated_at_utc",
     "summary",
+    "deprecated_redirects",
     "nodes",
-    "edges"
+    "edges",
+    "knowledge_cards",
+    "knowledge_by_node"
   ],
+  "$defs": {
+    "immutable_node_id": {
+      "type": "string",
+      "pattern": "^(ASC\\d{3}|IFRS\\d{2})-(R|B|G|L|H)\\d{3,4}$"
+    }
+  },
   "properties": {
     "schema_version": {
       "type": "string",
@@ -38,6 +47,7 @@
         "total_nodes",
         "total_edges",
         "total_leaves",
+        "total_knowledge_cards",
         "by_node_type",
         "by_discovery_source",
         "by_epistemic_tier"
@@ -46,6 +56,7 @@
         "total_nodes": { "type": "integer", "minimum": 1 },
         "total_edges": { "type": "integer", "minimum": 1 },
         "total_leaves": { "type": "integer", "minimum": 1 },
+        "total_knowledge_cards": { "type": "integer", "minimum": 0 },
         "by_node_type": {
           "type": "object",
           "additionalProperties": { "type": "integer", "minimum": 0 }
@@ -60,6 +71,13 @@
         }
       }
     },
+    "deprecated_redirects": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "$ref": "#/$defs/immutable_node_id" }
+      }
+    },
     "nodes": {
       "type": "array",
       "minItems": 1,
@@ -68,8 +86,12 @@
         "additionalProperties": false,
         "required": [
           "id",
+          "canonical_path",
           "node_type",
           "label",
+          "display_order",
+          "status",
+          "superseded_by",
           "rego_package",
           "bare_asc_pointers",
           "x_epistemic_tier",
@@ -81,7 +103,8 @@
           "linked_example_ids"
         ],
         "properties": {
-          "id": {
+          "id": { "$ref": "#/$defs/immutable_node_id" },
+          "canonical_path": {
             "type": "string",
             "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$"
           },
@@ -89,13 +112,17 @@
             "type": "string",
             "enum": ["ROOT", "BRANCH", "GATE", "LEAF", "HANDOFF"]
           },
-          "label": {
+          "label": { "type": "string", "minLength": 1 },
+          "display_order": { "type": "integer", "minimum": 1 },
+          "status": {
             "type": "string",
-            "minLength": 1
+            "enum": ["ACTIVE", "DEPRECATED"]
           },
-          "rego_package": {
-            "type": ["string", "null"]
+          "superseded_by": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/immutable_node_id" }
           },
+          "rego_package": { "type": ["string", "null"] },
           "bare_asc_pointers": {
             "type": "array",
             "items": { "type": "string", "minLength": 1 }
@@ -120,12 +147,8 @@
               null
             ]
           },
-          "json_schema_path": {
-            "type": ["string", "null"]
-          },
-          "value_type": {
-            "type": ["string", "null"]
-          },
+          "json_schema_path": { "type": ["string", "null"] },
+          "value_type": { "type": ["string", "null"] },
           "enum_values": {
             "type": ["array", "null"],
             "items": { "type": ["string", "number", "boolean", "null"] }
@@ -149,8 +172,8 @@
         "additionalProperties": false,
         "required": ["source", "target", "relation"],
         "properties": {
-          "source": { "type": "string", "minLength": 1 },
-          "target": { "type": "string", "minLength": 1 },
+          "source": { "$ref": "#/$defs/immutable_node_id" },
+          "target": { "$ref": "#/$defs/immutable_node_id" },
           "relation": {
             "type": "string",
             "enum": [
@@ -161,6 +184,31 @@
             ]
           }
         }
+      }
+    },
+    "knowledge_cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kb_id",
+          "node_id",
+          "industry_scope",
+          "entry_type",
+          "title",
+          "human_discovery_playbook",
+          "agent_prompt_hint",
+          "common_traps",
+          "ip_provenance",
+          "status"
+        ]
+      }
+    },
+    "knowledge_by_node": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
       }
     }
   }

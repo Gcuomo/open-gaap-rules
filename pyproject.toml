@@ -25,6 +25,8 @@ where = ["src"]
 open_gaap_rules = [
     "../../schemas/*.json",
     "../../data/*.json",
+    "../../metadata/*.json",
+    "../../knowledge/**/*.json",
     "../../rego/**/*.rego",
 ]
 

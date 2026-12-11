@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-gaap-rules.local/schemas/node_index.schema.json",
+  "title": "Open GAAP Rules Immutable Node Index Registry",
+  "description": "Authoritative registry assigning permanent, never-reused node IDs across multi-standard accounting decision trees (ASCxxx / IFRSxx) with monotonic sequence counters and deprecation redirects.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ip_provenance",
+    "namespace",
+    "next_sequence",
+    "nodes",
+    "leaves"
+  ],
+  "$defs": {
+    "immutable_node_id": {
+      "type": "string",
+      "pattern": "^(ASC\\d{3}|IFRS\\d{2})-(R|B|G|L|H)\\d{3,4}$"
+    },
+    "node_status": {
+      "type": "string",
+      "enum": ["ACTIVE", "DEPRECATED"]
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ip_provenance": {
+      "type": "string",
+      "const": "ORIGINAL_CPA_AUTHORED"
+    },
+    "namespace": {
+      "type": "string",
+      "pattern": "^(ASC\\d{3}|IFRS\\d{2})$"
+    },
+    "next_sequence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["R", "B", "G", "L", "H"],
+      "properties": {
+        "R": { "type": "integer", "minimum": 1 },
+        "B": { "type": "integer", "minimum": 1 },
+        "G": { "type": "integer", "minimum": 1 },
+        "L": { "type": "integer", "minimum": 1 },
+        "H": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "node_type",
+          "label",
+          "parent_id",
+          "canonical_path",
+          "rego_package",
+          "bare_asc_pointers",
+          "display_order",
+          "status",
+          "superseded_by"
+        ],
+        "properties": {
+          "node_id": { "$ref": "#/$defs/immutable_node_id" },
+          "node_type": {
+            "type": "string",
+            "enum": ["ROOT", "BRANCH", "GATE", "HANDOFF"]
+          },
+          "label": { "type": "string", "minLength": 1 },
+          "parent_id": {
+            "oneOf": [
+              { "$ref": "#/$defs/immutable_node_id" },
+              { "type": "null" }
+            ]
+          },
+          "canonical_path": { "type": "string", "minLength": 1 },
+          "rego_package": { "type": ["string", "null"] },
+          "bare_asc_pointers": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "display_order": { "type": "integer", "minimum": 1 },
+          "status": { "$ref": "#/$defs/node_status" },
+          "superseded_by": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/immutable_node_id" }
+          }
+        }
+      }
+    },
+    "leaves": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "parent_gate_id",
+          "schema_file",
+          "json_path",
+          "canonical_path",
+          "x_epistemic_tier",
+          "x_discovery_source",
+          "display_order",
+          "status",
+          "superseded_by"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "pattern": "^(ASC\\d{3}|IFRS\\d{2})-L\\d{4}$"
+          },
+          "parent_gate_id": {
+            "type": "string",
+            "pattern": "^(ASC\\d{3}|IFRS\\d{2})-G\\d{3,4}$"
+          },
+          "schema_file": { "type": "string", "minLength": 1 },
+          "json_path": { "type": "string", "minLength": 1 },
+          "canonical_path": { "type": "string", "minLength": 1 },
+          "x_epistemic_tier": {
+            "type": "string",
+            "enum": [
+              "TIER_1_OBJECTIVE",
+              "TIER_2_QUASI_SUBJECTIVE",
+              "COMPUTED_DETERMINISTIC"
+            ]
+          },
+          "x_discovery_source": {
+            "type": "string",
+            "enum": [
+              "CONTRACT_TEXT",
+              "ERP_CATALOG_OR_BILLING",
+              "CREDIT_OR_LEGAL_FILE",
+              "ENGINEERING_OR_OPS_INQUIRY",
+              "COMPUTED_PYTHON"
+            ]
+          },
+          "display_order": { "type": "integer", "minimum": 1 },
+          "status": { "$ref": "#/$defs/node_status" },
+          "superseded_by": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/immutable_node_id" }
+          }
+        }
+      }
+    }
+  }
+}

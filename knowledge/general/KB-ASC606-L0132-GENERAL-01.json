@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC606-L0132-GENERAL-01",
+  "node_id": "ASC606-L0132",
+  "industry_scope": [
+    "GENERAL",
+    "AEROSPACE_DEFENSE",
+    "INDUSTRIAL_MANUFACTURING"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "Rework Economics & Contractual Redirection Checks for Custom Builds",
+  "human_discovery_playbook": [
+    "Ask Manufacturing Engineering and Cost Accounting for the itemized Bill of Materials (BOM) split between off-the-shelf components and customer-specific tooling or serialized assemblies.",
+    "Obtain a documented engineering estimate of direct teardown, re-machining, and recertification cost required to repurpose a partially completed unit for a different buyer.",
+    "Confirm with Legal whether the MSA contains an enforceable prohibition on redirecting serialized units or customer-branded IP prior to performing any numeric rework ratio analysis."
+  ],
+  "agent_prompt_hint": "Capture raw USD rework cost and contract price strictly from engineering or ERP estimates so Python Decimal math computes the exact ratio against company policy bands. Never infer rework cost from vague adjectives like 'customized'—leave null if unquantified.",
+  "common_traps": [
+    "Skipping the contractual redirection clause check before estimating rework economics.",
+    "Using list-price discounts or normal sales commissions as rework costs instead of actual engineering repurposing costs."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

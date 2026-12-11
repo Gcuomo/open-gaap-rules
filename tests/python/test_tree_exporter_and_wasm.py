@@ -1,9 +1,10 @@
-"""Verification tests for the Canonical Tree Manifest Exporter and OPA WASM Bundle Builder."""
+"""Verification tests for the Immutable-ID Tree Manifest Exporter and OPA WASM Bundle Builder."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -15,13 +16,14 @@ from open_gaap_rules.verifiers.ip_linter import lint_file
 
 PATHS = get_engine_paths()
 SCRIPTS_DIR = PATHS.engine_root / "scripts"
+IMMUTABLE_ID_RE = re.compile(r"^(ASC\d{3}|IFRS\d{2})-(R|B|G|L|H)\d{3,4}$")
 
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def test_export_tree_manifest_256_leaves_zero_orphans_and_ip_clean(tmp_path: Path) -> None:
+def test_export_tree_manifest_immutable_ids_256_leaves_kb_and_ip_clean(tmp_path: Path) -> None:
     out_file = tmp_path / "tree_manifest.json"
     proc = subprocess.run(
         [
@@ -44,30 +46,45 @@ def test_export_tree_manifest_256_leaves_zero_orphans_and_ip_clean(tmp_path: Pat
     )
     Draft202012Validator(schema).validate(manifest)
 
-    # 1. Exact 256 leaf count
+    # 1. Exact 317 nodes, 316 edges, 256 leaves, 5 starter knowledge cards
+    assert manifest["summary"]["total_nodes"] == 317
+    assert manifest["summary"]["total_edges"] == 316
     assert manifest["summary"]["total_leaves"] == 256
+    assert manifest["summary"]["total_knowledge_cards"] == 5
     leaf_nodes = [n for n in manifest["nodes"] if n["node_type"] == "LEAF"]
     assert len(leaf_nodes) == 256
 
-    # 2. Zero duplicate node IDs
+    # 2. All node IDs and edge endpoints are permanent immutable ASC606-* IDs (0 duplicates)
     node_ids = [n["id"] for n in manifest["nodes"]]
     assert len(node_ids) == len(set(node_ids))
+    assert all(IMMUTABLE_ID_RE.match(nid) for nid in node_ids)
     node_id_set = set(node_ids)
+    assert "ASC606-R001" in node_id_set
+
+    # Every node carries derived canonical_path, display_order, status, superseded_by
+    canonical_paths = {n["canonical_path"] for n in manifest["nodes"]}
+    assert "asc606.step5.ip_functionality.operates_if_vendor_ceases_activity" in canonical_paths
+    assert "asc606.step5.alternative_use.contract_prohibits_redirection" in canonical_paths
+    assert "asc606.step4.ssp_variability.erp_sku_standalone_sales_count_12m" in canonical_paths
+    assert isinstance(manifest["deprecated_redirects"], dict)
 
     # 3. Zero orphaned edges and every non-ROOT node has an incoming edge
     targets = set()
     for edge in manifest["edges"]:
+        assert IMMUTABLE_ID_RE.match(edge["source"])
+        assert IMMUTABLE_ID_RE.match(edge["target"])
         assert edge["source"] in node_id_set, f"Orphan source: {edge['source']}"
         assert edge["target"] in node_id_set, f"Orphan target: {edge['target']}"
         targets.add(edge["target"])
     for nid in node_id_set:
-        if nid != "asc606":
+        if nid != "ASC606-R001":
             assert nid in targets, f"Unreachable node in decision tree: {nid}"
 
-    # 4. Canonical dot-delimited IDs include Layer 0 leaves
-    assert "asc606.step5.ip_functionality.operates_if_vendor_ceases_activity" in node_id_set
-    assert "asc606.step5.alternative_use.contract_prohibits_redirection" in node_id_set
-    assert "asc606.step4.ssp_variability.erp_sku_standalone_sales_count_12m" in node_id_set
+    # 4. Bundled knowledge cards link strictly to active node IDs
+    assert len(manifest["knowledge_cards"]) == 5
+    for card in manifest["knowledge_cards"]:
+        assert card["node_id"] in node_id_set
+        assert card["kb_id"] in manifest["knowledge_by_node"][card["node_id"]]
 
     # 5. Zero copyrighted prose leaks (IP linter passes cleanly)
     assert lint_file(out_file) == []
@@ -95,11 +112,15 @@ def test_build_wasm_bundle_emits_valid_wasm_and_verified_sha256_meta(tmp_path: P
     meta_path = bundle_dir / "bundle_meta.json"
 
     assert wasm_path.exists() and wasm_path.stat().st_size > 10_000
-    # WebAssembly binary magic header (\0asm)
     assert wasm_path.read_bytes()[:4] == b"\x00asm"
     assert data_path.exists()
     assert manifest_path.exists()
     assert meta_path.exists()
+
+    # Confirm non-OPA metadata and knowledge cards did NOT bleed into OPA data.json
+    opa_data = json.loads(data_path.read_text(encoding="utf-8"))
+    assert "asc606_node_index" not in opa_data
+    assert "knowledge_cards" not in opa_data
 
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     assert meta["wasm_bytes"] == wasm_path.stat().st_size

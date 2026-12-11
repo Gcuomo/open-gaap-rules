@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC606-L0125-GENERAL-01",
+  "node_id": "ASC606-L0125",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS",
+    "CYBERSECURITY"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "Pull-the-Plug Continuity Test for Hybrid Software & Live Data Feeds",
+  "human_discovery_playbook": [
+    "Ask Product Engineering: If vendor cloud servers and content pipelines went permanently offline tomorrow, would the customer's installed binary still execute its core workflow?",
+    "Inspect architecture diagrams and release notes to separate routine bug-fix patches from continuous threat signatures, market-data feeds, or dynamic model weights that drive day-to-day utility.",
+    "Check ERP SKU billing history over the last 24 months to see whether customers actually buy and run the software SKU without an active update or cloud-feed subscription."
+  ],
+  "agent_prompt_hint": "Distinguish standalone local code execution (YES_FULL_UTILITY) from software whose core output becomes stale without ongoing vendor feeds (DEGRADES_RAPIDLY) or fails to run without vendor cloud orchestration (NO_UTILITY). Emit UNCLEAR when engineering evidence is absent from the document packet.",
+  "common_traps": [
+    "Confusing routine maintenance patches with continuous utility-driving data feeds.",
+    "Treating a perpetual contract label as automatic proof of standalone continuity when the binary phones home to a vendor API for core processing."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}
