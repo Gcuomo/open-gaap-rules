@@ -1,0 +1,27 @@
+open-gaap-rules
+Copyright 2026 open-gaap-rules contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+IP Clean-Room & Non-Affiliation Notice
+======================================
+1. Zero Copyrighted Accounting Prose:
+   This repository contains independently authored OPA Rego v1 logic, JSON
+   Schemas, Python Decimal calculators, and deterministic verification tools
+   (ip_provenance: "ORIGINAL_CPA_AUTHORED"). It contains ZERO verbatim text,
+   scraped excerpts, or paraphrased prose from the FASB Accounting Standards
+   Codification (ASC), IFRS Standards, or any Big 4 accounting guide.
+
+2. Bare Bibliographic Pointers Only (METADATA_POINTER_ONLY):
+   References to U.S. GAAP / FASB ASC paragraphs (e.g., "ASC 606-10-25-12(b)")
+   in data/asc_active_registry.json, Rego rule handoffs, and exported tree
+   manifests are strictly bare bibliographic coordinates and neutral metadata
+   tags. Users wishing to read authoritative FASB ASC prose must obtain access
+   directly from the Financial Accounting Foundation (FAF) / FASB.
+
+3. Not Accounting Advice / No Affiliation:
+   This software is not affiliated with, endorsed by, or sponsored by the
+   Financial Accounting Standards Board (FASB), the Financial Accounting
+   Foundation (FAF), or the IFRS Foundation. It is provided strictly for
+   engineering, research, and deterministic workflow automation and does not
+   constitute professional accounting, audit, or legal advice.

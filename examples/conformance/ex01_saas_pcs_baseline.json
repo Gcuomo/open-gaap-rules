@@ -1,0 +1,219 @@
+{
+  "example_id": "EX-01-SAAS-PCS-BASELINE",
+  "title": "Deterministic Multi-Element SaaS + Support with Short-Term Commission Expedient",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "target_entrypoint": "pipeline",
+  "expected_outcome": {
+    "pipeline_status": "RESOLVED_END_TO_END",
+    "cost_treatment": "EXPENSE_PRACTICAL_EXPEDIENT_340_40_25_4",
+    "item_recognition_outcomes": {
+      "SAAS-1": "OVER_TIME_25_27A",
+      "PCS-1": "OVER_TIME_25_27A"
+    }
+  },
+  "linked_asc_pointers": [
+    "ASC 606-10-25-1",
+    "ASC 606-10-25-14(b)",
+    "ASC 606-10-25-27(a)",
+    "ASC 340-40-25-4"
+  ],
+  "input": {
+    "case_id": "EX-01-SAAS-PCS-BASELINE",
+    "as_of_date": "2026-01-15",
+    "reporting_framework": "US_GAAP",
+    "entity_type": "PBE",
+    "facts": {
+      "scope": {
+        "contract_counterparty_is_customer": true,
+        "contract_counterparty_is_collaborator_sharing_risks": false,
+        "contains_lease_component_asc842": false,
+        "contains_insurance_component_asc944": false,
+        "contains_financial_instrument_asc310_815_860": false,
+        "contains_guarantee_asc460": false,
+        "is_nonmonetary_exchange_between_same_line_of_business": false,
+        "contains_asc606_goods_or_services": true,
+        "other_standard_specifies_separation_or_initial_measurement": "NOT_APPLICABLE"
+      },
+      "contract_terms": {
+        "enforceability": {
+          "approval_form": "EXECUTED_WRITTEN_CONTRACT",
+          "parties_committed_to_perform": true,
+          "legal_enforceability_disputed": false,
+          "customary_business_practice_history": false
+        },
+        "identifiable_rights_to_goods_or_services": "YES",
+        "identifiable_payment_terms": "YES",
+        "commercial_substance_expected_cash_flow_change": "CLEAR_ECONOMIC_CHANGE",
+        "collectibility": {
+          "customer_credit_tier": "INVESTMENT_GRADE",
+          "upfront_deposit_or_collateral_covers_exposure": false,
+          "prior_writeoffs_or_bankruptcy_indicator": false,
+          "explicit_or_implicit_price_concession_history": false
+        },
+        "termination_rights": {
+          "stated_duration_months": 12,
+          "either_party_can_terminate_without_compensation": false,
+          "customer_can_terminate_for_convenience": false,
+          "termination_penalty_type": "NONE",
+          "enforceable_notice_period_months": 1
+        },
+        "cash_before_contract": {
+          "nonrefundable_cash_received": false,
+          "entity_has_remaining_obligation_to_transfer": true,
+          "contract_terminated_and_nonrefundable": false,
+          "consideration_received_substantially_all_and_nonrefundable": false
+        },
+        "related_contracts": {
+          "entered_at_or_near_same_time_with_same_customer": false,
+          "negotiated_as_package_single_commercial_objective": false,
+          "consideration_interdependent_across_contracts": false,
+          "goods_or_services_form_single_po_across_contracts": false
+        }
+      },
+      "promised_items": [
+        {
+          "item_id": "SAAS-1",
+          "description": "12-month cloud subscription series",
+          "item_category": "SERVICE",
+          "sold_standalone_in_catalog": true,
+          "customer_can_benefit_with_readily_available_resources": "YES",
+          "requires_significant_integration_service": "NO",
+          "significantly_modifies_or_customizes_existing_items": "NO",
+          "highly_interdependent_or_interrelated": "NO",
+          "part_of_single_series_under_25_14b": "YES",
+          "ip_license_terms": {
+            "has_significant_standalone_functionality": false,
+            "functionality_derived_from_ongoing_entity_activities": false,
+            "entity_expected_to_undertake_activities_changing_ip_form_or_functionality": false,
+            "customer_ability_to_benefit_depends_on_ongoing_activities": false,
+            "license_term_type": "NOT_APPLICABLE",
+            "consideration_includes_sales_or_usage_based_royalty": false,
+            "ip_license_is_predominant_item_for_royalty": "NOT_APPLICABLE"
+          },
+          "over_time_facts": {
+            "customer_simultaneously_receives_and_consumes_benefits": "YES",
+            "another_entity_would_not_need_to_reperform_work": "YES",
+            "entity_creates_or_enhances_asset_customer_controls": "NO",
+            "asset_has_alternative_use_to_entity": "YES",
+            "enforceable_right_to_payment_for_performance_completed": false,
+            "termination_payment_includes_reasonable_profit_margin": "NO_PAYMENT_RIGHT"
+          },
+          "point_in_time_facts": {
+            "has_customer_acceptance_clause": false,
+            "acceptance_criteria_objectively_verifiable_by_entity": "NOT_APPLICABLE",
+            "is_bill_and_hold_arrangement": false,
+            "bill_and_hold_substantive_reason_customer_requested": false,
+            "bill_and_hold_product_separately_identified": false,
+            "bill_and_hold_ready_for_physical_transfer": false,
+            "bill_and_hold_entity_cannot_use_or_redirect_product": false,
+            "legal_title_transferred": false,
+            "physical_possession_transferred": false,
+            "significant_risks_and_rewards_transferred": false
+          }
+        },
+        {
+          "item_id": "PCS-1",
+          "description": "12-month standalone support",
+          "item_category": "SERVICE",
+          "sold_standalone_in_catalog": true,
+          "customer_can_benefit_with_readily_available_resources": "YES",
+          "requires_significant_integration_service": "NO",
+          "significantly_modifies_or_customizes_existing_items": "NO",
+          "highly_interdependent_or_interrelated": "NO",
+          "part_of_single_series_under_25_14b": "YES",
+          "ip_license_terms": {
+            "has_significant_standalone_functionality": false,
+            "functionality_derived_from_ongoing_entity_activities": false,
+            "entity_expected_to_undertake_activities_changing_ip_form_or_functionality": false,
+            "customer_ability_to_benefit_depends_on_ongoing_activities": false,
+            "license_term_type": "NOT_APPLICABLE",
+            "consideration_includes_sales_or_usage_based_royalty": false,
+            "ip_license_is_predominant_item_for_royalty": "NOT_APPLICABLE"
+          },
+          "over_time_facts": {
+            "customer_simultaneously_receives_and_consumes_benefits": "YES",
+            "another_entity_would_not_need_to_reperform_work": "YES",
+            "entity_creates_or_enhances_asset_customer_controls": "NO",
+            "asset_has_alternative_use_to_entity": "YES",
+            "enforceable_right_to_payment_for_performance_completed": false,
+            "termination_payment_includes_reasonable_profit_margin": "NO_PAYMENT_RIGHT"
+          },
+          "point_in_time_facts": {
+            "has_customer_acceptance_clause": false,
+            "acceptance_criteria_objectively_verifiable_by_entity": "NOT_APPLICABLE",
+            "is_bill_and_hold_arrangement": false,
+            "bill_and_hold_substantive_reason_customer_requested": false,
+            "bill_and_hold_product_separately_identified": false,
+            "bill_and_hold_ready_for_physical_transfer": false,
+            "bill_and_hold_entity_cannot_use_or_redirect_product": false,
+            "legal_title_transferred": false,
+            "physical_possession_transferred": false,
+            "significant_risks_and_rewards_transferred": false
+          }
+        }
+      ],
+      "pricing_terms": {
+        "payment_currency": "USD",
+        "has_variable_consideration": false,
+        "has_significant_financing_terms": false,
+        "consideration_payable_to_customer": false,
+        "fixed_consideration_usd": 120000,
+        "sales_taxes_collected_from_customer": false
+      },
+      "allocation_terms": {
+        "ssp_observations": [
+          {
+            "item_id": "SAAS-1",
+            "has_observable_standalone_sales": true,
+            "observable_ssp_usd": 90000,
+            "standalone_price_variability": "NARROW_CORRIDOR",
+            "proposed_estimation_method": "OBSERVABLE_SSP"
+          },
+          {
+            "item_id": "PCS-1",
+            "has_observable_standalone_sales": true,
+            "observable_ssp_usd": 30000,
+            "standalone_price_variability": "NARROW_CORRIDOR",
+            "proposed_estimation_method": "OBSERVABLE_SSP"
+          }
+        ],
+        "bundle_discount_terms": {
+          "has_bundle_discount": false,
+          "regularly_sells_each_distinct_item_standalone": true,
+          "regularly_sells_subset_at_discount": false,
+          "subset_item_ids": [],
+          "discount_substantially_same_as_standalone_subset_discount": "NOT_APPLICABLE"
+        },
+        "variable_allocation_terms": {
+          "has_variable_consideration_to_allocate": false,
+          "variable_terms_relate_specifically_to_subset": "NOT_APPLICABLE",
+          "target_item_ids": [],
+          "allocation_consistent_with_objective_32_28": "NOT_APPLICABLE"
+        }
+      },
+      "contract_costs": {
+        "incremental_acquisition_cost_usd": 6000,
+        "would_be_incurred_without_contract": false,
+        "amortization_period_months": 12,
+        "has_anticipated_renewals": false,
+        "renewal_commission_commensurate": true,
+        "proposed_cost_treatment": "EXPENSE_AS_INCURRED"
+      }
+    },
+    "evidence_map": [
+      {
+        "fact_path": "/facts/contract_terms/enforceability/approval_form",
+        "source_doc_id": "EX-01-ORDER",
+        "section_or_page": "Order Form p. 1",
+        "verbatim_quote": "Executed 12-month SaaS and support order form signed by both parties."
+      }
+    ],
+    "computed": {
+      "total_contract_price_usd": 120000,
+      "nonrefundable_cash_received_usd": 0,
+      "termination_penalty_usd": 0,
+      "termination_penalty_pct_of_remaining": 0
+    },
+    "resolved_judgments": {}
+  }
+}

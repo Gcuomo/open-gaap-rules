@@ -1,0 +1,524 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://accounting-schema.local/schemas/irac_plus_v2.schema.json",
+  "title": "Canonical IRAC+ v2 Structured Accounting Memo",
+  "description": "Schema for verifiable IRAC+ v2 micro-judgments and full technical accounting memos supporting Dual-Track Scaffolding (Track A low-scaffolding vs. Track B high-scaffolding) and deterministic Gates G-01 through G-07.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "issues_and_scope",
+    "evidential_record",
+    "authoritative_guidance",
+    "company_policies_applied",
+    "logical_analysis",
+    "alternatives_and_sensitivity",
+    "conclusion_and_defensibility",
+    "accounting_impact"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "as_of_date",
+        "reporting_framework",
+        "materiality_threshold_usd"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "as_of_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "reporting_framework": {
+          "type": "string",
+          "enum": [
+            "US_GAAP",
+            "IFRS"
+          ]
+        },
+        "materiality_threshold_usd": {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d{1,2})?$"
+        },
+        "scaffolding_track": {
+          "type": "string",
+          "enum": [
+            "TRACK_A",
+            "TRACK_B"
+          ]
+        }
+      }
+    },
+    "issues_and_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue_id",
+        "unit_of_account",
+        "accounting_question",
+        "scope_exclusions"
+      ],
+      "properties": {
+        "issue_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit_of_account": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accounting_question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope_exclusions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "evidential_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facts",
+        "missing_or_ambiguous_facts"
+      ],
+      "properties": {
+        "facts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidential_fact"
+          }
+        },
+        "missing_or_ambiguous_facts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "authoritative_guidance": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/guidance_citation"
+      }
+    },
+    "company_policies_applied": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/company_policy_citation"
+      }
+    },
+    "logical_analysis": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/analysis_step"
+      }
+    },
+    "alternatives_and_sensitivity": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/alternative_analysis"
+      }
+    },
+    "conclusion_and_defensibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chosen_treatment_code",
+        "judgment_tier",
+        "external_gaap_status",
+        "company_policy_status",
+        "governance_action_required"
+      ],
+      "properties": {
+        "chosen_treatment_code": {
+          "$ref": "#/$defs/neutral_treatment_code"
+        },
+        "judgment_tier": {
+          "type": "string",
+          "enum": [
+            "DETERMINISTIC",
+            "MODERATE_JUDGMENT",
+            "HIGH_JUDGMENT",
+            "ABSTAIN_INSUFFICIENT_EVIDENCE"
+          ]
+        },
+        "external_gaap_status": {
+          "type": "string",
+          "enum": [
+            "COMPLIANT",
+            "AMBIGUOUS",
+            "NON_COMPLIANT"
+          ]
+        },
+        "company_policy_status": {
+          "type": "string",
+          "enum": [
+            "ALIGNED",
+            "DEVIATION_REQUIRED_BY_GAAP",
+            "ESCALATION_REQUIRED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "governance_action_required": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "accounting_impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "initial_entries",
+        "subsequent_entries",
+        "financial_statement_impact"
+      ],
+      "properties": {
+        "initial_entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/journal_entry"
+          }
+        },
+        "subsequent_entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/journal_entry"
+          }
+        },
+        "financial_statement_impact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revenue_impact_usd",
+            "contract_asset_impact_usd",
+            "contract_liability_impact_usd",
+            "deferred_cost_impact_usd",
+            "narrative"
+          ],
+          "properties": {
+            "revenue_impact_usd": {
+              "type": "string",
+              "pattern": "^-?\\d+(\\.\\d{1,2})?$"
+            },
+            "contract_asset_impact_usd": {
+              "type": "string",
+              "pattern": "^-?\\d+(\\.\\d{1,2})?$"
+            },
+            "contract_liability_impact_usd": {
+              "type": "string",
+              "pattern": "^-?\\d+(\\.\\d{1,2})?$"
+            },
+            "deferred_cost_impact_usd": {
+              "type": "string",
+              "pattern": "^-?\\d+(\\.\\d{1,2})?$"
+            },
+            "narrative": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "neutral_treatment_code": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Z0-9_]+$",
+      "not": {
+        "enum": [
+          "SUPPORTS_PREFERRED",
+          "SUPPORTS_ACCEPTABLE",
+          "SUPPORTS_PROHIBITED"
+        ]
+      }
+    },
+    "evidential_fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact_id",
+        "source_doc_id",
+        "verbatim_quote"
+      ],
+      "properties": {
+        "fact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_doc_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "section_or_page": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verbatim_quote": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "guidance_citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "citation_id",
+        "standard_code",
+        "authority_tier",
+        "status",
+        "extracted_principle"
+      ],
+      "properties": {
+        "citation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "standard_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority_tier": {
+          "type": "string",
+          "enum": [
+            "TIER_1_AUTHORITATIVE_PRIMARY",
+            "TIER_2_AUTHORITATIVE_REGULATORY",
+            "TIER_3_QUASI_AUTHORITATIVE",
+            "TIER_4_NON_AUTHORITATIVE"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ACTIVE",
+            "SUPERSEDED",
+            "PENDING"
+          ]
+        },
+        "extracted_principle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "binding_claim": {
+          "type": "string",
+          "enum": [
+            "AUTHORITATIVE_BINDING",
+            "PERSUASIVE_NON_AUTHORITATIVE"
+          ]
+        },
+        "overrides_tier_1": {
+          "type": "boolean"
+        }
+      }
+    },
+    "company_policy_citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_id",
+        "policy_category",
+        "verbatim_policy_excerpt",
+        "gaap_compatibility"
+      ],
+      "properties": {
+        "policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "policy_category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verbatim_policy_excerpt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gaap_compatibility": {
+          "type": "string",
+          "enum": [
+            "COMPATIBLE",
+            "CONFLICTS_WITH_GAAP",
+            "NOT_APPLICABLE"
+          ]
+        }
+      }
+    },
+    "analysis_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step_id",
+        "cited_fact_ids",
+        "cited_guidance_ids",
+        "cited_policy_ids",
+        "reasoning",
+        "supported_treatment_code"
+      ],
+      "properties": {
+        "step_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cited_fact_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "cited_guidance_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "cited_policy_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "reasoning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supported_treatment_code": {
+          "$ref": "#/$defs/neutral_treatment_code"
+        },
+        "optional_stated_weight": {
+          "type": "string",
+          "enum": [
+            "DECISIVE",
+            "SUPPORTING",
+            "MINOR",
+            "NOT_APPLICABLE"
+          ]
+        }
+      }
+    },
+    "alternative_analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alt_id",
+        "supporting_fact_ids",
+        "strongest_case",
+        "reason_rejected_or_less_preferable",
+        "flip_condition"
+      ],
+      "properties": {
+        "alt_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supporting_fact_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "strongest_case": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason_rejected_or_less_preferable": {
+          "type": "string",
+          "minLength": 1
+        },
+        "flip_condition": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "journal_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_id",
+        "description",
+        "lines"
+      ],
+      "properties": {
+        "entry_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/journal_line"
+          }
+        }
+      }
+    },
+    "journal_line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account",
+        "side",
+        "amount_usd",
+        "fs_bucket"
+      ],
+      "properties": {
+        "account": {
+          "type": "string",
+          "minLength": 1
+        },
+        "side": {
+          "type": "string",
+          "enum": [
+            "DEBIT",
+            "CREDIT"
+          ]
+        },
+        "amount_usd": {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d{1,2})?$"
+        },
+        "fs_bucket": {
+          "type": "string",
+          "enum": [
+            "REVENUE",
+            "CONTRACT_ASSET",
+            "CONTRACT_LIABILITY",
+            "DEFERRED_COST",
+            "CASH_OR_AR",
+            "OTHER"
+          ]
+        }
+      }
+    }
+  }
+}

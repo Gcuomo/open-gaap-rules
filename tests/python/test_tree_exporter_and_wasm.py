@@ -1,0 +1,111 @@
+"""Verification tests for the Canonical Tree Manifest Exporter and OPA WASM Bundle Builder."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+from open_gaap_rules.paths import get_engine_paths
+from open_gaap_rules.verifiers.ip_linter import lint_file
+
+PATHS = get_engine_paths()
+SCRIPTS_DIR = PATHS.engine_root / "scripts"
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_export_tree_manifest_256_leaves_zero_orphans_and_ip_clean(tmp_path: Path) -> None:
+    out_file = tmp_path / "tree_manifest.json"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS_DIR / "export_tree_manifest.py"),
+            "--output",
+            str(out_file),
+        ],
+        cwd=str(PATHS.engine_root),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr or proc.stdout
+    assert out_file.exists()
+
+    manifest = json.loads(out_file.read_text(encoding="utf-8"))
+    schema = json.loads(
+        (PATHS.schemas_dir / "tree_manifest.schema.json").read_text(encoding="utf-8")
+    )
+    Draft202012Validator(schema).validate(manifest)
+
+    # 1. Exact 256 leaf count
+    assert manifest["summary"]["total_leaves"] == 256
+    leaf_nodes = [n for n in manifest["nodes"] if n["node_type"] == "LEAF"]
+    assert len(leaf_nodes) == 256
+
+    # 2. Zero duplicate node IDs
+    node_ids = [n["id"] for n in manifest["nodes"]]
+    assert len(node_ids) == len(set(node_ids))
+    node_id_set = set(node_ids)
+
+    # 3. Zero orphaned edges and every non-ROOT node has an incoming edge
+    targets = set()
+    for edge in manifest["edges"]:
+        assert edge["source"] in node_id_set, f"Orphan source: {edge['source']}"
+        assert edge["target"] in node_id_set, f"Orphan target: {edge['target']}"
+        targets.add(edge["target"])
+    for nid in node_id_set:
+        if nid != "asc606":
+            assert nid in targets, f"Unreachable node in decision tree: {nid}"
+
+    # 4. Canonical dot-delimited IDs include Layer 0 leaves
+    assert "asc606.step5.ip_functionality.operates_if_vendor_ceases_activity" in node_id_set
+    assert "asc606.step5.alternative_use.contract_prohibits_redirection" in node_id_set
+    assert "asc606.step4.ssp_variability.erp_sku_standalone_sales_count_12m" in node_id_set
+
+    # 5. Zero copyrighted prose leaks (IP linter passes cleanly)
+    assert lint_file(out_file) == []
+
+
+def test_build_wasm_bundle_emits_valid_wasm_and_verified_sha256_meta(tmp_path: Path) -> None:
+    bundle_dir = tmp_path / "asc606-bundle"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS_DIR / "build_wasm_bundle.py"),
+            "--output-dir",
+            str(bundle_dir),
+        ],
+        cwd=str(PATHS.engine_root),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr or proc.stdout
+
+    wasm_path = bundle_dir / "policy.wasm"
+    data_path = bundle_dir / "data.json"
+    manifest_path = bundle_dir / "tree_manifest.json"
+    meta_path = bundle_dir / "bundle_meta.json"
+
+    assert wasm_path.exists() and wasm_path.stat().st_size > 10_000
+    # WebAssembly binary magic header (\0asm)
+    assert wasm_path.read_bytes()[:4] == b"\x00asm"
+    assert data_path.exists()
+    assert manifest_path.exists()
+    assert meta_path.exists()
+
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    assert meta["wasm_bytes"] == wasm_path.stat().st_size
+    assert meta["wasm_sha256"] == _sha256(wasm_path)
+    assert meta["manifest_sha256"] == _sha256(manifest_path)
+    assert meta["data_sha256"] == _sha256(data_path)
+    assert "usgaap/asc606/pipeline/decision" in meta["entrypoints"]
+    assert "usgaap/asc606/overlays/contract_modifications/decision" in meta["entrypoints"]
+    assert lint_file(manifest_path) == []

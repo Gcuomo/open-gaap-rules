@@ -1,0 +1,77 @@
+{
+  "example_id": "EX-04-CONTRACT-MODIFICATION-SEPARATE",
+  "title": "Deterministic Contract Modification: Additional Distinct Seats Priced Within SSP Band",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "target_entrypoint": "contract_modifications",
+  "expected_outcome": {
+    "treatment": "PROSPECTIVE_SEPARATE_CONTRACT"
+  },
+  "linked_asc_pointers": [
+    "ASC 606-10-25-10",
+    "ASC 606-10-25-12(a)",
+    "ASC 606-10-25-12(b)"
+  ],
+  "input": {
+    "case_id": "EX-04-CONTRACT-MODIFICATION-SEPARATE",
+    "as_of_date": "2026-06-15",
+    "reporting_framework": "US_GAAP",
+    "entity_type": "PBE",
+    "facts": {
+      "existing_formula": {
+        "triggered_by_existing_contract_clause": false,
+        "pricing_formula_specified_in_original_contract": false,
+        "exercise_adds_uncontemplated_scope_or_terms": "YES",
+        "clause_type": "RENEGOTIATED_AMENDMENT",
+        "requires_mutual_renegotiation": true
+      },
+      "enforceability": {
+        "approval_form": "EXECUTED_WRITTEN_AMENDMENT",
+        "parties_have_approved_scope_change": true,
+        "parties_have_approved_price_change": true,
+        "customary_business_practice_history": false,
+        "legal_enforceability_disputed": false,
+        "price_determination_status": "FIXED_IN_AMENDMENT"
+      },
+      "pricing": {
+        "mechanism": "OBSERVABLE_CATALOG_SSP",
+        "discount_rationale": "NONE",
+        "price_change_is_zero": false
+      },
+      "modification_scope": {
+        "adds_goods_or_services": true,
+        "modifies_remaining_goods_or_services": false,
+        "existing_performance_obligations_partially_satisfied": true,
+        "remaining_obligations": [
+          {
+            "obligation_id": "OB-ADDON-50",
+            "description": "50 additional standalone enterprise seats",
+            "is_added_by_modification": true,
+            "sold_standalone_in_catalog": true,
+            "customer_can_benefit_with_readily_available_resources": "YES",
+            "requires_significant_integration_service": "NO",
+            "significantly_modifies_or_customizes_existing_items": "NO",
+            "highly_interdependent_or_interrelated": "NO",
+            "part_of_single_series_under_25_14b": "NO"
+          }
+        ]
+      },
+      "proposed_treatment_code": "NONE"
+    },
+    "evidence_map": [
+      {
+        "fact_path": "/facts/pricing/mechanism",
+        "source_doc_id": "EX-04-AMD",
+        "section_or_page": "Amendment #1 p. 1",
+        "verbatim_quote": "Customer adds 50 standalone enterprise seats at $49,000 versus observable catalog SSP of $50,000."
+      }
+    ],
+    "computed": {
+      "incremental_price_usd": 49000,
+      "incremental_ssp_usd": 50000,
+      "ssp_variance_pct": -2.0,
+      "estimated_catchup_impact_usd": 0,
+      "cumulative_contract_value_usd": 149000
+    },
+    "resolved_judgments": {}
+  }
+}

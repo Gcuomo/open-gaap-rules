@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-gaap-rules.local/schemas/tree_manifest.schema.json",
+  "title": "Open GAAP Rules Canonical Decision Tree Manifest",
+  "description": "Versioned inverted-graph manifest describing ASC 606 branches, Rego v1 gates, 256 annotated leaves, and Pass-2 handoffs for web visualizers and WASM bundles. Contains bare ASC pointers only (zero copyrighted prose).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ip_provenance",
+    "engine_version",
+    "generated_at_utc",
+    "summary",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ip_provenance": {
+      "type": "string",
+      "const": "ORIGINAL_CPA_AUTHORED"
+    },
+    "engine_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at_utc": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_nodes",
+        "total_edges",
+        "total_leaves",
+        "by_node_type",
+        "by_discovery_source",
+        "by_epistemic_tier"
+      ],
+      "properties": {
+        "total_nodes": { "type": "integer", "minimum": 1 },
+        "total_edges": { "type": "integer", "minimum": 1 },
+        "total_leaves": { "type": "integer", "minimum": 1 },
+        "by_node_type": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "by_discovery_source": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "by_epistemic_tier": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "node_type",
+          "label",
+          "rego_package",
+          "bare_asc_pointers",
+          "x_epistemic_tier",
+          "x_discovery_source",
+          "json_schema_path",
+          "value_type",
+          "enum_values",
+          "policy_threshold_keys",
+          "linked_example_ids"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$"
+          },
+          "node_type": {
+            "type": "string",
+            "enum": ["ROOT", "BRANCH", "GATE", "LEAF", "HANDOFF"]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rego_package": {
+            "type": ["string", "null"]
+          },
+          "bare_asc_pointers": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "x_epistemic_tier": {
+            "type": ["string", "null"],
+            "enum": [
+              "TIER_1_OBJECTIVE",
+              "TIER_2_QUASI_SUBJECTIVE",
+              "COMPUTED_DETERMINISTIC",
+              null
+            ]
+          },
+          "x_discovery_source": {
+            "type": ["string", "null"],
+            "enum": [
+              "CONTRACT_TEXT",
+              "ERP_CATALOG_OR_BILLING",
+              "CREDIT_OR_LEGAL_FILE",
+              "ENGINEERING_OR_OPS_INQUIRY",
+              "COMPUTED_PYTHON",
+              null
+            ]
+          },
+          "json_schema_path": {
+            "type": ["string", "null"]
+          },
+          "value_type": {
+            "type": ["string", "null"]
+          },
+          "enum_values": {
+            "type": ["array", "null"],
+            "items": { "type": ["string", "number", "boolean", "null"] }
+          },
+          "policy_threshold_keys": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "linked_example_ids": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "target", "relation"],
+        "properties": {
+          "source": { "type": "string", "minLength": 1 },
+          "target": { "type": "string", "minLength": 1 },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "CONTAINS_BRANCH",
+              "EVALUATES_GATE",
+              "READS_LEAF",
+              "EMITS_HANDOFF"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

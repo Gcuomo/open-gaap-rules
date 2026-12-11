@@ -1,0 +1,2789 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://accounting-schema.local/schemas/asc606_contract_core.schema.json",
+  "title": "ASC 606 Canonical Contract Core Observable Primitives (Layer 1)",
+  "description": "Observable, quote-verifiable document primitives for ASC 606 Steps 0, 1, and 5 (plus future Steps 2-4), Python Decimal computed metrics, and verified Pass-2 judgment overrides. Contains zero derived GAAP conclusions in facts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "as_of_date",
+    "reporting_framework",
+    "entity_type",
+    "facts",
+    "evidence_map",
+    "computed",
+    "resolved_judgments"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "reporting_framework": {
+      "type": "string",
+      "const": "US_GAAP"
+    },
+    "entity_type": {
+      "type": "string",
+      "enum": [
+        "PBE",
+        "NON_PBE"
+      ]
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "contract_terms",
+        "promised_items",
+        "pricing_terms"
+      ],
+      "properties": {
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contract_counterparty_is_customer",
+            "contract_counterparty_is_collaborator_sharing_risks",
+            "contains_lease_component_asc842",
+            "contains_insurance_component_asc944",
+            "contains_financial_instrument_asc310_815_860",
+            "contains_guarantee_asc460",
+            "is_nonmonetary_exchange_between_same_line_of_business",
+            "contains_asc606_goods_or_services",
+            "other_standard_specifies_separation_or_initial_measurement"
+          ],
+          "properties": {
+            "contract_counterparty_is_customer": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "contract_counterparty_is_collaborator_sharing_risks": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "contains_lease_component_asc842": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "contains_insurance_component_asc944": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "contains_financial_instrument_asc310_815_860": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "contains_guarantee_asc460": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "is_nonmonetary_exchange_between_same_line_of_business": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "contains_asc606_goods_or_services": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "other_standard_specifies_separation_or_initial_measurement": {
+              "type": "string",
+              "enum": [
+                "YES",
+                "NO",
+                "NOT_APPLICABLE",
+                "UNCLEAR"
+              ],
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            }
+          }
+        },
+        "contract_terms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enforceability",
+            "identifiable_rights_to_goods_or_services",
+            "identifiable_payment_terms",
+            "commercial_substance_expected_cash_flow_change",
+            "collectibility",
+            "termination_rights",
+            "cash_before_contract",
+            "related_contracts"
+          ],
+          "properties": {
+            "enforceability": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "approval_form",
+                "parties_committed_to_perform",
+                "legal_enforceability_disputed",
+                "customary_business_practice_history"
+              ],
+              "properties": {
+                "approval_form": {
+                  "type": "string",
+                  "enum": [
+                    "EXECUTED_WRITTEN_CONTRACT",
+                    "EXECUTED_WRITTEN_AMENDMENT",
+                    "ORAL_AGREEMENT",
+                    "IMPLIED_CUSTOMARY_BUSINESS_PRACTICE",
+                    "UNEXECUTED_DRAFT_OR_EMAIL",
+                    "UNILATERAL_REQUEST_ONLY"
+                  ],
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "CONTRACT_TEXT"
+                },
+                "parties_committed_to_perform": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+                  "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+                },
+                "legal_enforceability_disputed": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+                },
+                "customary_business_practice_history": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+                  "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+                }
+              }
+            },
+            "identifiable_rights_to_goods_or_services": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "identifiable_payment_terms": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "commercial_substance_expected_cash_flow_change": {
+              "type": "string",
+              "enum": [
+                "CLEAR_ECONOMIC_CHANGE",
+                "NO_ECONOMIC_CHANGE",
+                "UNCLEAR"
+              ],
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "collectibility": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "customer_credit_tier",
+                "upfront_deposit_or_collateral_covers_exposure",
+                "prior_writeoffs_or_bankruptcy_indicator",
+                "explicit_or_implicit_price_concession_history"
+              ],
+              "properties": {
+                "customer_credit_tier": {
+                  "type": "string",
+                  "enum": [
+                    "INVESTMENT_GRADE",
+                    "ESTABLISHED_PAYMENT_HISTORY",
+                    "DISTRESSED_OR_STARTUP_UNFUNDED",
+                    "MIXED_OR_UNVERIFIED"
+                  ],
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+                },
+                "upfront_deposit_or_collateral_covers_exposure": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+                },
+                "prior_writeoffs_or_bankruptcy_indicator": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+                },
+                "explicit_or_implicit_price_concession_history": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+                  "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+                }
+              }
+            },
+            "termination_rights": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "stated_duration_months",
+                "either_party_can_terminate_without_compensation",
+                "customer_can_terminate_for_convenience",
+                "termination_penalty_type",
+                "enforceable_notice_period_months"
+              ],
+              "properties": {
+                "stated_duration_months": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "CONTRACT_TEXT"
+                },
+                "either_party_can_terminate_without_compensation": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "CONTRACT_TEXT"
+                },
+                "customer_can_terminate_for_convenience": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "CONTRACT_TEXT"
+                },
+                "termination_penalty_type": {
+                  "type": "string",
+                  "enum": [
+                    "NONE",
+                    "FIXED_FEE",
+                    "PERCENTAGE_OF_REMAINING_FEES",
+                    "NON_REFUNDABLE_UPFRONT_ONLY",
+                    "OTHER"
+                  ],
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "CONTRACT_TEXT"
+                },
+                "enforceable_notice_period_months": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "CONTRACT_TEXT"
+                }
+              }
+            },
+            "cash_before_contract": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "nonrefundable_cash_received",
+                "entity_has_remaining_obligation_to_transfer",
+                "contract_terminated_and_nonrefundable",
+                "consideration_received_substantially_all_and_nonrefundable"
+              ],
+              "properties": {
+                "nonrefundable_cash_received": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+                },
+                "entity_has_remaining_obligation_to_transfer": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "CONTRACT_TEXT"
+                },
+                "contract_terminated_and_nonrefundable": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+                },
+                "consideration_received_substantially_all_and_nonrefundable": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+                  "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+                }
+              }
+            },
+            "related_contracts": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "entered_at_or_near_same_time_with_same_customer",
+                "negotiated_as_package_single_commercial_objective",
+                "consideration_interdependent_across_contracts",
+                "goods_or_services_form_single_po_across_contracts"
+              ],
+              "properties": {
+                "entered_at_or_near_same_time_with_same_customer": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+                },
+                "negotiated_as_package_single_commercial_objective": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+                  "x-discovery-source": "CONTRACT_TEXT"
+                },
+                "consideration_interdependent_across_contracts": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+                  "x-discovery-source": "CONTRACT_TEXT"
+                },
+                "goods_or_services_form_single_po_across_contracts": {
+                  "type": "boolean",
+                  "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+                  "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+                }
+              }
+            },
+            "is_nonmonetary_barter_or_related_party": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "collectibility_credit_facts": {
+              "$ref": "#/$defs/collectibility_credit_facts"
+            }
+          }
+        },
+        "promised_items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/promised_item_primitive"
+          }
+        },
+        "pricing_terms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "payment_currency",
+            "has_variable_consideration",
+            "has_significant_financing_terms",
+            "consideration_payable_to_customer"
+          ],
+          "properties": {
+            "payment_currency": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 3,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "has_variable_consideration": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "has_significant_financing_terms": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "consideration_payable_to_customer": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "fixed_consideration_usd": {
+              "type": "number",
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "sales_taxes_collected_from_customer": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+            },
+            "proposed_sales_tax_treatment": {
+              "type": "string",
+              "enum": [
+                "EXCLUDE_FROM_TP",
+                "INCLUDE_GROSS_IN_TP",
+                "NONE"
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "proposed_financing_treatment": {
+              "type": "string",
+              "enum": [
+                "APPLY_1YR_EXPEDIENT",
+                "ADJUST_FOR_FINANCING",
+                "NO_SIGNIFICANT_FINANCING",
+                "NONE"
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "variable_consideration_items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/variable_consideration_item"
+              }
+            },
+            "financing_component_terms": {
+              "$ref": "#/$defs/financing_component_terms"
+            },
+            "noncash_consideration": {
+              "$ref": "#/$defs/noncash_consideration"
+            },
+            "consideration_payable_to_customer_terms": {
+              "$ref": "#/$defs/consideration_payable_to_customer_terms"
+            },
+            "concession_history_facts": {
+              "$ref": "#/$defs/concession_history_facts"
+            }
+          }
+        },
+        "allocation_terms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ssp_observations",
+            "bundle_discount_terms",
+            "variable_allocation_terms"
+          ],
+          "properties": {
+            "ssp_observations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ssp_observation"
+              }
+            },
+            "bundle_discount_terms": {
+              "$ref": "#/$defs/bundle_discount_terms"
+            },
+            "variable_allocation_terms": {
+              "$ref": "#/$defs/variable_allocation_terms"
+            }
+          }
+        },
+        "contract_costs": {
+          "$ref": "#/$defs/contract_costs"
+        }
+      }
+    },
+    "evidence_map": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/evidence_item"
+      }
+    },
+    "computed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_contract_price_usd",
+        "nonrefundable_cash_received_usd",
+        "termination_penalty_usd",
+        "termination_penalty_pct_of_remaining"
+      ],
+      "properties": {
+        "total_contract_price_usd": {
+          "type": "number",
+          "minimum": 0,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "nonrefundable_cash_received_usd": {
+          "type": "number",
+          "minimum": 0,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "termination_penalty_usd": {
+          "type": "number",
+          "minimum": 0,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "termination_penalty_pct_of_remaining": {
+          "type": "number",
+          "minimum": 0,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "computed_variable_consideration_usd": {
+          "type": "number",
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "computed_constrained_vc_usd": {
+          "type": "number",
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "computed_transaction_price_usd": {
+          "type": "number",
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "computed_total_ssp_usd": {
+          "type": "number",
+          "minimum": 0,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "computed_bundle_discount_usd": {
+          "type": "number",
+          "minimum": 0,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "computed_ssp_allocations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "commission_rate_spread_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Python Decimal spread max(0, initial_commission_rate_pct - renewal_commission_rate_pct).",
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "incremental_option_discount_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Python Decimal scalar incremental option discount max(0, option_discount_pct - standard_customer_discount_pct).",
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "incremental_option_discount_pct_by_item": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "description": "Per-item map of Python Decimal incremental option discounts keyed by promised item_id.",
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "alternative_use_rework_ratios": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          },
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "concession_frequency_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "ssp_corridor_coverage_pct": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "ssp_min_max_ratio": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 1
+          },
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        },
+        "subset_discount_variance_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        }
+      }
+    },
+    "resolved_judgments": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "step0_scope": {
+          "$ref": "#/$defs/resolved_step0_scope"
+        },
+        "step1_enforceability": {
+          "$ref": "#/$defs/resolved_step1_enforceability"
+        },
+        "step1_commercial_substance": {
+          "$ref": "#/$defs/resolved_step1_commercial_substance"
+        },
+        "step1_collectibility": {
+          "$ref": "#/$defs/resolved_step1_collectibility"
+        },
+        "step1_termination_penalty": {
+          "$ref": "#/$defs/resolved_step1_termination_penalty"
+        },
+        "step1_contract_combination": {
+          "$ref": "#/$defs/resolved_step1_contract_combination"
+        },
+        "step2_item_distinctness": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/resolved_step2_item_distinctness"
+          }
+        },
+        "principal_agent_items": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/resolved_principal_agent_item"
+          }
+        },
+        "warranties_and_rights_items": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/resolved_warranty_or_right_item"
+          }
+        },
+        "asc340_40_costs": {
+          "$ref": "#/$defs/resolved_asc340_40_costs"
+        },
+        "step3_vc_constraint": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/resolved_step3_vc_constraint"
+          }
+        },
+        "step3_financing": {
+          "$ref": "#/$defs/resolved_step3_financing"
+        },
+        "step3_noncash": {
+          "$ref": "#/$defs/resolved_step3_noncash"
+        },
+        "step3_payable_to_customer": {
+          "$ref": "#/$defs/resolved_step3_payable_to_customer"
+        },
+        "step4_ssp_estimation": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/resolved_step4_ssp_estimation"
+          }
+        },
+        "step4_discount_exception": {
+          "$ref": "#/$defs/resolved_step4_discount_exception"
+        },
+        "step4_variable_exception": {
+          "$ref": "#/$defs/resolved_step4_variable_exception"
+        },
+        "step5_items": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/resolved_step5_item"
+          }
+        },
+        "step1_rights_and_payment": {
+          "$ref": "#/$defs/resolved_step1_rights_and_payment"
+        },
+        "step3_concession_history": {
+          "$ref": "#/$defs/resolved_step3_concession_history"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "promised_item_primitive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_id",
+        "description",
+        "item_category",
+        "sold_standalone_in_catalog",
+        "customer_can_benefit_with_readily_available_resources",
+        "requires_significant_integration_service",
+        "significantly_modifies_or_customizes_existing_items",
+        "highly_interdependent_or_interrelated",
+        "part_of_single_series_under_25_14b",
+        "ip_license_terms",
+        "over_time_facts",
+        "point_in_time_facts"
+      ],
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "item_category": {
+          "type": "string",
+          "enum": [
+            "GOOD",
+            "SERVICE",
+            "IP_LICENSE",
+            "BUNDLE",
+            "WARRANTY",
+            "OPTION_RIGHT"
+          ],
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "sold_standalone_in_catalog": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "customer_can_benefit_with_readily_available_resources": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "requires_significant_integration_service": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "significantly_modifies_or_customizes_existing_items": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "highly_interdependent_or_interrelated": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "part_of_single_series_under_25_14b": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "ip_license_terms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "has_significant_standalone_functionality",
+            "functionality_derived_from_ongoing_entity_activities",
+            "entity_expected_to_undertake_activities_changing_ip_form_or_functionality",
+            "customer_ability_to_benefit_depends_on_ongoing_activities",
+            "license_term_type",
+            "consideration_includes_sales_or_usage_based_royalty",
+            "ip_license_is_predominant_item_for_royalty"
+          ],
+          "properties": {
+            "has_significant_standalone_functionality": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+            },
+            "functionality_derived_from_ongoing_entity_activities": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+            },
+            "entity_expected_to_undertake_activities_changing_ip_form_or_functionality": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+            },
+            "customer_ability_to_benefit_depends_on_ongoing_activities": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+            },
+            "license_term_type": {
+              "type": "string",
+              "enum": [
+                "PERPETUAL",
+                "TIME_LIMITED",
+                "RENEWABLE",
+                "NOT_APPLICABLE"
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "consideration_includes_sales_or_usage_based_royalty": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "ip_license_is_predominant_item_for_royalty": {
+              "type": "string",
+              "enum": [
+                "CLEARLY_PREDOMINANT",
+                "CLEARLY_NOT_PREDOMINANT",
+                "UNCLEAR",
+                "NOT_APPLICABLE"
+              ],
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "operational_facts": {
+              "$ref": "#/$defs/ip_operational_facts"
+            }
+          }
+        },
+        "over_time_facts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "customer_simultaneously_receives_and_consumes_benefits",
+            "another_entity_would_not_need_to_reperform_work",
+            "entity_creates_or_enhances_asset_customer_controls",
+            "asset_has_alternative_use_to_entity",
+            "enforceable_right_to_payment_for_performance_completed",
+            "termination_payment_includes_reasonable_profit_margin"
+          ],
+          "properties": {
+            "customer_simultaneously_receives_and_consumes_benefits": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+            },
+            "another_entity_would_not_need_to_reperform_work": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+            },
+            "entity_creates_or_enhances_asset_customer_controls": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+            },
+            "asset_has_alternative_use_to_entity": {
+              "type": "string",
+              "enum": [
+                "YES",
+                "NO_CONTRACTUAL_RESTRICTION",
+                "NO_PRACTICAL_LIMITATION",
+                "UNCLEAR"
+              ],
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+            },
+            "enforceable_right_to_payment_for_performance_completed": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+            },
+            "termination_payment_includes_reasonable_profit_margin": {
+              "type": "string",
+              "enum": [
+                "YES_COST_PLUS_REASONABLE_MARGIN",
+                "NO_COST_ONLY_REIMBURSEMENT",
+                "NO_PAYMENT_RIGHT",
+                "UNCLEAR"
+              ],
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "alternative_use_facts": {
+              "$ref": "#/$defs/alternative_use_facts"
+            },
+            "payment_margin_facts": {
+              "$ref": "#/$defs/payment_margin_facts"
+            },
+            "over_time_ab_facts": {
+              "$ref": "#/$defs/over_time_ab_facts"
+            }
+          }
+        },
+        "point_in_time_facts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "has_customer_acceptance_clause",
+            "acceptance_criteria_objectively_verifiable_by_entity",
+            "is_bill_and_hold_arrangement",
+            "bill_and_hold_substantive_reason_customer_requested",
+            "bill_and_hold_product_separately_identified",
+            "bill_and_hold_ready_for_physical_transfer",
+            "bill_and_hold_entity_cannot_use_or_redirect_product",
+            "legal_title_transferred",
+            "physical_possession_transferred",
+            "significant_risks_and_rewards_transferred"
+          ],
+          "properties": {
+            "has_customer_acceptance_clause": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "acceptance_criteria_objectively_verifiable_by_entity": {
+              "type": "string",
+              "enum": [
+                "YES_OBJECTIVE_SPECS",
+                "NO_SUBJECTIVE_CUSTOMER_SATISFACTION",
+                "TRIAL_OR_EVALUATION_PERIOD",
+                "NOT_APPLICABLE"
+              ],
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+            },
+            "is_bill_and_hold_arrangement": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "bill_and_hold_substantive_reason_customer_requested": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "bill_and_hold_product_separately_identified": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+            },
+            "bill_and_hold_ready_for_physical_transfer": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+            },
+            "bill_and_hold_entity_cannot_use_or_redirect_product": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+            },
+            "legal_title_transferred": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "physical_possession_transferred": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+            },
+            "significant_risks_and_rewards_transferred": {
+              "type": "boolean",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT"
+            },
+            "acceptance_facts": {
+              "$ref": "#/$defs/acceptance_facts"
+            }
+          }
+        },
+        "involves_third_party_supplier": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "principal_agent": {
+          "$ref": "#/$defs/principal_agent_terms"
+        },
+        "warranty_and_option_terms": {
+          "$ref": "#/$defs/warranty_and_option_terms"
+        },
+        "readily_available_facts": {
+          "$ref": "#/$defs/readily_available_facts"
+        },
+        "series_facts": {
+          "$ref": "#/$defs/series_facts"
+        },
+        "context_integration_facts": {
+          "$ref": "#/$defs/context_integration_facts"
+        }
+      }
+    },
+    "evidence_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact_path",
+        "source_doc_id",
+        "section_or_page",
+        "verbatim_quote"
+      ],
+      "properties": {
+        "fact_path": {
+          "type": "string",
+          "pattern": "^(/([^/~]|~[01])*)+$"
+        },
+        "source_doc_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "section_or_page": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verbatim_quote": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_step0_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "IN_SCOPE_FULL",
+            "PARTIAL_SCOPE_BIFURCATE",
+            "OUT_OF_SCOPE"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_step1_enforceability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "ENFORCEABLE",
+            "NOT_ENFORCEABLE"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_step1_commercial_substance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "HAS_COMMERCIAL_SUBSTANCE",
+            "NO_COMMERCIAL_SUBSTANCE"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_step1_collectibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "COLLECTIBLE_PROBABLE",
+            "NOT_COLLECTIBLE"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_step1_termination_penalty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "SUBSTANTIVE_PENALTY_FULL_TERM",
+            "NON_SUBSTANTIVE_CAP_TO_NOTICE"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_step1_contract_combination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "COMBINE_CONTRACTS",
+            "SEPARATE_CONTRACTS"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_step5_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "ROYALTY_EXCEPTION_DEFER_UNTIL_SALE_OR_USAGE",
+            "POINT_IN_TIME_FUNCTIONAL_IP",
+            "OVER_TIME_SYMBOLIC_IP",
+            "OVER_TIME_25_27A",
+            "OVER_TIME_25_27B",
+            "OVER_TIME_25_27C",
+            "POINT_IN_TIME_25_30",
+            "POINT_IN_TIME_BILL_AND_HOLD_MET",
+            "DEFER_BILL_AND_HOLD_FAILED",
+            "DEFER_PENDING_CUSTOMER_ACCEPTANCE"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "variable_consideration_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vc_id",
+        "description",
+        "vc_type",
+        "outcome_structure",
+        "volatility_and_external_factors_high",
+        "limited_predictive_experience",
+        "broad_range_of_possible_amounts",
+        "long_resolution_period",
+        "constrained_amount_deterministically_zero"
+      ],
+      "properties": {
+        "vc_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "vc_type": {
+          "type": "string",
+          "enum": [
+            "VOLUME_REBATE",
+            "PERFORMANCE_BONUS",
+            "PENALTY_OR_SLA_CREDIT",
+            "PRICE_CONCESSION",
+            "RIGHT_OF_RETURN",
+            "ROYALTY",
+            "OTHER"
+          ],
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "outcome_structure": {
+          "type": "string",
+          "enum": [
+            "BINARY_TWO_OUTCOMES",
+            "CONTINUOUS_OR_MANY_OUTCOMES"
+          ],
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "volatility_and_external_factors_high": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "limited_predictive_experience": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "broad_range_of_possible_amounts": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "long_resolution_period": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "constrained_amount_deterministically_zero": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        }
+      }
+    },
+    "financing_component_terms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "months_between_transfer_and_payment",
+        "payment_timing_reason",
+        "stated_interest_rate_differs_materially_from_market"
+      ],
+      "properties": {
+        "months_between_transfer_and_payment": {
+          "type": "integer",
+          "minimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "payment_timing_reason": {
+          "type": "string",
+          "enum": [
+            "CUSTOMER_DISCRETION",
+            "VARIABLE_NON_CONTROLLED_EVENT",
+            "PERFORMANCE_PROTECTION_OR_RETENTION",
+            "EXPLICIT_FINANCING_BENEFIT",
+            "STANDARD_COMMERCIAL_TERMS"
+          ],
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "stated_interest_rate_differs_materially_from_market": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+        }
+      }
+    },
+    "noncash_consideration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "has_noncash_consideration",
+        "fair_value_reasonably_estimable",
+        "variability_due_to_form_only"
+      ],
+      "properties": {
+        "has_noncash_consideration": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "fair_value_reasonably_estimable": {
+          "type": "string",
+          "enum": [
+            "YES_OBSERVABLE_AT_INCEPTION",
+            "NO_USE_SSP_OF_PROMISED_GOODS",
+            "UNCLEAR",
+            "NOT_APPLICABLE"
+          ],
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+        },
+        "variability_due_to_form_only": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        }
+      }
+    },
+    "consideration_payable_to_customer_terms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transfers_distinct_good_or_service_to_entity",
+        "fair_value_of_distinct_good_reasonably_estimable",
+        "payment_exceeds_fair_value"
+      ],
+      "properties": {
+        "transfers_distinct_good_or_service_to_entity": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNCLEAR",
+            "NOT_APPLICABLE"
+          ],
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "fair_value_of_distinct_good_reasonably_estimable": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNCLEAR",
+            "NOT_APPLICABLE"
+          ],
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "payment_exceeds_fair_value": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        }
+      }
+    },
+    "ssp_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_id",
+        "has_observable_standalone_sales",
+        "standalone_price_variability",
+        "proposed_estimation_method"
+      ],
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "has_observable_standalone_sales": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "observable_ssp_usd": {
+          "type": "number",
+          "minimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "standalone_price_variability": {
+          "type": "string",
+          "enum": [
+            "NARROW_CORRIDOR",
+            "HIGHLY_VARIABLE_WIDE_RANGE",
+            "UNCERTAIN_NEVER_SOLD_STANDALONE"
+          ],
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "proposed_estimation_method": {
+          "type": "string",
+          "enum": [
+            "OBSERVABLE_SSP",
+            "ADJUSTED_MARKET_ASSESSMENT",
+            "EXPECTED_COST_PLUS_MARGIN",
+            "RESIDUAL_APPROACH",
+            "NONE"
+          ],
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "ssp_variability_facts": {
+          "$ref": "#/$defs/ssp_variability_facts"
+        }
+      }
+    },
+    "bundle_discount_terms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "has_bundle_discount",
+        "regularly_sells_each_distinct_item_standalone",
+        "regularly_sells_subset_at_discount",
+        "subset_item_ids",
+        "discount_substantially_same_as_standalone_subset_discount"
+      ],
+      "properties": {
+        "has_bundle_discount": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "regularly_sells_each_distinct_item_standalone": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "regularly_sells_subset_at_discount": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "subset_item_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "discount_substantially_same_as_standalone_subset_discount": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNCLEAR",
+            "NOT_APPLICABLE"
+          ],
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "erp_subset_facts": {
+          "$ref": "#/$defs/bundle_discount_erp_subset_facts"
+        }
+      }
+    },
+    "variable_allocation_terms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "has_variable_consideration_to_allocate",
+        "variable_terms_relate_specifically_to_subset",
+        "target_item_ids",
+        "allocation_consistent_with_objective_32_28"
+      ],
+      "properties": {
+        "has_variable_consideration_to_allocate": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "variable_terms_relate_specifically_to_subset": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNCLEAR",
+            "NOT_APPLICABLE"
+          ],
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "target_item_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "allocation_consistent_with_objective_32_28": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNCLEAR",
+            "NOT_APPLICABLE"
+          ],
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        }
+      }
+    },
+    "resolved_step3_vc_constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "INCLUDE_UNCONSTRAINED",
+            "CONSTRAIN_PARTIAL",
+            "CONSTRAIN_TO_ZERO"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_step3_financing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "SIGNIFICANT_FINANCING_ADJUST",
+            "NO_SIGNIFICANT_FINANCING"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_step3_noncash": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "MEASURE_AT_INCEPTION_FV",
+            "MEASURE_VIA_PROMISED_SSP"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_step3_payable_to_customer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "REDUCTION_OF_TRANSACTION_PRICE",
+            "SEPARATE_PURCHASE_AT_FV",
+            "SPLIT_PURCHASE_AND_REDUCTION"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_step4_ssp_estimation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "ADJUSTED_MARKET_ASSESSMENT",
+            "EXPECTED_COST_PLUS_MARGIN",
+            "RESIDUAL_APPROACH"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_step4_discount_exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "ALLOCATE_DISCOUNT_TO_SUBSET_32_37",
+            "ALLOCATE_DISCOUNT_PRO_RATA_32_36"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_step4_variable_exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "ALLOCATE_VARIABLE_TO_SUBSET_32_40",
+            "ALLOCATE_VARIABLE_PRO_RATA"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "principal_agent_terms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity_is_sole_contracting_party",
+        "entity_holds_pre_sale_inventory_risk",
+        "pass_through_refund_on_cancellation",
+        "entity_has_pricing_discretion",
+        "entity_bears_customer_credit_risk",
+        "entity_can_unilaterally_substitute_supplier",
+        "proposed_role",
+        "proposed_relies_on_credit_risk",
+        "proposed_uses_indicator_counting_only"
+      ],
+      "properties": {
+        "entity_is_sole_contracting_party": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "third_party_controls_core_fulfillment": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "description": "Legacy fallback primitive. Prefer decomposed operational fields when available.",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "entity_holds_pre_sale_inventory_risk": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "pass_through_refund_on_cancellation": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "entity_has_pricing_discretion": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "entity_bears_customer_credit_risk": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+        },
+        "entity_can_unilaterally_substitute_supplier": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "proposed_role": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "PRINCIPAL",
+            "AGENT",
+            null
+          ],
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "proposed_relies_on_credit_risk": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "proposed_uses_indicator_counting_only": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "third_party_hosts_and_operates_infrastructure": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "description": "Operational fact: whether the third-party supplier hosts and operates the core service infrastructure.",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "entity_can_direct_third_party_without_customer_consent": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "description": "Operational fact: whether the entity can direct the third-party supplier to provide the service to another customer without customer consent.",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "entity_owns_tier1_sla_remediation": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "description": "Operational fact: whether the entity is contractually and operationally responsible for Tier 1 SLA remediation.",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "inventory_and_pricing_facts": {
+          "$ref": "#/$defs/pa_inventory_and_pricing_facts"
+        }
+      }
+    },
+    "warranty_and_option_terms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "customer_can_purchase_warranty_separately",
+        "warranty_provides_service_beyond_spec_assurance",
+        "grants_future_discount_option",
+        "option_discount_is_incremental_to_similar_customers"
+      ],
+      "properties": {
+        "customer_can_purchase_warranty_separately": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "warranty_provides_service_beyond_spec_assurance": {
+          "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "grants_future_discount_option": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "option_discount_is_incremental_to_similar_customers": {
+          "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "standard_customer_discount_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Observable discount percentage (decimal fraction 0.00-1.00, e.g. 0.05 = 5%) routinely granted to similar customers without the option.",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "option_discount_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Contractual discount percentage (decimal fraction 0.00-1.00, e.g. 0.20 = 20%) granted upon exercising the future purchase option.",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "warranty_facts": {
+          "$ref": "#/$defs/warranty_facts"
+        }
+      }
+    },
+    "contract_costs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "incremental_acquisition_cost_usd",
+        "would_be_incurred_without_contract",
+        "amortization_period_months",
+        "has_anticipated_renewals",
+        "proposed_cost_treatment"
+      ],
+      "properties": {
+        "incremental_acquisition_cost_usd": {
+          "type": "number",
+          "minimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "would_be_incurred_without_contract": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "amortization_period_months": {
+          "type": "integer",
+          "minimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "has_anticipated_renewals": {
+          "type": "boolean",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "renewal_commission_commensurate": {
+          "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+          "description": "Legacy fallback flag. Prefer raw initial_commission_rate_pct and renewal_commission_rate_pct.",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "proposed_cost_treatment": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "CAPITALIZE_AND_AMORTIZE",
+            "EXPENSE_AS_INCURRED",
+            null
+          ],
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "initial_commission_rate_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Initial contract sales commission rate as a decimal fraction (0.00-1.00, e.g. 0.08 = 8%).",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "renewal_commission_rate_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Renewal contract sales commission rate as a decimal fraction (0.00-1.00, e.g. 0.02 = 2%).",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        }
+      }
+    },
+    "resolved_step2_item_distinctness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "DISTINCT",
+            "NON_DISTINCT"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_principal_agent_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "PRINCIPAL_GROSS",
+            "AGENT_NET"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_warranty_or_right_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "SERVICE_WARRANTY_DISTINCT_PO",
+            "ASSURANCE_WARRANTY_ASC460",
+            "MATERIAL_RIGHT_DISTINCT_PO",
+            "NO_MATERIAL_RIGHT"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_asc340_40_costs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "CAPITALIZE_AND_AMORTIZE_OVER_INITIAL_TERM",
+            "CAPITALIZE_AND_AMORTIZE_OVER_RENEWAL_LIFE",
+            "EXPENSE_AS_INCURRED"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "triStateOrLegacyBool": {
+      "description": "Tri-state observable value ('YES', 'NO', or 'UNCLEAR') or legacy boolean (true/false) for backward compatibility.",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNCLEAR"
+          ]
+        }
+      ]
+    },
+    "triStateOrLegacyBoolOrNull": {
+      "description": "Nullable tri-state observable value ('YES', 'NO', 'UNCLEAR', null) or legacy boolean.",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNCLEAR"
+          ]
+        }
+      ]
+    },
+    "resolved_step1_rights_and_payment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "IDENTIFIABLE",
+            "NOT_IDENTIFIABLE"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ip_operational_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "asset_capability": {
+          "type": "string",
+          "enum": [
+            "EXECUTES_CODE",
+            "FORMULA_OR_PATENT",
+            "FIXED_MEDIA",
+            "BRAND_OR_TRADEMARK_ONLY",
+            "HYBRID",
+            "UNCLEAR"
+          ],
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "operates_if_vendor_ceases_activity": {
+          "type": "string",
+          "enum": [
+            "YES_FULL_UTILITY",
+            "DEGRADES_RAPIDLY",
+            "NO_UTILITY",
+            "UNCLEAR"
+          ],
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "requires_continuous_vendor_data_or_content_feed": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "erp_sold_without_pcs_or_updates": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "NO_HISTORY"
+          ],
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        }
+      }
+    },
+    "alternative_use_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_prohibits_redirection": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "erp_custom_bom_cost_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "estimated_rework_cost_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "contract_price_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        }
+      }
+    },
+    "concession_history_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "erp_segment_invoice_count_24m": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "erp_segment_credit_memo_count_24m": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "avg_concession_pct_of_invoice": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "credit_memos_stem_solely_from_quality_defects": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "MIXED",
+            "UNCLEAR"
+          ],
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        }
+      }
+    },
+    "readily_available_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "erp_standalone_sku_invoices_24m": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "uses_open_standard_interfaces": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "certified_third_party_integrators_exist": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "requires_proprietary_vendor_only_component": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        }
+      }
+    },
+    "resolved_step3_concession_history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "NO_IMPLIED_CONCESSION",
+            "IMPLIED_PRICE_CONCESSION_EXISTS"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ssp_variability_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "erp_sku_standalone_sales_count_12m": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "erp_standalone_sales_in_corridor_count_12m": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "erp_min_standalone_price_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "erp_max_standalone_price_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "sku_has_established_list_price": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        }
+      }
+    },
+    "bundle_discount_erp_subset_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subset_skus_regularly_sold_standalone": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "subset_bundle_historical_discount_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "current_contract_discount_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        }
+      }
+    },
+    "payment_margin_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "termination_payout_formula": {
+          "type": "string",
+          "enum": [
+            "COST_PLUS_MARKUP",
+            "PRO_RATA_CONTRACT_PRICE",
+            "COST_ONLY",
+            "FIXED_FEE",
+            "NONE",
+            "UNCLEAR"
+          ],
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "contractual_markup_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "estimated_contract_margin_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        }
+      }
+    },
+    "collectibility_credit_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "external_credit_grade": {
+          "type": "string",
+          "enum": [
+            "INVESTMENT_GRADE",
+            "NEAR_PRIME",
+            "SUB_INVESTMENT",
+            "UNRATED"
+          ],
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+        },
+        "erp_customer_ar_past_due_90d_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "upfront_cash_or_lc_coverage_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "active_bankruptcy_or_insolvency_flag": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+        }
+      }
+    },
+    "pa_inventory_and_pricing_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entity_commits_nonrefundable_min_to_supplier": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "entity_takes_title_before_customer_order": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "entity_has_unconditional_return_right_to_supplier": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "supplier_sets_fixed_or_capped_resale_price": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "entity_retains_100pct_price_variance": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "entity_paid_fixed_commission_pct": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        }
+      }
+    },
+    "warranty_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "warranty_required_by_law": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+        },
+        "warranty_months": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "standard_peer_warranty_months": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "includes_non_defect_services": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        }
+      }
+    },
+    "acceptance_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "acceptance_uses_objective_specs_only": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "vendor_can_verify_specs_pre_shipment": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "erp_historical_acceptance_pass_rate_24m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "erp_acceptance_sample_count_24m": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "is_trial_or_evaluation_period": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        }
+      }
+    },
+    "series_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "delivery_cadence": {
+          "type": "string",
+          "enum": [
+            "CONTINUOUS_STAND_READY",
+            "MILESTONE_DELIVERABLES",
+            "STEPPED_PHASES",
+            "UNCLEAR"
+          ],
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "underlying_service_varies_by_period": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "progress_measure_identical_all_periods": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        }
+      }
+    },
+    "over_time_ab_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "replacement_vendor_would_reperform_prior_work": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "work_performed_on_customer_premises_or_tenant": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "customer_holds_legal_title_to_wip": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        }
+      }
+    },
+    "context_integration_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "modifies_core_source_code_vs_config_only": {
+          "type": "string",
+          "enum": [
+            "CONFIG_ONLY",
+            "MINOR_EXTENSIONS",
+            "CORE_SOURCE_REWRITE",
+            "UNCLEAR"
+          ],
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "third_party_partners_routinely_implement": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "customer_can_go_live_independently": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "single_combined_acceptance_milestone": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+# Environments & secrets
+.env
+.venv/
+venv/
+env/
+
+# Build & release artifacts
+dist/
+build/
+*.egg-info/
+*.tar.gz
+*.wasm
+
+# Python & pytest caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.pytest_tmp/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
