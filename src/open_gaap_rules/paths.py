@@ -30,6 +30,10 @@ class EnginePaths:
     irac_schema: Path
     node_index_schema: Path
     knowledge_card_schema: Path
+    proof_certificate_schema: Path
+    shared_context_schema: Path
+    handoff_envelope_schema: Path
+    balance_metadata_schema: Path
     active_registry: Path
     company_policy: Path
     node_index_path: Path
@@ -106,6 +110,10 @@ def get_engine_paths() -> EnginePaths:
         irac_schema=schemas / "irac_plus_v2.schema.json",
         node_index_schema=schemas / "node_index.schema.json",
         knowledge_card_schema=schemas / "knowledge_card.schema.json",
+        proof_certificate_schema=schemas / "proof_certificate.schema.json",
+        shared_context_schema=schemas / "shared_context.schema.json",
+        handoff_envelope_schema=schemas / "handoff_envelope.schema.json",
+        balance_metadata_schema=schemas / "balance_metadata.schema.json",
         active_registry=data / "asc_active_registry.json",
         company_policy=data / "company_policy.json",
         node_index_path=metadata_dir / "asc606_node_index.json",

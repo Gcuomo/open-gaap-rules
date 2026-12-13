@@ -461,3 +461,87 @@ gate_trace := {
 		"override_rejected": _var_override_rejected,
 	},
 }
+
+
+# ---------------------------------------------------------------------------
+# Structured Proof Trace (Wave A1)
+# ---------------------------------------------------------------------------
+
+_pt_handoff_id_by_gate := {
+	"step4_discount_exception": "ASC606-H020",
+	"step4_ssp_estimation": "ASC606-H021",
+	"step4_variable_exception": "ASC606-H022",
+}
+
+_pt_emitted_handoffs(target_gates) := sort([hid |
+	some h in active_judgment_handoffs
+	h.gate in target_gates
+	hid := _pt_handoff_id_by_gate[h.gate]
+])
+
+_pt_has_ssp_variability_facts if {
+	at := object.get(object.get(input, "facts", {}), "allocation_terms", {})
+	some obs in object.get(at, "ssp_observations", [])
+	object.get(obs, "ssp_variability_facts", null) != null
+}
+
+_pt_has_bundle_discount if {
+	at := object.get(object.get(input, "facts", {}), "allocation_terms", {})
+	bdt := object.get(at, "bundle_discount_terms", {})
+	object.get(bdt, "has_bundle_discount", false) == true
+}
+
+_pt_g013_status := "BLOCKED" if {
+	count(_pt_emitted_handoffs({"step4_ssp_estimation", "step4_variable_exception"})) > 0
+} else := "EVALUATED"
+
+_pt_g014_trace := {
+	"status": "EVALUATED",
+	"effective_status": "EVALUATED",
+	"pruned_by_leaf": null,
+	"used_leaves": ["ASC606-L0031"],
+	"emitted_handoffs": [],
+	"asc_pointers": ["ASC 606-10-32-32", "ASC 606-10-32-34(c)"],
+} if {
+	not is_single_po
+	_pt_has_ssp_variability_facts
+} else := {
+	"status": "EXPLICITLY_PRUNED",
+	"effective_status": "PRUNED",
+	"pruned_by_leaf": "ASC606-L0127",
+	"used_leaves": ["ASC606-L0127"],
+	"emitted_handoffs": [],
+	"asc_pointers": [],
+}
+
+_pt_g015_status := "EXPLICITLY_PRUNED" if {
+	is_single_po
+} else := "EXPLICITLY_PRUNED" if {
+	not _pt_has_bundle_discount
+} else := "BLOCKED" if {
+	count(_pt_emitted_handoffs({"step4_discount_exception"})) > 0
+} else := "EVALUATED"
+
+_pt_g015_pruned_by := "ASC606-L0023" if {
+	_pt_g015_status == "EXPLICITLY_PRUNED"
+} else := null
+
+proof_trace := {
+	"ASC606-G013": {
+		"status": _pt_g013_status,
+		"effective_status": effective_status,
+		"pruned_by_leaf": null,
+		"used_leaves": ["ASC606-L0023", "ASC606-L0127"],
+		"emitted_handoffs": _pt_emitted_handoffs({"step4_ssp_estimation", "step4_variable_exception"}),
+		"asc_pointers": [p | some p in cited_asc_pointers],
+	},
+	"ASC606-G014": _pt_g014_trace,
+	"ASC606-G015": {
+		"status": _pt_g015_status,
+		"effective_status": discount_allocation_status,
+		"pruned_by_leaf": _pt_g015_pruned_by,
+		"used_leaves": ["ASC606-L0023"],
+		"emitted_handoffs": _pt_emitted_handoffs({"step4_discount_exception"}),
+		"asc_pointers": ["ASC 606-10-32-37"],
+	},
+}

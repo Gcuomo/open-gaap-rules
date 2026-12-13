@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-gaap-rules.local/schemas/shared_context.schema.json",
+  "title": "Open GAAP Rules Elevated Cross-Topic Shared Context",
+  "description": "Independent elevated entity, transaction, and cohort context shared across federated GAAP topic engines without bloating individual topic Layer 1 schemas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["entity", "transaction"],
+  "properties": {
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity_id",
+        "entity_is_pbe",
+        "functional_currency",
+        "reporting_basis",
+        "industry_classification",
+        "company_policy_sha256"
+      ],
+      "properties": {
+        "entity_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-node-id": "ENTITY-L0001",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "entity_is_pbe": {
+          "type": "string",
+          "enum": ["YES", "NO"],
+          "x-node-id": "ENTITY-L0002",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+        },
+        "functional_currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "x-node-id": "ENTITY-L0003",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "reporting_basis": {
+          "type": "string",
+          "enum": ["US_GAAP", "IFRS", "TAX_OR_CASH"],
+          "x-node-id": "ENTITY-L0004",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+        },
+        "industry_classification": {
+          "type": "string",
+          "enum": [
+            "GENERAL",
+            "ENTERPRISE_SAAS",
+            "CYBERSECURITY",
+            "AEROSPACE_DEFENSE",
+            "INDUSTRIAL_MANUFACTURING",
+            "PHARMA_LIFE_SCIENCES",
+            "MARKETPLACE_CHANNEL"
+          ],
+          "x-node-id": "ENTITY-L0005",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING"
+        },
+        "company_policy_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "x-node-id": "ENTITY-L0006",
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON"
+        }
+      }
+    },
+    "transaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transaction_id",
+        "transaction_date",
+        "counterparty_is_related_party",
+        "entities_under_common_control",
+        "total_consideration_usd",
+        "contains_noncash_equity_consideration",
+        "involves_identified_physical_asset"
+      ],
+      "properties": {
+        "transaction_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-node-id": "TXN-L0001",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "transaction_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "x-node-id": "TXN-L0002",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "counterparty_is_related_party": {
+          "type": "string",
+          "enum": ["YES", "NO", "UNCLEAR"],
+          "x-node-id": "TXN-L0003",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+        },
+        "entities_under_common_control": {
+          "type": "string",
+          "enum": ["YES", "NO", "UNCLEAR"],
+          "x-node-id": "TXN-L0004",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+        },
+        "total_consideration_usd": {
+          "type": "number",
+          "minimum": 0,
+          "x-node-id": "TXN-L0005",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "contains_noncash_equity_consideration": {
+          "type": "string",
+          "enum": ["YES", "NO", "UNCLEAR"],
+          "x-node-id": "TXN-L0006",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT"
+        },
+        "involves_identified_physical_asset": {
+          "type": "string",
+          "enum": ["YES", "NO", "UNCLEAR"],
+          "x-node-id": "TXN-L0007",
+          "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY"
+        },
+        "counterparty_entity_id": {
+          "type": ["string", "null"],
+          "x-node-id": "TXN-L0008",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CREDIT_OR_LEGAL_FILE"
+        }
+      }
+    },
+    "cohorts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "customer_segment_id": { "type": ["string", "null"] },
+        "sku_id": { "type": ["string", "null"] },
+        "equity_plan_id": { "type": ["string", "null"] },
+        "investment_portfolio_id": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

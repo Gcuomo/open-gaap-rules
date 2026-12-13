@@ -228,3 +228,65 @@ policy_violations contains violation if {
 		"pointers": ["ASC 606-10-55-36A", "ASC 606-10-55-37", "ASC 606-10-55-39A"],
 	}
 }
+
+
+# ---------------------------------------------------------------------------
+# Structured Proof Trace (Wave A1)
+# ---------------------------------------------------------------------------
+
+_pt_has_third_party if {
+	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	object.get(item, "involves_third_party_supplier", false) == true
+}
+
+_pt_has_inv_pricing_facts if {
+	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	object.get(item, "involves_third_party_supplier", false) == true
+	pa := object.get(item, "principal_agent", {})
+	object.get(pa, "inventory_and_pricing_facts", null) != null
+}
+
+_pt_g022_status := "EXPLICITLY_PRUNED" if {
+	not _pt_has_third_party
+} else := "BLOCKED" if {
+	effective_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+} else := "EVALUATED"
+
+_pt_g022_pruned_by := "ASC606-L0115" if {
+	not _pt_has_third_party
+} else := null
+
+_pt_g022_handoffs := ["ASC606-H006"] if {
+	_pt_has_third_party
+	effective_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+} else := []
+
+_pt_g023_trace := {
+	"status": "EVALUATED",
+	"effective_status": "EVALUATED",
+	"pruned_by_leaf": null,
+	"used_leaves": ["ASC606-L0168", "ASC606-L0170"],
+	"emitted_handoffs": [],
+	"asc_pointers": ["ASC 606-10-55-39"],
+} if {
+	_pt_has_inv_pricing_facts
+} else := {
+	"status": "EXPLICITLY_PRUNED",
+	"effective_status": "PRUNED",
+	"pruned_by_leaf": "ASC606-L0115",
+	"used_leaves": ["ASC606-L0115"],
+	"emitted_handoffs": [],
+	"asc_pointers": [],
+}
+
+proof_trace := {
+	"ASC606-G022": {
+		"status": _pt_g022_status,
+		"effective_status": effective_status,
+		"pruned_by_leaf": _pt_g022_pruned_by,
+		"used_leaves": ["ASC606-L0115"],
+		"emitted_handoffs": _pt_g022_handoffs,
+		"asc_pointers": [p | some p in cited_asc_pointers],
+	},
+	"ASC606-G023": _pt_g023_trace,
+}

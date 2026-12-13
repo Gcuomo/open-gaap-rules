@@ -185,3 +185,27 @@ policy_violations contains violation if {
 		"pointers": ["ASC 606-10-15-4"],
 	}
 }
+
+
+# ---------------------------------------------------------------------------
+# Structured Proof Trace (Wave A1)
+# ---------------------------------------------------------------------------
+
+_pt_status := "BLOCKED" if {
+	effective_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+} else := "EVALUATED"
+
+_pt_handoffs := ["ASC606-H007"] if {
+	effective_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+} else := []
+
+proof_trace := {
+	"ASC606-G001": {
+		"status": _pt_status,
+		"effective_status": effective_status,
+		"pruned_by_leaf": null,
+		"used_leaves": ["ASC606-L0200", "ASC606-L0206"],
+		"emitted_handoffs": _pt_handoffs,
+		"asc_pointers": [p | some p in cited_asc_pointers],
+	},
+}

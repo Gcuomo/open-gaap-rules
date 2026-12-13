@@ -199,3 +199,116 @@ policy_violations contains violation if {
 		"pointers": ["ASC 606-10-25-19", "ASC 606-10-25-21"],
 	}
 }
+
+
+# ---------------------------------------------------------------------------
+# Structured Proof Trace (Wave A1)
+# ---------------------------------------------------------------------------
+
+_pt_has_readily_available_facts if {
+	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	object.get(item, "readily_available_facts", null) != null
+}
+
+_pt_has_series_facts if {
+	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	object.get(item, "series_facts", null) != null
+}
+
+_pt_has_context_integration_facts if {
+	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	object.get(item, "context_integration_facts", null) != null
+}
+
+_pt_distinct_blocked if {
+	some h in active_judgment_handoffs
+	h.gate == "step2_item_distinctness"
+}
+
+_pt_g005_status := "BLOCKED" if {
+	effective_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+} else := "EVALUATED"
+
+_pt_g006_status := "BLOCKED" if {
+	_pt_distinct_blocked
+} else := "EVALUATED"
+
+_pt_g006_handoffs := ["ASC606-H014"] if {
+	_pt_distinct_blocked
+} else := []
+
+_pt_g007_trace := {
+	"status": "EVALUATED",
+	"effective_status": "EVALUATED",
+	"pruned_by_leaf": null,
+	"used_leaves": ["ASC606-L0181"],
+	"emitted_handoffs": [],
+	"asc_pointers": ["ASC 606-10-25-20"],
+} if {
+	_pt_has_readily_available_facts
+} else := {
+	"status": "EXPLICITLY_PRUNED",
+	"effective_status": "PRUNED",
+	"pruned_by_leaf": "ASC606-L0112",
+	"used_leaves": ["ASC606-L0112"],
+	"emitted_handoffs": [],
+	"asc_pointers": [],
+}
+
+_pt_g008_trace := {
+	"status": "EVALUATED",
+	"effective_status": "EVALUATED",
+	"pruned_by_leaf": null,
+	"used_leaves": ["ASC606-L0185"],
+	"emitted_handoffs": [],
+	"asc_pointers": ["ASC 606-10-25-14(b)"],
+} if {
+	_pt_has_series_facts
+} else := {
+	"status": "EXPLICITLY_PRUNED",
+	"effective_status": "PRUNED",
+	"pruned_by_leaf": "ASC606-L0145",
+	"used_leaves": ["ASC606-L0145"],
+	"emitted_handoffs": [],
+	"asc_pointers": [],
+}
+
+_pt_g009_trace := {
+	"status": "EVALUATED",
+	"effective_status": "EVALUATED",
+	"pruned_by_leaf": null,
+	"used_leaves": ["ASC606-L0109"],
+	"emitted_handoffs": [],
+	"asc_pointers": ["ASC 606-10-25-21"],
+} if {
+	_pt_has_context_integration_facts
+} else := {
+	"status": "EXPLICITLY_PRUNED",
+	"effective_status": "PRUNED",
+	"pruned_by_leaf": "ASC606-L0114",
+	"used_leaves": ["ASC606-L0114"],
+	"emitted_handoffs": [],
+	"asc_pointers": [],
+}
+
+proof_trace := {
+	"ASC606-G005": {
+		"status": _pt_g005_status,
+		"effective_status": effective_status,
+		"pruned_by_leaf": null,
+		"used_leaves": ["ASC606-L0112", "ASC606-L0114", "ASC606-L0127"],
+		"emitted_handoffs": [],
+		"asc_pointers": [p | some p in cited_asc_pointers],
+	},
+	"ASC606-G006": {
+		"status": _pt_g006_status,
+		"effective_status": _pt_g006_status,
+		"pruned_by_leaf": null,
+		"used_leaves": ["ASC606-L0112", "ASC606-L0114"],
+		"emitted_handoffs": _pt_g006_handoffs,
+		"asc_pointers": ["ASC 606-10-25-19", "ASC 606-10-25-20", "ASC 606-10-25-21"],
+	},
+	"ASC606-G007": _pt_g007_trace,
+	"ASC606-G008": _pt_g008_trace,
+	"ASC606-G009": _pt_g009_trace,
+}

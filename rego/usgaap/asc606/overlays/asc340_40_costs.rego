@@ -209,3 +209,40 @@ policy_violations contains violation if {
 		"pointers": ["ASC 340-40-25-1", "ASC 340-40-25-4", "ASC 340-40-35-1"],
 	}
 }
+
+
+# ---------------------------------------------------------------------------
+# Structured Proof Trace (Wave A1)
+# ---------------------------------------------------------------------------
+
+_pt_has_costs if {
+	cc := object.get(object.get(input, "facts", {}), "contract_costs", null)
+	cc != null
+	object.get(cc, "incremental_acquisition_cost_usd", 0) > 0
+}
+
+_pt_g026_status := "EXPLICITLY_PRUNED" if {
+	not _pt_has_costs
+} else := "BLOCKED" if {
+	effective_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+} else := "EVALUATED"
+
+_pt_g026_pruned_by := "ASC606-L0043" if {
+	not _pt_has_costs
+} else := null
+
+_pt_g026_handoffs := ["ASC606-H001"] if {
+	_pt_has_costs
+	effective_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+} else := []
+
+proof_trace := {
+	"ASC606-G026": {
+		"status": _pt_g026_status,
+		"effective_status": effective_status,
+		"pruned_by_leaf": _pt_g026_pruned_by,
+		"used_leaves": ["ASC606-L0043"],
+		"emitted_handoffs": _pt_g026_handoffs,
+		"asc_pointers": [p | some p in cited_asc_pointers],
+	},
+}

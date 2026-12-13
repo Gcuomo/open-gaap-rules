@@ -92,12 +92,15 @@ def test_export_tree_manifest_immutable_ids_256_leaves_kb_and_ip_clean(tmp_path:
 
 def test_build_wasm_bundle_emits_valid_wasm_and_verified_sha256_meta(tmp_path: Path) -> None:
     bundle_dir = tmp_path / "asc606-bundle"
+    meta_dir = tmp_path / "meta-router-bundle"
     proc = subprocess.run(
         [
             sys.executable,
             str(SCRIPTS_DIR / "build_wasm_bundle.py"),
             "--output-dir",
             str(bundle_dir),
+            "--meta-output-dir",
+            str(meta_dir),
         ],
         cwd=str(PATHS.engine_root),
         capture_output=True,
@@ -123,10 +126,26 @@ def test_build_wasm_bundle_emits_valid_wasm_and_verified_sha256_meta(tmp_path: P
     assert "knowledge_cards" not in opa_data
 
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    assert meta["bundle_scope"] == "usgaap.asc606"
     assert meta["wasm_bytes"] == wasm_path.stat().st_size
     assert meta["wasm_sha256"] == _sha256(wasm_path)
     assert meta["manifest_sha256"] == _sha256(manifest_path)
     assert meta["data_sha256"] == _sha256(data_path)
     assert "usgaap/asc606/pipeline/decision" in meta["entrypoints"]
+    assert "usgaap/asc606/pipeline/proof_trace" in meta["entrypoints"]
     assert "usgaap/asc606/overlays/contract_modifications/decision" in meta["entrypoints"]
     assert lint_file(manifest_path) == []
+
+    # Verify separate lightweight meta-router-bundle
+    meta_wasm = meta_dir / "policy.wasm"
+    meta_data = meta_dir / "data.json"
+    meta_bundle_meta_path = meta_dir / "bundle_meta.json"
+    assert meta_wasm.exists() and meta_wasm.stat().st_size > 1_000
+    assert meta_wasm.read_bytes()[:4] == b"\x00asm"
+    assert meta_wasm.stat().st_size < wasm_path.stat().st_size
+    meta_info = json.loads(meta_bundle_meta_path.read_text(encoding="utf-8"))
+    assert meta_info["bundle_scope"] == "usgaap.meta.precedence"
+    assert meta_info["entrypoints"] == ["usgaap/meta/precedence/decision"]
+    assert meta_info["wasm_sha256"] == _sha256(meta_wasm)
+    assert meta_info["data_sha256"] == _sha256(meta_data)
+    assert json.loads(meta_data.read_text(encoding="utf-8")) == {}

@@ -628,3 +628,62 @@ gate_trace := {
 	"termination_penalty": _term_trace,
 	"contract_combination": _comb_trace,
 }
+
+
+# ---------------------------------------------------------------------------
+# Structured Proof Trace (Wave A1)
+# ---------------------------------------------------------------------------
+
+_pt_handoff_id_by_gate := {
+	"step1_collectibility": "ASC606-H008",
+	"step1_commercial_substance": "ASC606-H009",
+	"step1_contract_combination": "ASC606-H010",
+	"step1_enforceability": "ASC606-H011",
+	"step1_rights_and_payment": "ASC606-H012",
+	"step1_termination_penalty": "ASC606-H013",
+}
+
+_pt_emitted_handoffs(target_gates) := sort([hid |
+	some h in active_judgment_handoffs
+	h.gate in target_gates
+	hid := _pt_handoff_id_by_gate[h.gate]
+])
+
+_pt_g002_status := "BLOCKED" if {
+	count(_pt_emitted_handoffs({"step1_commercial_substance", "step1_contract_combination", "step1_rights_and_payment", "step1_termination_penalty"})) > 0
+} else := "EVALUATED"
+
+_pt_g003_status := "BLOCKED" if {
+	count(_pt_emitted_handoffs({"step1_enforceability"})) > 0
+} else := "EVALUATED"
+
+_pt_g004_status := "BLOCKED" if {
+	count(_pt_emitted_handoffs({"step1_collectibility"})) > 0
+} else := "EVALUATED"
+
+proof_trace := {
+	"ASC606-G002": {
+		"status": _pt_g002_status,
+		"effective_status": effective_status,
+		"pruned_by_leaf": null,
+		"used_leaves": ["ASC606-L0062", "ASC606-L0053"],
+		"emitted_handoffs": _pt_emitted_handoffs({"step1_commercial_substance", "step1_contract_combination", "step1_rights_and_payment", "step1_termination_penalty"}),
+		"asc_pointers": [p | some p in cited_asc_pointers],
+	},
+	"ASC606-G003": {
+		"status": _pt_g003_status,
+		"effective_status": gate_trace.enforceability.effective_status,
+		"pruned_by_leaf": null,
+		"used_leaves": ["ASC606-L0062"],
+		"emitted_handoffs": _pt_emitted_handoffs({"step1_enforceability"}),
+		"asc_pointers": ["ASC 606-10-25-1(a)", "ASC 606-10-25-2"],
+	},
+	"ASC606-G004": {
+		"status": _pt_g004_status,
+		"effective_status": gate_trace.collectibility.effective_status,
+		"pruned_by_leaf": null,
+		"used_leaves": ["ASC606-L0053"],
+		"emitted_handoffs": _pt_emitted_handoffs({"step1_collectibility"}),
+		"asc_pointers": ["ASC 606-10-25-1(e)", "ASC 606-10-25-4"],
+	},
+}

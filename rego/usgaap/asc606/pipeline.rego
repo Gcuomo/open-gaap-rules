@@ -4,6 +4,7 @@ import rego.v1
 
 import data.usgaap.asc606.overlays.asc340_40_costs
 import data.usgaap.asc606.overlays.principal_vs_agent
+import data.usgaap.asc606.overlays.warranties_and_rights
 import data.usgaap.asc606.step0_scope
 import data.usgaap.asc606.step1_contract
 import data.usgaap.asc606.step2_obligations
@@ -299,6 +300,64 @@ _cash_treatment := step1_contract.cash_accounting_treatment if {
 	stage1_executed
 } else := "SKIPPED_SHORT_CIRCUIT"
 
+# ---------------------------------------------------------------------------
+# Standardized Output Balance Metadata Tags (Wave B — ASC 830/740/810/260)
+# ---------------------------------------------------------------------------
+
+_shared_txn_ctx := object.get(object.get(input, "shared_context", {}), "transaction", {})
+
+_counterparty_entity_id := object.get(_shared_txn_ctx, "counterparty_entity_id", null) if {
+	object.get(_shared_txn_ctx, "counterparty_is_related_party", "NO") == "YES"
+} else := null
+
+_eps_class := "OPTIONS_WARRANTS" if {
+	object.get(_shared_txn_ctx, "contains_noncash_equity_consideration", "NO") == "YES"
+} else := "NONE"
+
+_base_balance_tags := {
+	"contract_liability": {
+		"fx_monetary_class": "NON_MONETARY",
+		"tax_basis_rule_tag": "DEFERRED_REV_451C",
+		"counterparty_entity_id": _counterparty_entity_id,
+		"eps_instrument_class": _eps_class,
+	},
+	"contract_asset": {
+		"fx_monetary_class": "MONETARY",
+		"tax_basis_rule_tag": "STANDARD_ACCRUAL",
+		"counterparty_entity_id": _counterparty_entity_id,
+		"eps_instrument_class": _eps_class,
+	},
+	"trade_receivable": {
+		"fx_monetary_class": "MONETARY",
+		"tax_basis_rule_tag": "STANDARD_ACCRUAL",
+		"counterparty_entity_id": _counterparty_entity_id,
+		"eps_instrument_class": _eps_class,
+	},
+	"revenue": {
+		"fx_monetary_class": "NON_MONETARY",
+		"tax_basis_rule_tag": "STANDARD_ACCRUAL",
+		"counterparty_entity_id": _counterparty_entity_id,
+		"eps_instrument_class": _eps_class,
+	},
+}
+
+_cap_commission_tag := {
+	"capitalized_commission_340_40": {
+		"fx_monetary_class": "NON_MONETARY",
+		"tax_basis_rule_tag": "CAP_COMMISSION_340_40",
+		"counterparty_entity_id": _counterparty_entity_id,
+		"eps_instrument_class": "NONE",
+	},
+} if {
+	_costs_trace.effective_status in {
+		"CAPITALIZE_AND_AMORTIZE",
+		"CAPITALIZE_AND_AMORTIZE_OVER_INITIAL_TERM",
+		"CAPITALIZE_AND_AMORTIZE_OVER_RENEWAL_LIFE",
+	}
+} else := {}
+
+balance_metadata_tags := object.union(_base_balance_tags, _cap_commission_tag)
+
 decision := {
 	"pipeline_status": pipeline_status,
 	"active_judgment_handoffs": active_judgment_handoffs,
@@ -309,4 +368,138 @@ decision := {
 	"principal_agent_outcomes": _pa_outcomes,
 	"cost_treatment": _costs_trace.effective_status,
 	"cash_accounting_treatment": _cash_treatment,
+	"balance_metadata_tags": balance_metadata_tags,
+}
+
+
+# ---------------------------------------------------------------------------
+# Aggregated Structured Proof Trace (Wave A1)
+# Keyed by immutable ASC606-B001..B007, ASC606-G001..G029, ASC606-H001..H024 IDs
+# ---------------------------------------------------------------------------
+
+_pruned_gate(guard_leaf, reason_code) := {
+	"status": "EXPLICITLY_PRUNED",
+	"effective_status": reason_code,
+	"pruned_by_leaf": guard_leaf,
+	"used_leaves": [guard_leaf],
+	"emitted_handoffs": [],
+	"asc_pointers": [],
+}
+
+_branch_status(executed, eff_status) := "EXPLICITLY_PRUNED" if {
+	not executed
+} else := "BLOCKED" if {
+	eff_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+} else := "EVALUATED"
+
+_b002_pruned_by := "ASC606-L0200" if {
+	not stage1_executed
+} else := null
+
+_b003_pruned_by := "ASC606-L0062" if {
+	not stage2_executed
+	stage1_executed
+} else := "ASC606-L0200" if {
+	not stage2_executed
+} else := null
+
+_b004_pruned_by := "ASC606-L0112" if {
+	not stage3_executed
+	stage2_executed
+} else := _b003_pruned_by if {
+	not stage3_executed
+} else := null
+
+_b005_pruned_by := "ASC606-L0091" if {
+	not stage4_executed
+	stage3_executed
+} else := _b004_pruned_by if {
+	not stage4_executed
+} else := null
+
+_b006_pruned_by := "ASC606-L0023" if {
+	not stage5_executed
+	stage4_executed
+} else := _b005_pruned_by if {
+	not stage5_executed
+} else := null
+
+_pt_branches := {
+	"ASC606-B001": {
+		"status": _branch_status(stage0_executed, step0_scope.effective_status),
+		"pruned_by_leaf": null,
+	},
+	"ASC606-B002": {
+		"status": _branch_status(stage1_executed, step1_contract.effective_status),
+		"pruned_by_leaf": _b002_pruned_by,
+	},
+	"ASC606-B003": {
+		"status": _branch_status(stage2_executed, step2_obligations.effective_status),
+		"pruned_by_leaf": _b003_pruned_by,
+	},
+	"ASC606-B004": {
+		"status": _branch_status(stage3_executed, step3_price.effective_status),
+		"pruned_by_leaf": _b004_pruned_by,
+	},
+	"ASC606-B005": {
+		"status": _branch_status(stage4_executed, step4_allocation.effective_status),
+		"pruned_by_leaf": _b005_pruned_by,
+	},
+	"ASC606-B006": {
+		"status": _branch_status(stage5_executed, step5_recognition.effective_status),
+		"pruned_by_leaf": _b006_pruned_by,
+	},
+	"ASC606-B007": {
+		"status": _branch_status(stage2_executed, principal_vs_agent.effective_status),
+		"pruned_by_leaf": _b003_pruned_by,
+	},
+}
+
+_gate_or_pruned(executed, trace_obj, guard_leaf) := trace_obj if {
+	executed
+} else := _pruned_gate(guard_leaf, "PRUNED_UPSTREAM_SHORT_CIRCUIT")
+
+_pt_gates := {
+	"ASC606-G001": step0_scope.proof_trace["ASC606-G001"],
+	"ASC606-G002": _gate_or_pruned(stage1_executed, step1_contract.proof_trace["ASC606-G002"], "ASC606-L0200"),
+	"ASC606-G003": _gate_or_pruned(stage1_executed, step1_contract.proof_trace["ASC606-G003"], "ASC606-L0200"),
+	"ASC606-G004": _gate_or_pruned(stage1_executed, step1_contract.proof_trace["ASC606-G004"], "ASC606-L0200"),
+	"ASC606-G005": _gate_or_pruned(stage2_executed, step2_obligations.proof_trace["ASC606-G005"], _b003_pruned_by),
+	"ASC606-G006": _gate_or_pruned(stage2_executed, step2_obligations.proof_trace["ASC606-G006"], _b003_pruned_by),
+	"ASC606-G007": _gate_or_pruned(stage2_executed, step2_obligations.proof_trace["ASC606-G007"], _b003_pruned_by),
+	"ASC606-G008": _gate_or_pruned(stage2_executed, step2_obligations.proof_trace["ASC606-G008"], _b003_pruned_by),
+	"ASC606-G009": _gate_or_pruned(stage2_executed, step2_obligations.proof_trace["ASC606-G009"], _b003_pruned_by),
+	"ASC606-G010": _gate_or_pruned(stage3_executed, step3_price.proof_trace["ASC606-G010"], _b004_pruned_by),
+	"ASC606-G011": _gate_or_pruned(stage3_executed, step3_price.proof_trace["ASC606-G011"], _b004_pruned_by),
+	"ASC606-G012": _gate_or_pruned(stage3_executed, step3_price.proof_trace["ASC606-G012"], _b004_pruned_by),
+	"ASC606-G013": _gate_or_pruned(stage4_executed, step4_allocation.proof_trace["ASC606-G013"], _b005_pruned_by),
+	"ASC606-G014": _gate_or_pruned(stage4_executed, step4_allocation.proof_trace["ASC606-G014"], _b005_pruned_by),
+	"ASC606-G015": _gate_or_pruned(stage4_executed, step4_allocation.proof_trace["ASC606-G015"], _b005_pruned_by),
+	"ASC606-G016": _gate_or_pruned(stage5_executed, step5_recognition.proof_trace["ASC606-G016"], _b006_pruned_by),
+	"ASC606-G017": _gate_or_pruned(stage5_executed, step5_recognition.proof_trace["ASC606-G017"], _b006_pruned_by),
+	"ASC606-G018": _gate_or_pruned(stage5_executed, step5_recognition.proof_trace["ASC606-G018"], _b006_pruned_by),
+	"ASC606-G019": _gate_or_pruned(stage5_executed, step5_recognition.proof_trace["ASC606-G019"], _b006_pruned_by),
+	"ASC606-G020": _gate_or_pruned(stage5_executed, step5_recognition.proof_trace["ASC606-G020"], _b006_pruned_by),
+	"ASC606-G021": _gate_or_pruned(stage5_executed, step5_recognition.proof_trace["ASC606-G021"], _b006_pruned_by),
+	"ASC606-G022": _gate_or_pruned(stage2_executed, principal_vs_agent.proof_trace["ASC606-G022"], _b003_pruned_by),
+	"ASC606-G023": _gate_or_pruned(stage2_executed, principal_vs_agent.proof_trace["ASC606-G023"], _b003_pruned_by),
+	"ASC606-G024": _gate_or_pruned(stage2_executed, warranties_and_rights.proof_trace["ASC606-G024"], _b003_pruned_by),
+	"ASC606-G025": _gate_or_pruned(stage2_executed, warranties_and_rights.proof_trace["ASC606-G025"], _b003_pruned_by),
+	"ASC606-G026": _gate_or_pruned(stage5_executed, asc340_40_costs.proof_trace["ASC606-G026"], _b006_pruned_by),
+	"ASC606-G027": _pruned_gate("ASC606-L0200", "PRUNED_MODIFICATION_ENTRYPOINT_ONLY"),
+	"ASC606-G028": _pruned_gate("ASC606-L0200", "PRUNED_MODIFICATION_ENTRYPOINT_ONLY"),
+	"ASC606-G029": _pruned_gate("ASC606-L0200", "PRUNED_MODIFICATION_ENTRYPOINT_ONLY"),
+}
+
+_all_emitted_handoff_ids := {hid |
+	some g in _pt_gates
+	some hid in g.emitted_handoffs
+}
+
+proof_trace := {
+	"root_id": "ASC606-R001",
+	"pipeline_status": pipeline_status,
+	"branches": _pt_branches,
+	"gates": _pt_gates,
+	"active_handoff_ids": sort([hid | some hid in _all_emitted_handoff_ids]),
 }

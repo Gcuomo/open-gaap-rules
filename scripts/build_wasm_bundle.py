@@ -1,10 +1,14 @@
 """OPA WebAssembly (WASM) Bundle Builder for open-gaap-rules.
 
-Compiles the ASC 606 Rego v1 policy and data into a portable WebAssembly bundle
-using ``opa build -t wasm`` (via WSL on Windows or native ``opa`` on POSIX),
-extracts ``policy.wasm`` and ``data.json`` into ``dist/asc606-bundle/``, ensures
-``tree_manifest.json`` is up to date, and emits ``bundle_meta.json`` with SHA-256
-integrity digests.
+Compiles two strictly isolated WebAssembly bundles via ``opa build -t wasm``:
+1. ``dist/asc606-bundle/``: Scoped strictly to ``data/`` and ``rego/usgaap/asc606/``
+   with entrypoints ``usgaap/asc606/pipeline/decision``,
+   ``usgaap/asc606/pipeline/proof_trace``, and
+   ``usgaap/asc606/overlays/contract_modifications/decision`` (plus
+   ``tree_manifest.json`` and ``bundle_meta.json``).
+2. ``dist/meta-router-bundle/``: Lightweight bundle compiling ONLY
+   ``rego/usgaap/meta/precedence.rego`` (``-e usgaap/meta/precedence/decision``)
+   with zero ``data/`` bloat and its own ``bundle_meta.json``.
 """
 
 from __future__ import annotations
@@ -35,6 +39,7 @@ from export_tree_manifest import MANIFEST_SCHEMA_VERSION, export_tree_manifest  
 
 DEFAULT_ENTRYPOINTS: tuple[str, ...] = (
     "usgaap/asc606/pipeline/decision",
+    "usgaap/asc606/pipeline/proof_trace",
     "usgaap/asc606/overlays/contract_modifications/decision",
 )
 
@@ -45,6 +50,10 @@ LAYER0_EXTRA_ENTRYPOINTS: tuple[str, ...] = (
     "usgaap/asc606/step3_price/decision",
     "usgaap/asc606/step4_allocation/decision",
     "usgaap/asc606/step5_recognition/decision",
+)
+
+META_ROUTER_ENTRYPOINTS: tuple[str, ...] = (
+    "usgaap/meta/precedence/decision",
 )
 
 
@@ -71,47 +80,32 @@ def _detect_opa_version(opa_cmd: Sequence[str]) -> str:
     return "unknown"
 
 
-def build_wasm_bundle(
+def _compile_and_extract_wasm(
     *,
-    output_dir: Path | str | None = None,
-    include_step_entrypoints: bool = False,
-    opa_cmd: Sequence[str] | None = None,
-) -> dict[str, object]:
-    """Build ``policy.wasm``, ``data.json``, ``tree_manifest.json``, and ``bundle_meta.json``."""
-    engine_root = get_engine_root()
-    out_dir = (
-        Path(output_dir).resolve()
-        if output_dir is not None
-        else (engine_root / "dist" / "asc606-bundle").resolve()
-    )
+    engine_root: Path,
+    out_dir: Path,
+    entrypoints: Sequence[str],
+    source_paths: Sequence[str],
+    opa_cmd: Sequence[str],
+    tmp_name: str,
+) -> tuple[Path, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Export & validate tree_manifest.json
-    manifest_path = export_tree_manifest(out_dir / "tree_manifest.json")
-
-    # 2. Build OPA WASM bundle using POSIX relative paths inside engine_root
-    resolved_cmd = resolve_opa_command(opa_cmd)
-    entrypoints = list(DEFAULT_ENTRYPOINTS)
-    if include_step_entrypoints:
-        entrypoints.extend(LAYER0_EXTRA_ENTRYPOINTS)
-
-    # Always build bundle.tar.gz to a POSIX path relative to engine_root if inside it;
-    # otherwise build inside engine_root/dist/.tmp_bundle.tar.gz and move to out_dir.
     rel_bundle_in_root: Path | None = None
     try:
         rel_out = out_dir.relative_to(engine_root)
         posix_bundle_target = (rel_out / "bundle.tar.gz").as_posix()
         local_bundle_path = out_dir / "bundle.tar.gz"
     except ValueError:
-        rel_bundle_in_root = Path("dist") / "_tmp_wasm_bundle.tar.gz"
+        rel_bundle_in_root = Path("dist") / tmp_name
         (engine_root / "dist").mkdir(parents=True, exist_ok=True)
         posix_bundle_target = rel_bundle_in_root.as_posix()
         local_bundle_path = engine_root / rel_bundle_in_root
 
-    cmd = [*resolved_cmd, "build", "-t", "wasm"]
+    cmd = [*opa_cmd, "build", "-t", "wasm"]
     for ep in entrypoints:
         cmd.extend(["-e", ep])
-    cmd.extend(["-o", posix_bundle_target, "data/", "rego/"])
+    cmd.extend(["-o", posix_bundle_target, *source_paths])
 
     proc = subprocess.run(
         cmd,
@@ -127,7 +121,6 @@ def build_wasm_bundle(
             f"{proc.stderr.strip() or proc.stdout.strip()}"
         )
 
-    # 3. Extract policy.wasm and data.json from bundle.tar.gz
     wasm_path = out_dir / "policy.wasm"
     data_path = out_dir / "data.json"
     with tarfile.open(local_bundle_path, "r:gz") as tf:
@@ -148,17 +141,51 @@ def build_wasm_bundle(
         if not extracted_wasm:
             raise RuntimeError("OPA WASM archive did not contain policy.wasm.")
         if not extracted_data:
-            # Ensure data.json always exists even if empty
             data_path.write_text("{}", encoding="utf-8")
 
     if rel_bundle_in_root is not None and local_bundle_path.exists():
-        # Copy bundle.tar.gz into requested out_dir and clean temporary file
         (out_dir / "bundle.tar.gz").write_bytes(local_bundle_path.read_bytes())
         local_bundle_path.unlink()
 
-    # 4. Write bundle_meta.json with SHA-256 digests
-    meta = {
+    return wasm_path, data_path
+
+
+def build_wasm_bundle(
+    *,
+    output_dir: Path | str | None = None,
+    include_step_entrypoints: bool = False,
+    opa_cmd: Sequence[str] | None = None,
+) -> dict[str, object]:
+    """Build scoped ``asc606-bundle`` (``policy.wasm``, ``data.json``, ``tree_manifest.json``, ``bundle_meta.json``)."""
+    engine_root = get_engine_root()
+    out_dir = (
+        Path(output_dir).resolve()
+        if output_dir is not None
+        else (engine_root / "dist" / "asc606-bundle").resolve()
+    )
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Export & validate tree_manifest.json
+    manifest_path = export_tree_manifest(out_dir / "tree_manifest.json")
+
+    # 2. Build OPA WASM bundle scoped strictly to data/ and rego/usgaap/asc606/
+    resolved_cmd = resolve_opa_command(opa_cmd)
+    entrypoints = list(DEFAULT_ENTRYPOINTS)
+    if include_step_entrypoints:
+        entrypoints.extend(LAYER0_EXTRA_ENTRYPOINTS)
+
+    wasm_path, data_path = _compile_and_extract_wasm(
+        engine_root=engine_root,
+        out_dir=out_dir,
+        entrypoints=entrypoints,
+        source_paths=("data/", "rego/usgaap/asc606/"),
+        opa_cmd=resolved_cmd,
+        tmp_name="_tmp_asc606_wasm_bundle.tar.gz",
+    )
+
+    meta: dict[str, object] = {
         "schema_version": MANIFEST_SCHEMA_VERSION,
+        "bundle_scope": "usgaap.asc606",
         "engine_version": get_engine_version(),
         "engine_git_sha": get_engine_git_sha(),
         "opa_version": _detect_opa_version(resolved_cmd),
@@ -169,34 +196,89 @@ def build_wasm_bundle(
         "data_sha256": _sha256_file(data_path),
         "built_at_utc": datetime.now(timezone.utc).isoformat(),
     }
-    meta_path = out_dir / "bundle_meta.json"
-    meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    (out_dir / "bundle_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    return meta
+
+
+def build_meta_router_wasm_bundle(
+    *,
+    output_dir: Path | str | None = None,
+    opa_cmd: Sequence[str] | None = None,
+) -> dict[str, object]:
+    """Build separate lightweight ``meta-router-bundle`` compiling ``rego/usgaap/meta/precedence.rego``."""
+    engine_root = get_engine_root()
+    out_dir = (
+        Path(output_dir).resolve()
+        if output_dir is not None
+        else (engine_root / "dist" / "meta-router-bundle").resolve()
+    )
+    resolved_cmd = resolve_opa_command(opa_cmd)
+    entrypoints = list(META_ROUTER_ENTRYPOINTS)
+
+    wasm_path, data_path = _compile_and_extract_wasm(
+        engine_root=engine_root,
+        out_dir=out_dir,
+        entrypoints=entrypoints,
+        source_paths=("rego/usgaap/meta/precedence.rego",),
+        opa_cmd=resolved_cmd,
+        tmp_name="_tmp_meta_router_bundle.tar.gz",
+    )
+
+    meta: dict[str, object] = {
+        "schema_version": MANIFEST_SCHEMA_VERSION,
+        "bundle_scope": "usgaap.meta.precedence",
+        "engine_version": get_engine_version(),
+        "engine_git_sha": get_engine_git_sha(),
+        "opa_version": _detect_opa_version(resolved_cmd),
+        "entrypoints": entrypoints,
+        "wasm_bytes": wasm_path.stat().st_size,
+        "wasm_sha256": _sha256_file(wasm_path),
+        "data_sha256": _sha256_file(data_path),
+        "built_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    (out_dir / "bundle_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return meta
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Build OPA WebAssembly bundle + tree manifest into dist/asc606-bundle/."
+        description="Build isolated OPA WebAssembly bundles for ASC 606 and the Meta Precedence Router."
     )
     parser.add_argument(
         "--output-dir",
         default=None,
-        help="Target output directory (default: dist/asc606-bundle).",
+        help="Target output directory for ASC 606 bundle (default: dist/asc606-bundle).",
+    )
+    parser.add_argument(
+        "--meta-output-dir",
+        default=None,
+        help="Target output directory for Meta Router bundle (default: dist/meta-router-bundle).",
+    )
+    parser.add_argument(
+        "--skip-meta-router",
+        action="store_true",
+        help="Build only the ASC 606 bundle.",
     )
     parser.add_argument(
         "--include-step-entrypoints",
         action="store_true",
-        help="Also compile individual step0..step5 decision entrypoints into the WASM module.",
+        help="Also compile individual step0..step5 decision entrypoints into the ASC 606 WASM module.",
     )
     args = parser.parse_args(argv)
-    meta = build_wasm_bundle(
+    asc_meta = build_wasm_bundle(
         output_dir=args.output_dir,
         include_step_entrypoints=args.include_step_entrypoints,
     )
     print(
-        f"Built OPA WASM bundle (policy.wasm={meta['wasm_bytes']} bytes, "
-        f"opa={meta['opa_version']}, wasm_sha256={str(meta['wasm_sha256'])[:12]}...)"
+        f"Built ASC 606 WASM bundle (policy.wasm={asc_meta['wasm_bytes']} bytes, "
+        f"opa={asc_meta['opa_version']}, wasm_sha256={str(asc_meta['wasm_sha256'])[:12]}...)"
     )
+    if not args.skip_meta_router:
+        meta_router = build_meta_router_wasm_bundle(output_dir=args.meta_output_dir)
+        print(
+            f"Built Meta Router WASM bundle (policy.wasm={meta_router['wasm_bytes']} bytes, "
+            f"opa={meta_router['opa_version']}, wasm_sha256={str(meta_router['wasm_sha256'])[:12]}...)"
+        )
     return 0
 
 

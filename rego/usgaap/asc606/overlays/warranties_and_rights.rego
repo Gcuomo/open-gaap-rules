@@ -250,3 +250,69 @@ policy_violations contains violation if {
 		"pointers": ["ASC 606-10-55-30", "ASC 606-10-55-32", "ASC 606-10-55-42"],
 	}
 }
+
+
+# ---------------------------------------------------------------------------
+# Structured Proof Trace (Wave A1)
+# ---------------------------------------------------------------------------
+
+_pt_has_warranty_or_option if {
+	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	object.get(item, "warranty_and_option_terms", null) != null
+}
+
+_pt_has_warranty_or_option if {
+	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	item.item_category in {"WARRANTY", "OPTION_MATERIAL_RIGHT"}
+}
+
+_pt_has_warranty_facts if {
+	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	wt := object.get(item, "warranty_and_option_terms", {})
+	object.get(wt, "warranty_facts", null) != null
+}
+
+_pt_g024_status := "EXPLICITLY_PRUNED" if {
+	not _pt_has_warranty_or_option
+} else := "BLOCKED" if {
+	effective_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+} else := "EVALUATED"
+
+_pt_g024_pruned_by := "ASC606-L0127" if {
+	not _pt_has_warranty_or_option
+} else := null
+
+_pt_g024_handoffs := ["ASC606-H024"] if {
+	_pt_has_warranty_or_option
+	effective_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+} else := []
+
+_pt_g025_trace := {
+	"status": "EVALUATED",
+	"effective_status": "EVALUATED",
+	"pruned_by_leaf": null,
+	"used_leaves": ["ASC606-L0195", "ASC606-L0197"],
+	"emitted_handoffs": [],
+	"asc_pointers": ["ASC 606-10-55-31", "ASC 606-10-55-32"],
+} if {
+	_pt_has_warranty_facts
+} else := {
+	"status": "EXPLICITLY_PRUNED",
+	"effective_status": "PRUNED",
+	"pruned_by_leaf": "ASC606-L0127",
+	"used_leaves": ["ASC606-L0127"],
+	"emitted_handoffs": [],
+	"asc_pointers": [],
+}
+
+proof_trace := {
+	"ASC606-G024": {
+		"status": _pt_g024_status,
+		"effective_status": effective_status,
+		"pruned_by_leaf": _pt_g024_pruned_by,
+		"used_leaves": ["ASC606-L0127"],
+		"emitted_handoffs": _pt_g024_handoffs,
+		"asc_pointers": [p | some p in cited_asc_pointers],
+	},
+	"ASC606-G025": _pt_g025_trace,
+}

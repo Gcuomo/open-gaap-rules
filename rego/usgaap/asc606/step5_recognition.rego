@@ -401,3 +401,156 @@ policy_violations contains violation if {
 		"pointers": ["ASC 606-10-25-23", "ASC 606-10-25-30"],
 	}
 }
+
+
+# ---------------------------------------------------------------------------
+# Structured Proof Trace (Wave A1)
+# ---------------------------------------------------------------------------
+
+_pt_has_ip_item if {
+	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	item.item_category == "IP_LICENSE"
+}
+
+_pt_has_alt_use_facts if {
+	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	otf := object.get(item, "over_time_facts", {})
+	object.get(otf, "alternative_use_facts", null) != null
+}
+
+_pt_has_payment_margin_facts if {
+	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	otf := object.get(item, "over_time_facts", {})
+	object.get(otf, "payment_margin_facts", null) != null
+}
+
+_pt_has_over_time_ab_facts if {
+	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	otf := object.get(item, "over_time_facts", {})
+	object.get(otf, "over_time_ab_facts", null) != null
+}
+
+_pt_has_acceptance_clause if {
+	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	pit := object.get(item, "point_in_time_facts", {})
+	object.get(pit, "has_customer_acceptance_clause", false) == true
+}
+
+_pt_step5_pointers := sort([p |
+	some res in item_results
+	some p in res.cited_asc_pointers
+])
+
+_pt_g016_status := "BLOCKED" if {
+	effective_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+} else := "EVALUATED"
+
+_pt_g016_handoffs := ["ASC606-H023"] if {
+	effective_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+} else := []
+
+_pt_g017_trace := {
+	"status": "EVALUATED",
+	"effective_status": "EVALUATED",
+	"pruned_by_leaf": null,
+	"used_leaves": ["ASC606-L0127", "ASC606-L0125"],
+	"emitted_handoffs": [],
+	"asc_pointers": ["ASC 606-10-55-58A", "ASC 606-10-55-59", "ASC 606-10-55-62"],
+} if {
+	_pt_has_ip_item
+} else := {
+	"status": "EXPLICITLY_PRUNED",
+	"effective_status": "PRUNED_NON_IP",
+	"pruned_by_leaf": "ASC606-L0127",
+	"used_leaves": ["ASC606-L0127"],
+	"emitted_handoffs": [],
+	"asc_pointers": [],
+}
+
+_pt_g018_trace := {
+	"status": "EVALUATED",
+	"effective_status": "EVALUATED",
+	"pruned_by_leaf": null,
+	"used_leaves": ["ASC606-L0130", "ASC606-L0132"],
+	"emitted_handoffs": [],
+	"asc_pointers": ["ASC 606-10-25-27(c)", "ASC 606-10-25-28", "ASC 606-10-55-8"],
+} if {
+	_pt_has_alt_use_facts
+} else := {
+	"status": "EXPLICITLY_PRUNED",
+	"effective_status": "PRUNED",
+	"pruned_by_leaf": "ASC606-L0135",
+	"used_leaves": ["ASC606-L0135"],
+	"emitted_handoffs": [],
+	"asc_pointers": [],
+}
+
+_pt_g019_trace := {
+	"status": "EVALUATED",
+	"effective_status": "EVALUATED",
+	"pruned_by_leaf": null,
+	"used_leaves": ["ASC606-L0143"],
+	"emitted_handoffs": [],
+	"asc_pointers": ["ASC 606-10-25-27(c)", "ASC 606-10-25-29"],
+} if {
+	_pt_has_payment_margin_facts
+} else := {
+	"status": "EXPLICITLY_PRUNED",
+	"effective_status": "PRUNED",
+	"pruned_by_leaf": "ASC606-L0135",
+	"used_leaves": ["ASC606-L0135"],
+	"emitted_handoffs": [],
+	"asc_pointers": [],
+}
+
+_pt_g020_trace := {
+	"status": "EVALUATED",
+	"effective_status": "EVALUATED",
+	"pruned_by_leaf": null,
+	"used_leaves": ["ASC606-L0138", "ASC606-L0139"],
+	"emitted_handoffs": [],
+	"asc_pointers": ["ASC 606-10-25-27(a)", "ASC 606-10-25-27(b)"],
+} if {
+	_pt_has_over_time_ab_facts
+} else := {
+	"status": "EXPLICITLY_PRUNED",
+	"effective_status": "PRUNED",
+	"pruned_by_leaf": "ASC606-L0135",
+	"used_leaves": ["ASC606-L0135"],
+	"emitted_handoffs": [],
+	"asc_pointers": [],
+}
+
+_pt_g021_trace := {
+	"status": "EVALUATED",
+	"effective_status": "EVALUATED",
+	"pruned_by_leaf": null,
+	"used_leaves": ["ASC606-L0156", "ASC606-L0147"],
+	"emitted_handoffs": [],
+	"asc_pointers": ["ASC 606-10-55-83", "ASC 606-10-55-85"],
+} if {
+	_pt_has_acceptance_clause
+} else := {
+	"status": "EXPLICITLY_PRUNED",
+	"effective_status": "PRUNED",
+	"pruned_by_leaf": "ASC606-L0156",
+	"used_leaves": ["ASC606-L0156"],
+	"emitted_handoffs": [],
+	"asc_pointers": [],
+}
+
+proof_trace := {
+	"ASC606-G016": {
+		"status": _pt_g016_status,
+		"effective_status": effective_status,
+		"pruned_by_leaf": null,
+		"used_leaves": ["ASC606-L0127", "ASC606-L0135", "ASC606-L0156", "ASC606-L0157"],
+		"emitted_handoffs": _pt_g016_handoffs,
+		"asc_pointers": _pt_step5_pointers,
+	},
+	"ASC606-G017": _pt_g017_trace,
+	"ASC606-G018": _pt_g018_trace,
+	"ASC606-G019": _pt_g019_trace,
+	"ASC606-G020": _pt_g020_trace,
+	"ASC606-G021": _pt_g021_trace,
+}

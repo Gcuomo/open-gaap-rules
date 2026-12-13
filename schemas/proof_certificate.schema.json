@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-gaap-rules.local/schemas/proof_certificate.schema.json",
+  "title": "Open GAAP Rules Audit-Grade Proof Certificate",
+  "description": "4-layer cryptographic derivation envelope proving how a deterministic OPA + Decimal evaluation (and any verified Pass-2 judgment premises) produced an ASC 606 conclusion with closed-world 317-node accounting and zero-LLM counterfactual sensitivity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ip_provenance",
+    "proof_status",
+    "provenance",
+    "conclusion",
+    "derivation_dag",
+    "completeness_ledger",
+    "judgment_sensitivity"
+  ],
+  "$defs": {
+    "immutable_node_id": {
+      "type": "string",
+      "pattern": "^(ASC\\d{3}|IFRS\\d{2}|META|ENTITY|TXN)-(R|B|G|L|H)\\d{3,4}$"
+    },
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "proof_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step_id",
+        "step_kind",
+        "node_id"
+      ],
+      "properties": {
+        "step_id": { "type": "string", "minLength": 1 },
+        "step_kind": {
+          "type": "string",
+          "enum": [
+            "FACT_AXIOM",
+            "DECIMAL_CALC",
+            "POLICY_BAND",
+            "REGO_DEDUCTION",
+            "JUDGMENT_PREMISE",
+            "EXPLICIT_PRUNE"
+          ]
+        },
+        "node_id": { "$ref": "#/$defs/immutable_node_id" },
+        "x_discovery_source": {
+          "type": ["string", "null"],
+          "enum": [
+            "CONTRACT_TEXT",
+            "ERP_CATALOG_OR_BILLING",
+            "CREDIT_OR_LEGAL_FILE",
+            "ENGINEERING_OR_OPS_INQUIRY",
+            "COMPUTED_PYTHON",
+            null
+          ]
+        },
+        "value": {},
+        "function_name": { "type": ["string", "null"] },
+        "decimal_inputs": {
+          "type": ["object", "null"],
+          "additionalProperties": { "type": "string" }
+        },
+        "decimal_output": { "type": ["string", "null"] },
+        "policy_key": { "type": ["string", "null"] },
+        "policy_value": {},
+        "predicate_result": { "type": ["string", "null"] },
+        "antecedent_node_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/immutable_node_id" }
+        },
+        "asc_pointers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "gate": { "type": ["string", "null"] },
+        "item_id": { "type": ["string", "null"] },
+        "chosen_premise": { "type": ["string", "null"] },
+        "memo_id": { "type": ["string", "null"] },
+        "verified_gates_passed": { "type": ["boolean", "null"] },
+        "pruned_by_leaf": {
+          "oneOf": [
+            { "$ref": "#/$defs/immutable_node_id" },
+            { "type": "null" }
+          ]
+        },
+        "pruned_by_value": {},
+        "reason": { "type": ["string", "null"] }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "type": "string", "minLength": 1 },
+    "ip_provenance": { "type": "string", "const": "ORIGINAL_CPA_AUTHORED" },
+    "proof_status": {
+      "type": "string",
+      "enum": ["PROOF_VALID_COMPLETE", "PROOF_INCOMPLETE_BLOCKED"]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engine_version",
+        "engine_git_sha",
+        "policy_sha256",
+        "input_facts_sha256",
+        "resolved_judgments_sha256",
+        "opa_version",
+        "generated_at_utc",
+        "certificate_sha256"
+      ],
+      "properties": {
+        "engine_version": { "type": "string", "minLength": 1 },
+        "engine_git_sha": { "type": "string", "minLength": 1 },
+        "policy_sha256": { "$ref": "#/$defs/sha256_hex" },
+        "input_facts_sha256": { "$ref": "#/$defs/sha256_hex" },
+        "resolved_judgments_sha256": { "$ref": "#/$defs/sha256_hex" },
+        "opa_version": { "type": "string", "minLength": 1 },
+        "generated_at_utc": { "type": "string", "minLength": 1 },
+        "certificate_sha256": { "$ref": "#/$defs/sha256_hex" }
+      }
+    },
+    "conclusion": {
+      "type": "object"
+    },
+    "derivation_dag": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/proof_step" }
+    },
+    "completeness_ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_active_nodes",
+        "evaluated_deterministic",
+        "evaluated_judgment",
+        "explicitly_pruned",
+        "unresolved_blocking",
+        "unaccounted_nodes",
+        "evaluated_deterministic_ids",
+        "evaluated_judgment_ids",
+        "explicitly_pruned_ids",
+        "unresolved_blocking_ids",
+        "unaccounted_node_ids"
+      ],
+      "properties": {
+        "total_active_nodes": { "type": "integer", "minimum": 1 },
+        "evaluated_deterministic": { "type": "integer", "minimum": 0 },
+        "evaluated_judgment": { "type": "integer", "minimum": 0 },
+        "explicitly_pruned": { "type": "integer", "minimum": 0 },
+        "unresolved_blocking": { "type": "integer", "minimum": 0 },
+        "unaccounted_nodes": { "type": "integer", "minimum": 0 },
+        "evaluated_deterministic_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/immutable_node_id" }
+        },
+        "evaluated_judgment_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/immutable_node_id" }
+        },
+        "explicitly_pruned_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/immutable_node_id" }
+        },
+        "unresolved_blocking_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/immutable_node_id" }
+        },
+        "unaccounted_node_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/immutable_node_id" }
+        }
+      }
+    },
+    "judgment_sensitivity": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "gate",
+          "item_id",
+          "chosen_premise",
+          "impact",
+          "dominating_node_ids",
+          "counterfactuals"
+        ],
+        "properties": {
+          "node_id": { "$ref": "#/$defs/immutable_node_id" },
+          "gate": { "type": "string", "minLength": 1 },
+          "item_id": { "type": ["string", "null"] },
+          "chosen_premise": { "type": "string", "minLength": 1 },
+          "impact": {
+            "type": "string",
+            "enum": ["LOAD_BEARING", "MOOT"]
+          },
+          "dominating_node_ids": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/immutable_node_id" }
+          },
+          "counterfactuals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["flipped_to", "decision_changed", "conclusion_delta"],
+              "properties": {
+                "flipped_to": { "type": "string", "minLength": 1 },
+                "decision_changed": { "type": "boolean" },
+                "conclusion_delta": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

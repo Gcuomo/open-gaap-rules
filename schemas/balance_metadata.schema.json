@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-gaap-rules.local/schemas/balance_metadata.schema.json",
+  "title": "Open GAAP Rules Standardized Output Balance Metadata Tags",
+  "description": "Universal downstream fan-out tags emitted on GAAP balance classes for ASC 830 FX translation, ASC 740 income taxes, ASC 810/323 consolidation/related parties, and ASC 260 EPS.",
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "fx_monetary_class",
+      "tax_basis_rule_tag",
+      "counterparty_entity_id",
+      "eps_instrument_class"
+    ],
+    "properties": {
+      "fx_monetary_class": {
+        "type": "string",
+        "enum": ["MONETARY", "NON_MONETARY"]
+      },
+      "tax_basis_rule_tag": {
+        "type": "string",
+        "minLength": 1
+      },
+      "counterparty_entity_id": {
+        "type": ["string", "null"]
+      },
+      "eps_instrument_class": {
+        "type": "string",
+        "enum": ["NONE", "OPTIONS_WARRANTS", "CONVERTIBLE"]
+      }
+    }
+  }
+}

@@ -22,7 +22,12 @@ from typing import Any, Mapping, Sequence
 from open_gaap_rules.paths import get_engine_root
 
 PIPELINE_DECISION_QUERY = "data.usgaap.asc606.pipeline.decision"
+PIPELINE_PROOF_BUNDLE_QUERY = (
+    '{"decision": data.usgaap.asc606.pipeline.decision, '
+    '"proof_trace": data.usgaap.asc606.pipeline.proof_trace}'
+)
 MODIFICATIONS_DECISION_QUERY = "data.usgaap.asc606.overlays.contract_modifications.decision"
+META_PRECEDENCE_QUERY = "data.usgaap.meta.precedence.decision"
 
 
 class OPAExecutionError(RuntimeError):
@@ -201,6 +206,38 @@ class OPARunner:
         if not isinstance(value, dict):
             raise OPAExecutionError(
                 f"Expected dict from {PIPELINE_DECISION_QUERY}, got {type(value).__name__}.",
+                command=self.opa_cmd,
+            )
+        return value
+
+    def eval_pipeline_with_proof_trace(
+        self,
+        input_payload: Mapping[str, Any],
+        *,
+        company_policy_override: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Evaluate ``pipeline.decision`` and ``pipeline.proof_trace`` in one OPA call."""
+        value = self.eval_query(
+            PIPELINE_PROOF_BUNDLE_QUERY,
+            input_payload,
+            company_policy_override=company_policy_override,
+        )
+        if not isinstance(value, dict) or "decision" not in value or "proof_trace" not in value:
+            raise OPAExecutionError(
+                "Expected {'decision', 'proof_trace'} dict from pipeline proof bundle query.",
+                command=self.opa_cmd,
+            )
+        return value
+
+    def eval_meta_precedence(
+        self,
+        input_payload: Mapping[str, Any],
+    ) -> dict[str, Any]:
+        """Evaluate ``data.usgaap.meta.precedence.decision``."""
+        value = self.eval_query(META_PRECEDENCE_QUERY, input_payload)
+        if not isinstance(value, dict):
+            raise OPAExecutionError(
+                f"Expected dict from {META_PRECEDENCE_QUERY}, got {type(value).__name__}.",
                 command=self.opa_cmd,
             )
         return value

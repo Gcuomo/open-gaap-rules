@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-gaap-rules.local/schemas/handoff_envelope.schema.json",
+  "title": "Open GAAP Rules Federated Inter-Topic Handoff Envelope",
+  "description": "Typed, cycle-guarded envelope for delegating or carving out units of account across federated GAAP topic engines.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "handoff_id",
+    "handoff_type",
+    "authority_pointer",
+    "caller_topic",
+    "caller_node_id",
+    "callee_topic",
+    "callee_port",
+    "unit_of_account_id",
+    "call_stack",
+    "call_depth",
+    "max_call_depth",
+    "context_overrides",
+    "payload_sha256"
+  ],
+  "$defs": {
+    "call_frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topic", "port", "unit_of_account_id"],
+      "properties": {
+        "topic": { "type": "string", "minLength": 1 },
+        "port": { "type": "string", "minLength": 1 },
+        "unit_of_account_id": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "properties": {
+    "handoff_id": { "type": "string", "minLength": 1 },
+    "handoff_type": {
+      "type": "string",
+      "enum": [
+        "CARVE_OUT_RESIDUAL",
+        "SUBROUTINE_DELEGATION",
+        "TEMPORAL_LIFECYCLE_HANDOFF",
+        "UNIT_OF_ACCOUNT_COMBINATION"
+      ]
+    },
+    "authority_pointer": {
+      "type": "string",
+      "pattern": "^(ASC|ASU|IFRS|IAS)\\s+[0-9A-Za-z.\\-()]+$"
+    },
+    "caller_topic": { "type": "string", "minLength": 1 },
+    "caller_node_id": {
+      "type": "string",
+      "pattern": "^(ASC\\d{3}|IFRS\\d{2}|META)-(R|B|G|L|H)\\d{3,4}$"
+    },
+    "callee_topic": { "type": "string", "minLength": 1 },
+    "callee_port": { "type": "string", "minLength": 1 },
+    "unit_of_account_id": { "type": "string", "minLength": 1 },
+    "call_stack": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/call_frame" }
+    },
+    "call_depth": { "type": "integer", "minimum": 0 },
+    "max_call_depth": { "type": "integer", "minimum": 1, "maximum": 3 },
+    "context_overrides": {
+      "type": "object"
+    },
+    "payload_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

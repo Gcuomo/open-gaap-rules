@@ -594,3 +594,68 @@ gate_trace := {
 	},
 	"sales_tax_treatment": sales_tax_treatment,
 }
+
+
+# ---------------------------------------------------------------------------
+# Structured Proof Trace (Wave A1)
+# ---------------------------------------------------------------------------
+
+_pt_handoff_id_by_gate := {
+	"step3_concession_history": "ASC606-H015",
+	"step3_financing": "ASC606-H016",
+	"step3_noncash": "ASC606-H017",
+	"step3_payable_to_customer": "ASC606-H018",
+	"step3_vc_constraint": "ASC606-H019",
+}
+
+_pt_emitted_handoffs(target_gates) := sort([hid |
+	some h in active_judgment_handoffs
+	h.gate in target_gates
+	hid := _pt_handoff_id_by_gate[h.gate]
+])
+
+_pt_has_concession_facts if {
+	pt := object.get(object.get(input, "facts", {}), "pricing_terms", {})
+	object.get(pt, "concession_history_facts", null) != null
+}
+
+_pt_g010_status := "BLOCKED" if {
+	count(_pt_emitted_handoffs({"step3_financing", "step3_noncash", "step3_payable_to_customer", "step3_vc_constraint"})) > 0
+} else := "EVALUATED"
+
+_pt_g012_status := "EXPLICITLY_PRUNED" if {
+	not _pt_has_concession_facts
+} else := "BLOCKED" if {
+	count(_pt_emitted_handoffs({"step3_concession_history"})) > 0
+} else := "EVALUATED"
+
+_pt_g012_pruned_by := "ASC606-L0091" if {
+	not _pt_has_concession_facts
+} else := null
+
+proof_trace := {
+	"ASC606-G010": {
+		"status": _pt_g010_status,
+		"effective_status": effective_status,
+		"pruned_by_leaf": null,
+		"used_leaves": ["ASC606-L0091", "ASC606-L0090", "ASC606-L0082"],
+		"emitted_handoffs": _pt_emitted_handoffs({"step3_financing", "step3_noncash", "step3_payable_to_customer", "step3_vc_constraint"}),
+		"asc_pointers": [p | some p in cited_asc_pointers],
+	},
+	"ASC606-G011": {
+		"status": "EXPLICITLY_PRUNED",
+		"effective_status": "PRUNED_MODIFICATION_ONLY",
+		"pruned_by_leaf": "ASC606-L0091",
+		"used_leaves": [],
+		"emitted_handoffs": [],
+		"asc_pointers": [],
+	},
+	"ASC606-G012": {
+		"status": _pt_g012_status,
+		"effective_status": concession_history_effective_status,
+		"pruned_by_leaf": _pt_g012_pruned_by,
+		"used_leaves": ["ASC606-L0079", "ASC606-L0091"],
+		"emitted_handoffs": _pt_emitted_handoffs({"step3_concession_history"}),
+		"asc_pointers": ["ASC 606-10-32-6", "ASC 606-10-32-7"],
+	},
+}
