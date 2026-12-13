@@ -6,7 +6,7 @@
     "R": 2,
     "B": 8,
     "G": 10,
-    "L": 173,
+    "L": 175,
     "H": 25
   },
   "nodes": [
@@ -153,7 +153,35 @@
       ],
       "display_order": 10,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "contagion_specs": [
+        {
+          "authority_pointer": "ASC 842-10-15-37",
+          "mechanism": "BINARY_PRECEDENT_CLIFF",
+          "cohort_key_path": "shared_context.cohorts.asset_class_id",
+          "action_delta_leaf_id": "ASC842-L0020",
+          "trailing_numerator_leaf_id": null,
+          "trailing_denominator_leaf_id": null,
+          "policy_threshold_key": null,
+          "rolling_window_months": null,
+          "escape_hatch_leaf_ids": [
+            "ASC842-L0019"
+          ]
+        },
+        {
+          "authority_pointer": "ASC 842-10-15-42A",
+          "mechanism": "BINARY_PRECEDENT_CLIFF",
+          "cohort_key_path": "shared_context.cohorts.asset_class_id",
+          "action_delta_leaf_id": "ASC842-L0105",
+          "trailing_numerator_leaf_id": null,
+          "trailing_denominator_leaf_id": null,
+          "policy_threshold_key": null,
+          "rolling_window_months": null,
+          "escape_hatch_leaf_ids": [
+            "ASC842-L0106"
+          ]
+        }
+      ]
     },
     {
       "node_id": "ASC842-G003",
@@ -171,7 +199,35 @@
       ],
       "display_order": 11,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "contagion_specs": [
+        {
+          "authority_pointer": "ASC 842-20-30-3",
+          "mechanism": "BINARY_PRECEDENT_CLIFF",
+          "cohort_key_path": "shared_context.cohorts.asset_class_id",
+          "action_delta_leaf_id": "ASC842-L0051",
+          "trailing_numerator_leaf_id": null,
+          "trailing_denominator_leaf_id": null,
+          "policy_threshold_key": null,
+          "rolling_window_months": null,
+          "escape_hatch_leaf_ids": [
+            "ASC842-L0066"
+          ]
+        },
+        {
+          "authority_pointer": "ASC 842-10-30-1",
+          "mechanism": "ROLLING_RATIO_CLIFF",
+          "cohort_key_path": "shared_context.cohorts.asset_class_id",
+          "action_delta_leaf_id": "ASC842-L0054",
+          "trailing_numerator_leaf_id": "ASC842-L0173",
+          "trailing_denominator_leaf_id": "ASC842-L0174",
+          "policy_threshold_key": "asc842.historical_renewal_exercise_alert_pct",
+          "rolling_window_months": 36,
+          "escape_hatch_leaf_ids": [
+            "ASC842-L0067"
+          ]
+        }
+      ]
     },
     {
       "node_id": "ASC842-G004",
@@ -2044,6 +2100,30 @@
       "superseded_by": []
     },
     {
+      "node_id": "ASC842-L0173",
+      "parent_gate_id": "ASC842-G003",
+      "schema_file": "asc842_lease_core.schema.json",
+      "json_path": "/facts/term_and_rate/erp_asset_class_renewal_exercises_36m",
+      "canonical_path": "asc842.step2.term_and_rate.erp_asset_class_renewal_exercises_36m",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "ERP_CATALOG_OR_BILLING",
+      "display_order": 130,
+      "status": "ACTIVE",
+      "superseded_by": []
+    },
+    {
+      "node_id": "ASC842-L0174",
+      "parent_gate_id": "ASC842-G003",
+      "schema_file": "asc842_lease_core.schema.json",
+      "json_path": "/facts/term_and_rate/erp_asset_class_renewal_opportunities_36m",
+      "canonical_path": "asc842.step2.term_and_rate.erp_asset_class_renewal_opportunities_36m",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "ERP_CATALOG_OR_BILLING",
+      "display_order": 131,
+      "status": "ACTIVE",
+      "superseded_by": []
+    },
+    {
       "node_id": "ASC842-L0053",
       "parent_gate_id": "ASC842-G003",
       "schema_file": "asc842_lease_core.schema.json",
@@ -2051,7 +2131,7 @@
       "canonical_path": "asc842.step2.term_and_rate.estimated_relocation_and_downtime_cost_usd",
       "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 130,
+      "display_order": 132,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2063,7 +2143,7 @@
       "canonical_path": "asc842.step2.term_and_rate.exercises_previously_excluded_renewal_option",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 131,
+      "display_order": 133,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2075,7 +2155,7 @@
       "canonical_path": "asc842.step2.term_and_rate.implicit_rate_pct",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 132,
+      "display_order": 134,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2087,7 +2167,7 @@
       "canonical_path": "asc842.step2.term_and_rate.in_substance_fixed_payment_usd",
       "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 133,
+      "display_order": 135,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2099,7 +2179,7 @@
       "canonical_path": "asc842.step2.term_and_rate.index_or_rate_variable_payment_usd",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 134,
+      "display_order": 136,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2111,7 +2191,7 @@
       "canonical_path": "asc842.step2.term_and_rate.noncancelable_term_months",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 135,
+      "display_order": 137,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2123,7 +2203,7 @@
       "canonical_path": "asc842.step2.term_and_rate.payment_timing",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 136,
+      "display_order": 138,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2135,7 +2215,7 @@
       "canonical_path": "asc842.step2.term_and_rate.payments_per_year",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 137,
+      "display_order": 139,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2147,7 +2227,7 @@
       "canonical_path": "asc842.step2.term_and_rate.periodic_fixed_payment_usd",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 138,
+      "display_order": 140,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2159,7 +2239,7 @@
       "canonical_path": "asc842.step2.term_and_rate.probable_rvg_payout_usd",
       "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 139,
+      "display_order": 141,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2171,7 +2251,7 @@
       "canonical_path": "asc842.step2.term_and_rate.purchase_option_exercise_price_usd",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 140,
+      "display_order": 142,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2183,7 +2263,7 @@
       "canonical_path": "asc842.step2.term_and_rate.purchase_option_exists",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 141,
+      "display_order": 143,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2195,7 +2275,7 @@
       "canonical_path": "asc842.step2.term_and_rate.purchase_option_reasonably_certain",
       "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 142,
+      "display_order": 144,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2207,7 +2287,7 @@
       "canonical_path": "asc842.step2.term_and_rate.rate_implicit_in_lease_readily_determinable",
       "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
       "x_discovery_source": "CREDIT_OR_LEGAL_FILE",
-      "display_order": 143,
+      "display_order": 145,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2219,7 +2299,7 @@
       "canonical_path": "asc842.step2.term_and_rate.renewal_driven_by_unforeseen_market_shock",
       "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
       "x_discovery_source": "CREDIT_OR_LEGAL_FILE",
-      "display_order": 144,
+      "display_order": 146,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2231,7 +2311,7 @@
       "canonical_path": "asc842.step2.term_and_rate.renewal_option_months",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 145,
+      "display_order": 147,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2243,7 +2323,7 @@
       "canonical_path": "asc842.step2.term_and_rate.renewal_option_reasonably_certain",
       "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 146,
+      "display_order": 148,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2255,7 +2335,7 @@
       "canonical_path": "asc842.step2.term_and_rate.termination_option_months",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 147,
+      "display_order": 149,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2267,7 +2347,7 @@
       "canonical_path": "asc842.step2.term_and_rate.termination_option_reasonably_certain",
       "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 148,
+      "display_order": 150,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2279,7 +2359,7 @@
       "canonical_path": "asc842.step2.term_and_rate.termination_penalty_usd",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 149,
+      "display_order": 151,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2291,7 +2371,7 @@
       "canonical_path": "asc842.step2.term_and_rate.treasury_risk_free_rate_pct",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CREDIT_OR_LEGAL_FILE",
-      "display_order": 150,
+      "display_order": 152,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2303,7 +2383,7 @@
       "canonical_path": "asc842.step2.term_and_rate.unamortized_leasehold_improvement_usd_at_option_date",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 151,
+      "display_order": 153,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2315,7 +2395,7 @@
       "canonical_path": "asc842.step2.term_and_rate.usage_based_variable_payment_present",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 152,
+      "display_order": 154,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2327,7 +2407,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_computed.partial_termination_gain_loss_usd",
       "x_epistemic_tier": "COMPUTED_DETERMINISTIC",
       "x_discovery_source": "COMPUTED_PYTHON",
-      "display_order": 153,
+      "display_order": 155,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2339,7 +2419,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_computed.partial_termination_rou_reduction_usd",
       "x_epistemic_tier": "COMPUTED_DETERMINISTIC",
       "x_discovery_source": "COMPUTED_PYTHON",
-      "display_order": 154,
+      "display_order": 156,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2351,7 +2431,7 @@
       "canonical_path": "asc842.modifications.modifications.post_mod_lease_liability_usd",
       "x_epistemic_tier": "COMPUTED_DETERMINISTIC",
       "x_discovery_source": "COMPUTED_PYTHON",
-      "display_order": 155,
+      "display_order": 157,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2363,7 +2443,7 @@
       "canonical_path": "asc842.modifications.modifications.entity_role",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 156,
+      "display_order": 158,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2375,7 +2455,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.contingency_resolved_making_variable_fixed",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 157,
+      "display_order": 159,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2387,7 +2467,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.direct_financing_modified_to_sales_type",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 158,
+      "display_order": 160,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2399,7 +2479,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.grants_additional_right_of_use",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 159,
+      "display_order": 161,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2411,7 +2491,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.lease_term_or_option_reassessment_triggered",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 160,
+      "display_order": 162,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2423,7 +2503,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.partial_termination_accounting_method",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 161,
+      "display_order": 163,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2435,7 +2515,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.post_mod_lessor_classification_if_new_lease",
       "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 162,
+      "display_order": 164,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2447,7 +2527,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.pre_mod_lease_liability_usd",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 163,
+      "display_order": 165,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2459,7 +2539,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.pre_mod_lessor_classification",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 164,
+      "display_order": 166,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2471,7 +2551,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.pre_mod_net_investment_usd",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 165,
+      "display_order": 167,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2483,7 +2563,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.pre_mod_rou_asset_usd",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 166,
+      "display_order": 168,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2495,7 +2575,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.price_increase_commensurate_with_standalone_price",
       "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 167,
+      "display_order": 169,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2507,7 +2587,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.reduces_lease_scope_or_term",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 168,
+      "display_order": 170,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2519,7 +2599,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.rvg_probable_payout_changed",
       "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 169,
+      "display_order": 171,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2531,7 +2611,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.scope_reduction_ratio_pct",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 170,
+      "display_order": 172,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2543,7 +2623,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.updated_discount_rate_pct",
       "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
       "x_discovery_source": "CREDIT_OR_LEGAL_FILE",
-      "display_order": 171,
+      "display_order": 173,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -2555,7 +2635,7 @@
       "canonical_path": "asc842.modifications.modifications.mod_modification_terms.updated_lease_payments_usd",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 172,
+      "display_order": 174,
       "status": "ACTIVE",
       "superseded_by": []
     }

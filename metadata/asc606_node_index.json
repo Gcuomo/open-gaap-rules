@@ -322,18 +322,21 @@
       "display_order": 20,
       "status": "ACTIVE",
       "superseded_by": [],
-      "contagion_spec": {
-        "mechanism": "ROLLING_RATIO_CLIFF",
-        "cohort_key_path": "shared_context.cohorts.customer_segment_id",
-        "action_delta_leaf_id": "ASC606-L0258",
-        "trailing_numerator_leaf_id": "ASC606-L0080",
-        "trailing_denominator_leaf_id": "ASC606-L0081",
-        "policy_threshold_key": "asc606.concession_history.alert_freq_min_pct",
-        "rolling_window_months": 24,
-        "escape_hatch_leaf_ids": [
-          "ASC606-L0079"
-        ]
-      }
+      "contagion_specs": [
+        {
+          "authority_pointer": "ASC 606-10-32-6",
+          "mechanism": "ROLLING_RATIO_CLIFF",
+          "cohort_key_path": "shared_context.cohorts.customer_segment_id",
+          "action_delta_leaf_id": "ASC606-L0258",
+          "trailing_numerator_leaf_id": "ASC606-L0080",
+          "trailing_denominator_leaf_id": "ASC606-L0081",
+          "policy_threshold_key": "asc606.concession_history.alert_freq_min_pct",
+          "rolling_window_months": 24,
+          "escape_hatch_leaf_ids": [
+            "ASC606-L0079"
+          ]
+        }
+      ]
     },
     {
       "node_id": "ASC606-G013",
@@ -370,18 +373,21 @@
       "display_order": 22,
       "status": "ACTIVE",
       "superseded_by": [],
-      "contagion_spec": {
-        "mechanism": "ROLLING_RATIO_CLIFF",
-        "cohort_key_path": "shared_context.cohorts.sku_id",
-        "action_delta_leaf_id": "ASC606-L0257",
-        "trailing_numerator_leaf_id": "ASC606-L0034",
-        "trailing_denominator_leaf_id": "ASC606-L0033",
-        "policy_threshold_key": "asc606.ssp_variability.observable_cluster_min_pct",
-        "rolling_window_months": 12,
-        "escape_hatch_leaf_ids": [
-          "ASC606-L0035"
-        ]
-      }
+      "contagion_specs": [
+        {
+          "authority_pointer": "ASC 606-10-32-32",
+          "mechanism": "ROLLING_RATIO_CLIFF",
+          "cohort_key_path": "shared_context.cohorts.sku_id",
+          "action_delta_leaf_id": "ASC606-L0257",
+          "trailing_numerator_leaf_id": "ASC606-L0034",
+          "trailing_denominator_leaf_id": "ASC606-L0033",
+          "policy_threshold_key": "asc606.ssp_variability.observable_cluster_min_pct",
+          "rolling_window_months": 12,
+          "escape_hatch_leaf_ids": [
+            "ASC606-L0035"
+          ]
+        }
+      ]
     },
     {
       "node_id": "ASC606-G015",
@@ -490,19 +496,22 @@
       "display_order": 29,
       "status": "ACTIVE",
       "superseded_by": [],
-      "contagion_spec": {
-        "mechanism": "ROLLING_RATIO_CLIFF",
-        "cohort_key_path": "shared_context.cohorts.sku_id",
-        "action_delta_leaf_id": "ASC606-L0259",
-        "trailing_numerator_leaf_id": "ASC606-L0149",
-        "trailing_denominator_leaf_id": "ASC606-L0148",
-        "policy_threshold_key": "asc606.acceptance.min_historical_pass_rate_pct",
-        "rolling_window_months": 24,
-        "escape_hatch_leaf_ids": [
-          "ASC606-L0147",
-          "ASC606-L0151"
-        ]
-      }
+      "contagion_specs": [
+        {
+          "authority_pointer": "ASC 606-10-55-85",
+          "mechanism": "ROLLING_RATIO_CLIFF",
+          "cohort_key_path": "shared_context.cohorts.sku_id",
+          "action_delta_leaf_id": "ASC606-L0259",
+          "trailing_numerator_leaf_id": "ASC606-L0149",
+          "trailing_denominator_leaf_id": "ASC606-L0148",
+          "policy_threshold_key": "asc606.acceptance.min_historical_pass_rate_pct",
+          "rolling_window_months": 24,
+          "escape_hatch_leaf_ids": [
+            "ASC606-L0147",
+            "ASC606-L0151"
+          ]
+        }
+      ]
     },
     {
       "node_id": "ASC606-G022",

@@ -367,6 +367,26 @@
               "x-discovery-source": "ERP_CATALOG_OR_BILLING",
               "x-node-id": "ASC842-L0054"
             },
+            "erp_asset_class_renewal_exercises_36m": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0173"
+            },
+            "erp_asset_class_renewal_opportunities_36m": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0174"
+            },
             "renewal_driven_by_unforeseen_market_shock": {
               "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
               "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",

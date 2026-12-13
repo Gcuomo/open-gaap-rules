@@ -1,0 +1,24 @@
+{
+  "kb_id": "KB-ASC842-G007-GENERAL-01",
+  "node_id": "ASC842-G007",
+  "industry_scope": [
+    "GENERAL",
+    "INDUSTRIAL_MANUFACTURING",
+    "PHARMA_LIFE_SCIENCES"
+  ],
+  "entry_type": "PRACTICE_TRAP",
+  "title": "Build-to-Suit Construction Control Gate and Safe Harbors (842-40-55-5 / 55-7)",
+  "human_discovery_playbook": [
+    "Inspect the development agreement, ground lease, and any pre-build land sublease to test each legal and economic construction-control condition under ASC 842-40-55-5(a) through (e), including whether the lessee can acquire the partially constructed asset during the build period.",
+    "For ground-lease or sublease structures, obtain the engineering economic-life estimate of the planned improvements alongside the full pre-build land lease and sublease terms (including reasonably certain renewals) so the deterministic calculator can compute the land-term-to-improvements-life ratio.",
+    "Verify with Legal whether any title transfer to the lessee is strictly momentary flash title at closing or whether any lessee environmental indemnity is limited to preexisting site contamination under ASC 842-40-55-7."
+  ],
+  "agent_prompt_hint": "Evaluate build-to-suit construction control strictly through legal ownership, partial-asset acquisition rights, non-alternative-use plus right-to-payment, and ground-lease life ratios under ASC 842-40-55-5(a)-(e); set safe-harbor flags for momentary flash title or preexisting environmental indemnities under ASC 842-40-55-7, and never conclude construction control from funding share or design participation.",
+  "common_traps": [
+    "Applying retired ASC 840 rules of thumb such as paying 90% of hard construction costs or bearing construction cost overruns as an automatic control trigger.",
+    "Concluding lessee construction control merely because the lessee selected architectural specifications, supervised contractors, or funded tenant improvements.",
+    "Treating momentary flash title at closing or a preexisting environmental indemnity covered by ASC 842-40-55-7 as evidence of construction-period control."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

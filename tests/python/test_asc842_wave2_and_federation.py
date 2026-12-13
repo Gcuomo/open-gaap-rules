@@ -101,8 +101,8 @@ def test_asc842_wave2_node_index_parity_and_pinned_handoffs() -> None:
         json.loads(PATHS.asc842_mod_primitives_schema.read_text(encoding="utf-8"))
     )
     active_leaves = [l for l in node_index["leaves"] if l["status"] == "ACTIVE"]
-    assert len(active_leaves) == 172
-    assert len(node_index["nodes"]) + len(active_leaves) == 198
+    assert len(active_leaves) == 174
+    assert len(node_index["nodes"]) + len(active_leaves) == 200
 
 
 # ---------------------------------------------------------------------------

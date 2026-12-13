@@ -26,6 +26,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "authority_pointer",
         "mechanism",
         "cohort_key_path",
         "action_delta_leaf_id",
@@ -36,6 +37,10 @@
         "escape_hatch_leaf_ids"
       ],
       "properties": {
+        "authority_pointer": {
+          "type": "string",
+          "minLength": 1
+        },
         "mechanism": {
           "type": "string",
           "enum": [
@@ -71,8 +76,10 @@
           ]
         },
         "policy_threshold_key": {
-          "type": "string",
-          "minLength": 1
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "null" }
+          ]
         },
         "rolling_window_months": {
           "type": ["integer", "null"],
@@ -83,6 +90,21 @@
           "items": {
             "type": "string",
             "pattern": "^(ASC\\d{3}|IFRS\\d{2})-L\\d{4}$"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "mechanism": {
+            "enum": ["ROLLING_RATIO_CLIFF", "BEHAVIORAL_COUNT_CLIFF"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "policy_threshold_key": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -156,7 +178,11 @@
             "type": "array",
             "items": { "$ref": "#/$defs/immutable_node_id" }
           },
-          "contagion_spec": { "$ref": "#/$defs/contagion_spec" }
+          "contagion_specs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/contagion_spec" }
+          }
         }
       }
     },
@@ -213,8 +239,7 @@
           "superseded_by": {
             "type": "array",
             "items": { "$ref": "#/$defs/immutable_node_id" }
-          },
-          "contagion_spec": { "$ref": "#/$defs/contagion_spec" }
+          }
         }
       }
     }

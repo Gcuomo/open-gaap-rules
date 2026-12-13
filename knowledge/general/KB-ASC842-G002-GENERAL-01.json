@@ -1,0 +1,24 @@
+{
+  "kb_id": "KB-ASC842-G002-GENERAL-01",
+  "node_id": "ASC842-G002",
+  "industry_scope": [
+    "GENERAL",
+    "INDUSTRIAL_MANUFACTURING",
+    "ENTERPRISE_SAAS"
+  ],
+  "entry_type": "PRACTICE_TRAP",
+  "title": "Lessor 15-42A/15-42B Combination, Predominance Routing, and Asset-Class Scope",
+  "human_discovery_playbook": [
+    "Verify all three qualifying prongs for the lessor combination election under ASC 842-10-15-42A before combining: identical timing and pattern of transfer for the lease and nonlease components, operating-lease classification if the lease component were evaluated alone, and an active entity-wide election for the underlying physical asset class.",
+    "Document qualitative predominance indicators (customer's primary commercial objective, relative operational importance, and pricing structure) before falling back to quantitative standalone-price comparisons; if the nonlease component is predominant under ASC 842-10-15-42B, route the combined unit to ASC 606 via META-H001.",
+    "Confirm with Technical Accounting how shared_context.cohorts.asset_class_id is defined in the entity's policy manual so every contract covering the same physical asset class follows the same ASC 842-10-15-37 or 15-42A election."
+  ],
+  "agent_prompt_hint": "Verify every ASC 842-10-15-42A prong before combining lessor components, evaluate predominance qualitatively first before invoking quantitative ratios or META-H001 to ASC 606, and populate shared_context.cohorts.asset_class_id by physical asset class rather than lease pricing structure.",
+  "common_traps": [
+    "Defining asset_class_id by contract billing form (such as gross leases versus triple-net leases) to cherry-pick component combination within the same physical property or equipment class.",
+    "Combining lessor components when the standalone lease component would be classified as a Sales-Type or Direct Financing lease rather than an Operating lease.",
+    "Running a mechanical 51% standalone-price test without first documenting qualitative predominance indicators under ASC 842-10-15-42B."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

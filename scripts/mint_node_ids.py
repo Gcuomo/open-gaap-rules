@@ -244,8 +244,8 @@ def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, 
             "status": "ACTIVE",
             "superseded_by": superseded_by,
         }
-        if prev is not None and "contagion_spec" in prev:
-            rec["contagion_spec"] = prev["contagion_spec"]
+        if prev is not None and "contagion_specs" in prev:
+            rec["contagion_specs"] = prev["contagion_specs"]
         display_counter += 1
         new_nodes.append(rec)
         id_by_canonical_path[canonical_path] = nid

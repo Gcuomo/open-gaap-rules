@@ -5,7 +5,7 @@ description: Enforces IP-clean U.S. GAAP rules-engine conventions, Draft 2020-12
 
 # `open-gaap-rules` Engineering Skill
 
-Consult `README.md`, `CONTRIBUTING.md`, and `PARKING_LOT.md` at the repository root before making structural changes. Note the naming distinction: the **repository directory and distribution name** is hyphenated (`open-gaap-rules`), while the **Python import package** is underscored (`open_gaap_rules`).
+Consult `ARCHITECTURE.md`, `README.md`, `CONTRIBUTING.md`, and `PARKING_LOT.md` at the repository root before making structural changes. Note the naming distinction: the **repository directory and distribution name** is hyphenated (`open-gaap-rules`), while the **Python import package** is underscored (`open_gaap_rules`).
 
 ## 1. Repository Layout (Post-Split Public Engine)
 

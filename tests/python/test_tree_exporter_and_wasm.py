@@ -54,9 +54,9 @@ def test_export_tree_manifest_immutable_ids_256_leaves_kb_and_ip_clean(tmp_path:
     leaf_nodes = [n for n in manifest["nodes"] if n["node_type"] == "LEAF"]
     assert len(leaf_nodes) == 259
 
-    # Confirm declarative contagion_spec passed through onto the 3 rolling-window gates
+    # Confirm declarative contagion_specs passed through onto the 3 rolling-window gates
     contagion_gate_ids = {
-        n["id"] for n in manifest["nodes"] if "contagion_spec" in n
+        n["id"] for n in manifest["nodes"] if "contagion_specs" in n
     }
     assert contagion_gate_ids == {"ASC606-G012", "ASC606-G014", "ASC606-G021"}
 
@@ -98,6 +98,7 @@ def test_export_tree_manifest_immutable_ids_256_leaves_kb_and_ip_clean(tmp_path:
 
 def test_build_wasm_bundle_emits_valid_wasm_and_verified_sha256_meta(tmp_path: Path) -> None:
     bundle_dir = tmp_path / "asc606-bundle"
+    asc842_dir = tmp_path / "asc842-bundle"
     meta_dir = tmp_path / "meta-router-bundle"
     proc = subprocess.run(
         [
@@ -105,6 +106,8 @@ def test_build_wasm_bundle_emits_valid_wasm_and_verified_sha256_meta(tmp_path: P
             str(SCRIPTS_DIR / "build_wasm_bundle.py"),
             "--output-dir",
             str(bundle_dir),
+            "--asc842-output-dir",
+            str(asc842_dir),
             "--meta-output-dir",
             str(meta_dir),
         ],

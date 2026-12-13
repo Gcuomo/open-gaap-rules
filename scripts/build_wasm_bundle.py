@@ -1,12 +1,16 @@
 """OPA WebAssembly (WASM) Bundle Builder for open-gaap-rules.
 
-Compiles two strictly isolated WebAssembly bundles via ``opa build -t wasm``:
+Compiles three strictly isolated WebAssembly bundles via ``opa build -t wasm``:
 1. ``dist/asc606-bundle/``: Scoped strictly to ``data/`` and ``rego/usgaap/asc606/``
    with entrypoints ``usgaap/asc606/pipeline/decision``,
    ``usgaap/asc606/pipeline/proof_trace``, and
    ``usgaap/asc606/overlays/contract_modifications/decision`` (plus
    ``tree_manifest.json`` and ``bundle_meta.json``).
-2. ``dist/meta-router-bundle/``: Lightweight bundle compiling ONLY
+2. ``dist/asc842-bundle/``: Scoped strictly to ``data/`` and ``rego/usgaap/asc842/``
+   with entrypoints ``usgaap/asc842/pipeline/decision`` and
+   ``usgaap/asc842/pipeline/proof_trace`` (plus ``tree_manifest.json`` and
+   ``bundle_meta.json``).
+3. ``dist/meta-router-bundle/``: Lightweight bundle compiling ONLY
    ``rego/usgaap/meta/precedence.rego`` (``-e usgaap/meta/precedence/decision``)
    with zero ``data/`` bloat and its own ``bundle_meta.json``.
 """
@@ -50,6 +54,11 @@ LAYER0_EXTRA_ENTRYPOINTS: tuple[str, ...] = (
     "usgaap/asc606/step3_price/decision",
     "usgaap/asc606/step4_allocation/decision",
     "usgaap/asc606/step5_recognition/decision",
+)
+
+ASC842_DEFAULT_ENTRYPOINTS: tuple[str, ...] = (
+    "usgaap/asc842/pipeline/decision",
+    "usgaap/asc842/pipeline/proof_trace",
 )
 
 META_ROUTER_ENTRYPOINTS: tuple[str, ...] = (
@@ -165,8 +174,8 @@ def build_wasm_bundle(
     )
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Export & validate tree_manifest.json
-    manifest_path = export_tree_manifest(out_dir / "tree_manifest.json")
+    # 1. Export & validate ASC 606 tree_manifest.json
+    manifest_path = export_tree_manifest(out_dir / "tree_manifest.json", topic="asc606")
 
     # 2. Build OPA WASM bundle scoped strictly to data/ and rego/usgaap/asc606/
     resolved_cmd = resolve_opa_command(opa_cmd)
@@ -186,6 +195,53 @@ def build_wasm_bundle(
     meta: dict[str, object] = {
         "schema_version": MANIFEST_SCHEMA_VERSION,
         "bundle_scope": "usgaap.asc606",
+        "engine_version": get_engine_version(),
+        "engine_git_sha": get_engine_git_sha(),
+        "opa_version": _detect_opa_version(resolved_cmd),
+        "entrypoints": entrypoints,
+        "wasm_bytes": wasm_path.stat().st_size,
+        "manifest_sha256": _sha256_file(manifest_path),
+        "wasm_sha256": _sha256_file(wasm_path),
+        "data_sha256": _sha256_file(data_path),
+        "built_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    (out_dir / "bundle_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    return meta
+
+
+def build_asc842_wasm_bundle(
+    *,
+    output_dir: Path | str | None = None,
+    opa_cmd: Sequence[str] | None = None,
+) -> dict[str, object]:
+    """Build strictly isolated ``asc842-bundle`` compiling ``data/`` and ``rego/usgaap/asc842/`` only."""
+    engine_root = get_engine_root()
+    out_dir = (
+        Path(output_dir).resolve()
+        if output_dir is not None
+        else (engine_root / "dist" / "asc842-bundle").resolve()
+    )
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Export & validate ASC 842 tree_manifest.json
+    manifest_path = export_tree_manifest(out_dir / "tree_manifest.json", topic="asc842")
+
+    # 2. Build OPA WASM bundle scoped strictly to data/ and rego/usgaap/asc842/
+    resolved_cmd = resolve_opa_command(opa_cmd)
+    entrypoints = list(ASC842_DEFAULT_ENTRYPOINTS)
+
+    wasm_path, data_path = _compile_and_extract_wasm(
+        engine_root=engine_root,
+        out_dir=out_dir,
+        entrypoints=entrypoints,
+        source_paths=("data/", "rego/usgaap/asc842/"),
+        opa_cmd=resolved_cmd,
+        tmp_name="_tmp_asc842_wasm_bundle.tar.gz",
+    )
+
+    meta: dict[str, object] = {
+        "schema_version": MANIFEST_SCHEMA_VERSION,
+        "bundle_scope": "usgaap.asc842",
         "engine_version": get_engine_version(),
         "engine_git_sha": get_engine_git_sha(),
         "opa_version": _detect_opa_version(resolved_cmd),
@@ -242,7 +298,7 @@ def build_meta_router_wasm_bundle(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Build isolated OPA WebAssembly bundles for ASC 606 and the Meta Precedence Router."
+        description="Build isolated OPA WebAssembly bundles for ASC 606, ASC 842, and the Meta Precedence Router."
     )
     parser.add_argument(
         "--output-dir",
@@ -250,14 +306,24 @@ def main(argv: list[str] | None = None) -> int:
         help="Target output directory for ASC 606 bundle (default: dist/asc606-bundle).",
     )
     parser.add_argument(
+        "--asc842-output-dir",
+        default=None,
+        help="Target output directory for ASC 842 bundle (default: dist/asc842-bundle).",
+    )
+    parser.add_argument(
         "--meta-output-dir",
         default=None,
         help="Target output directory for Meta Router bundle (default: dist/meta-router-bundle).",
     )
     parser.add_argument(
+        "--skip-asc842",
+        action="store_true",
+        help="Skip building the ASC 842 bundle.",
+    )
+    parser.add_argument(
         "--skip-meta-router",
         action="store_true",
-        help="Build only the ASC 606 bundle.",
+        help="Skip building the Meta Router bundle.",
     )
     parser.add_argument(
         "--include-step-entrypoints",
@@ -265,14 +331,23 @@ def main(argv: list[str] | None = None) -> int:
         help="Also compile individual step0..step5 decision entrypoints into the ASC 606 WASM module.",
     )
     args = parser.parse_args(argv)
-    asc_meta = build_wasm_bundle(
+
+    asc606_meta = build_wasm_bundle(
         output_dir=args.output_dir,
         include_step_entrypoints=args.include_step_entrypoints,
     )
     print(
-        f"Built ASC 606 WASM bundle (policy.wasm={asc_meta['wasm_bytes']} bytes, "
-        f"opa={asc_meta['opa_version']}, wasm_sha256={str(asc_meta['wasm_sha256'])[:12]}...)"
+        f"Built ASC 606 WASM bundle (policy.wasm={asc606_meta['wasm_bytes']} bytes, "
+        f"opa={asc606_meta['opa_version']}, wasm_sha256={str(asc606_meta['wasm_sha256'])[:12]}...)"
     )
+
+    if not args.skip_asc842:
+        asc842_meta = build_asc842_wasm_bundle(output_dir=args.asc842_output_dir)
+        print(
+            f"Built ASC 842 WASM bundle (policy.wasm={asc842_meta['wasm_bytes']} bytes, "
+            f"opa={asc842_meta['opa_version']}, wasm_sha256={str(asc842_meta['wasm_sha256'])[:12]}...)"
+        )
+
     if not args.skip_meta_router:
         meta_router = build_meta_router_wasm_bundle(output_dir=args.meta_output_dir)
         print(

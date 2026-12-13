@@ -1,0 +1,24 @@
+{
+  "kb_id": "KB-ASC842-L0042-GENERAL-01",
+  "node_id": "ASC842-L0042",
+  "industry_scope": [
+    "GENERAL",
+    "INDUSTRIAL_MANUFACTURING",
+    "ENTERPRISE_SAAS"
+  ],
+  "entry_type": "PRACTICE_TRAP",
+  "title": "ASU 2023-01 Split: Non-PBE Written Terms (15-3A) vs. Universal Common-Control LHI (35-12A)",
+  "human_discovery_playbook": [
+    "Confirm shared_context.entity.entity_is_pbe and shared_context.transaction.entities_under_common_control before evaluating any ASU 2023-01 pathway.",
+    "Apply the written-terms practical expedient under ASC 842-10-15-3A strictly to eligible non-PBEs with documented written terms; PBEs and unwritten common-control arrangements must evaluate legally enforceable terms and conditions instead.",
+    "Independently inspect whether the lessee recorded common-control leasehold improvements under ASC 842-20-35-12A: amortization over the useful life to the common-control group applies to BOTH public business entities and private companies regardless of whether the written-terms expedient was elected."
+  ],
+  "agent_prompt_hint": "Never conflate the two prongs of ASU 2023-01: restricts elects_common_control_written_terms_expedient (ASC 842-10-15-3A) strictly to non-PBE entities with written terms, while still populating common-control leasehold improvement useful-life fields (ASC 842-20-35-12A) for both PBEs and private companies.",
+  "common_traps": [
+    "Permitting a PBE or SEC registrant to elect the written-terms-only practical expedient under ASC 842-10-15-3A.",
+    "Assuming PBEs are excluded from ASC 842-20-35-12A and amortizing common-control leasehold improvements over a short month-to-month lease term instead of useful life to the common-control group.",
+    "Treating an informal intercompany email or unsigned allocation schedule as written terms without verifying whether an enforceable written arrangement exists."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

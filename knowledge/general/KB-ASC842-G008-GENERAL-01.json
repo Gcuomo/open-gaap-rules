@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC842-G008-GENERAL-01",
+  "node_id": "ASC842-G008",
+  "industry_scope": [
+    "GENERAL",
+    "INDUSTRIAL_MANUFACTURING",
+    "PHARMA_LIFE_SCIENCES"
+  ],
+  "entry_type": "PRACTICE_TRAP",
+  "title": "Sale-Leaseback Repurchase-Option Blockers (842-40-25-2 / 25-3)",
+  "human_discovery_playbook": [
+    "Review the purchase-and-sale agreement, leaseback contract, and any side letters for call options, rights of first refusal, or fixed-price buyback clauses held by the seller-lessee.",
+    "When a seller-lessee repurchase option exists, test both narrow exception prongs under ASC 842-40-25-3: (a) strike price equals fair value at exercise date, AND (b) substantially identical alternative assets are readily available in the marketplace.",
+    "For real estate (land, buildings, or site-specific facilities), recognize that unique physical location generally precludes meeting the readily-available marketplace prong, forcing FAILED_SALE_FINANCING regardless of fair-value pricing."
+  ],
+  "agent_prompt_hint": "Flag any seller-lessee call or buyback right in has_repurchase_option; for real estate, treat marketplace availability of substantially identical alternative assets as NO unless extraordinary evidence proves otherwise, routing the transaction to FAILED_SALE_FINANCING under ASC 842-40-25-3.",
+  "common_traps": [
+    "Concluding a real-estate sale-leaseback qualifies as a sale solely because the seller-lessee's repurchase option is struck at fair value at exercise.",
+    "Overlooking a lessee purchase option embedded in the leaseback schedule that operates as a substantive repurchase option blocking ASC 606 control transfer."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

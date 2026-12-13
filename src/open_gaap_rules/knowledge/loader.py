@@ -52,7 +52,11 @@ class KnowledgeBaseLoader:
         self.node_index_path = (
             Path(node_index_path).resolve()
             if node_index_path is not None
-            else paths.node_index_path
+            else None
+        )
+        self._default_node_index_paths = (
+            paths.node_index_path,
+            paths.asc842_node_index_path,
         )
         self.extra_dirs = [Path(d).resolve() for d in extra_dirs]
         self._card_schema = json.loads(
@@ -65,16 +69,22 @@ class KnowledgeBaseLoader:
         self._load_all_layers()
 
     def _load_deprecated_redirects(self) -> dict[str, list[str]]:
-        if not self.node_index_path.exists():
-            return {}
-        doc = json.loads(self.node_index_path.read_text(encoding="utf-8"))
+        index_paths = (
+            (self.node_index_path,)
+            if self.node_index_path is not None
+            else self._default_node_index_paths
+        )
         redirects: dict[str, list[str]] = {}
-        for collection in (doc.get("nodes", []), doc.get("leaves", [])):
-            for rec in collection:
-                if rec.get("status") == "DEPRECATED":
-                    targets = [str(t) for t in rec.get("superseded_by", []) if t]
-                    if targets:
-                        redirects[str(rec["node_id"])] = targets
+        for idx_path in index_paths:
+            if not idx_path.exists():
+                continue
+            doc = json.loads(idx_path.read_text(encoding="utf-8"))
+            for collection in (doc.get("nodes", []), doc.get("leaves", [])):
+                for rec in collection:
+                    if rec.get("status") == "DEPRECATED":
+                        targets = [str(t) for t in rec.get("superseded_by", []) if t]
+                        if targets:
+                            redirects[str(rec["node_id"])] = targets
         return redirects
 
     def _load_dir(self, directory: Path, *, priority: int) -> None:
@@ -118,12 +128,22 @@ class KnowledgeBaseLoader:
                 resolved.append(current)
         return resolved
 
-    def get_all_active_cards(self) -> list[dict[str, Any]]:
-        """Return all active loaded cards sorted deterministically by (node_id, kb_id)."""
+    def get_all_active_cards(
+        self,
+        *,
+        namespace: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Return all active loaded cards sorted deterministically by (node_id, kb_id).
+
+        When ``namespace`` is provided (e.g., ``"ASC606"`` or ``"ASC842"``), restricts
+        results strictly to cards whose ``node_id`` starts with ``"<NAMESPACE>-"``.
+        """
+        prefix = f"{namespace.strip().upper()}-" if namespace else None
         active = [
             card
             for card in self._cards_by_kb_id.values()
             if card.get("status") == "ACTIVE"
+            and (prefix is None or str(card["node_id"]).startswith(prefix))
         ]
         active.sort(key=lambda c: (str(c["node_id"]), str(c["kb_id"])))
         return active

@@ -108,7 +108,7 @@ def test_contagion_spec_referential_integrity_across_leaves_policy_and_shared_co
     active_leaf_ids = {
         str(l["node_id"]) for l in registry["leaves"] if l["status"] == "ACTIVE"
     }
-    contagion_nodes = [n for n in registry["nodes"] if "contagion_spec" in n]
+    contagion_nodes = [n for n in registry["nodes"] if "contagion_specs" in n]
     assert {n["node_id"] for n in contagion_nodes} == {
         "ASC606-G012",
         "ASC606-G014",
@@ -116,42 +116,50 @@ def test_contagion_spec_referential_integrity_across_leaves_policy_and_shared_co
     }
 
     for node in contagion_nodes:
-        spec = node["contagion_spec"]
-        # 1. Every referenced leaf ID must be ACTIVE in metadata/asc606_node_index.json
-        assert spec["action_delta_leaf_id"] in active_leaf_ids
-        if spec["trailing_numerator_leaf_id"] is not None:
-            assert spec["trailing_numerator_leaf_id"] in active_leaf_ids
-        if spec["trailing_denominator_leaf_id"] is not None:
-            assert spec["trailing_denominator_leaf_id"] in active_leaf_ids
-        for eh_id in spec["escape_hatch_leaf_ids"]:
-            assert eh_id in active_leaf_ids
+        specs = node["contagion_specs"]
+        assert isinstance(specs, list) and len(specs) == 1
+        for spec in specs:
+            assert spec["authority_pointer"].startswith("ASC 606-")
+            # 1. Every referenced leaf ID must be ACTIVE in metadata/asc606_node_index.json
+            assert spec["action_delta_leaf_id"] in active_leaf_ids
+            if spec["trailing_numerator_leaf_id"] is not None:
+                assert spec["trailing_numerator_leaf_id"] in active_leaf_ids
+            if spec["trailing_denominator_leaf_id"] is not None:
+                assert spec["trailing_denominator_leaf_id"] in active_leaf_ids
+            for eh_id in spec["escape_hatch_leaf_ids"]:
+                assert eh_id in active_leaf_ids
 
-        # 2. policy_threshold_key must resolve cleanly to a numeric threshold in company_policy.json
-        cur = policy
-        for seg in spec["policy_threshold_key"].split("."):
-            assert isinstance(cur, dict) and seg in cur, (
-                f"Missing policy_threshold_key segment '{seg}' in {spec['policy_threshold_key']}"
-            )
-            cur = cur[seg]
-        assert isinstance(cur, (int, float)) and not isinstance(cur, bool)
+            # 2. policy_threshold_key must resolve cleanly to a numeric threshold in company_policy.json
+            cur = policy
+            for seg in spec["policy_threshold_key"].split("."):
+                assert isinstance(cur, dict) and seg in cur, (
+                    f"Missing policy_threshold_key segment '{seg}' in {spec['policy_threshold_key']}"
+                )
+                cur = cur[seg]
+            assert isinstance(cur, (int, float)) and not isinstance(cur, bool)
 
-        # 3. cohort_key_path must resolve cleanly in schemas/shared_context.schema.json
-        prefix = "shared_context.cohorts."
-        assert spec["cohort_key_path"].startswith(prefix)
-        cohort_field = spec["cohort_key_path"][len(prefix) :]
-        assert cohort_field in cohort_props, f"Unknown cohort key '{cohort_field}'"
+            # 3. cohort_key_path must resolve cleanly in schemas/shared_context.schema.json
+            prefix = "shared_context.cohorts."
+            assert spec["cohort_key_path"].startswith(prefix)
+            cohort_field = spec["cohort_key_path"][len(prefix) :]
+            assert cohort_field in cohort_props, f"Unknown cohort key '{cohort_field}'"
 
 
 def test_starter_knowledge_cards_validate_link_and_pass_ip_linter() -> None:
-    registry = json.loads(PATHS.node_index_path.read_text(encoding="utf-8"))
+    reg606 = json.loads(PATHS.node_index_path.read_text(encoding="utf-8"))
+    reg842 = json.loads(PATHS.asc842_node_index_path.read_text(encoding="utf-8"))
     active_ids = {
-        *(n["node_id"] for n in registry["nodes"] if n["status"] == "ACTIVE"),
-        *(l["node_id"] for l in registry["leaves"] if l["status"] == "ACTIVE"),
+        *(n["node_id"] for n in reg606["nodes"] if n["status"] == "ACTIVE"),
+        *(l["node_id"] for l in reg606["leaves"] if l["status"] == "ACTIVE"),
+        *(n["node_id"] for n in reg842["nodes"] if n["status"] == "ACTIVE"),
+        *(l["node_id"] for l in reg842["leaves"] if l["status"] == "ACTIVE"),
     }
 
     loader = KnowledgeBaseLoader()
     cards = loader.get_all_active_cards()
-    assert len(cards) == 5
+    assert len(cards) == 11
+    assert len(loader.get_all_active_cards(namespace="ASC606")) == 5
+    assert len(loader.get_all_active_cards(namespace="ASC842")) == 6
 
     card_schema = json.loads(PATHS.knowledge_card_schema.read_text(encoding="utf-8"))
     validator = Draft202012Validator(card_schema)

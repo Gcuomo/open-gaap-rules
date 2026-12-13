@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC842-G004-GENERAL-01",
+  "node_id": "ASC842-G004",
+  "industry_scope": [
+    "GENERAL",
+    "INDUSTRIAL_MANUFACTURING",
+    "AEROSPACE_DEFENSE"
+  ],
+  "entry_type": "PRACTICE_TRAP",
+  "title": "Lessor Day-1 Selling-Loss Override for Variable Payments (ASU 2021-05 / 842-10-25-3A)",
+  "human_discovery_playbook": [
+    "Inspect lessor payment terms to determine whether lease payments are predominantly variable based on usage, output, or revenue rather than fixed amounts or an index/rate.",
+    "Compute the lessor's initial net investment (PV of fixed/index lease payments plus PV of unguaranteed residual value) against the underlying asset's carrying amount using exact Decimal math to check whether Day-1 recognition would trigger an artificial selling loss.",
+    "When a lease would otherwise be classified as Sales-Type or Direct Financing and has predominantly variable payments producing a Day-1 selling loss under ASC 842-10-25-3A, apply the mandatory override to Operating Lease classification so the asset remains on the balance sheet rather than recording an unsubstantiated Day-1 loss."
+  ],
+  "agent_prompt_hint": "Check has_predominantly_variable_payments_not_index_rate alongside computed would_recognize_day1_selling_loss on lessor deals; when both hold on a Sales-Type or Direct Financing candidate, enforce the ASU 2021-05 / ASC 842-10-25-3A override to OPERATING_LEASE.",
+  "common_traps": [
+    "Classifying a usage-based equipment lease with a bargain purchase option or long term as a Sales-Type Lease and booking a large artificial Day-1 selling loss.",
+    "Confusing index- or rate-based payments (such as CPI escalators, which are included in lease payments) with performance- or usage-based variable payments covered by ASC 842-10-25-3A."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

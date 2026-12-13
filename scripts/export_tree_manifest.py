@@ -1,10 +1,12 @@
-"""Canonical Decision Tree Manifest Exporter for open-gaap-rules.
+"""Canonical Multi-Topic Decision Tree Manifest Exporter for open-gaap-rules.
 
-Introspects ``metadata/asc606_node_index.json``, ``schemas/*.json``,
-``rego/**/*.rego``, ``data/company_policy.json``, ``data/asc_active_registry.json``,
-``examples/conformance/*.json``, and ``knowledge/`` to emit
-``dist/asc606-bundle/tree_manifest.json`` keyed by permanent immutable
-``ASC606-*`` node IDs and validated against ``schemas/tree_manifest.schema.json``.
+Introspects ``metadata/<topic>_node_index.json``, ``schemas/*.json``,
+``rego/usgaap/<topic>/**/*.rego``, ``examples/conformance/``, and ``knowledge/``
+to emit strictly isolated topic manifests:
+- ``dist/asc606-bundle/tree_manifest.json`` (immutable ``ASC606-*`` IDs only)
+- ``dist/asc842-bundle/tree_manifest.json`` (immutable ``ASC842-*`` IDs only)
+
+Validated against ``schemas/tree_manifest.schema.json``.
 """
 
 from __future__ import annotations
@@ -20,6 +22,8 @@ from jsonschema import Draft202012Validator
 from open_gaap_rules.knowledge.loader import KnowledgeBaseLoader
 from open_gaap_rules.paths import get_engine_paths, get_engine_version
 from open_gaap_rules.topology import (
+    ASC842_GATE_ALLOWED_VERDICTS,
+    ASC842_REGO_MODULE_TO_GATE,
     REGO_MODULE_TO_GATE,
     human_label,
     sanitize_segment,
@@ -31,7 +35,8 @@ from open_gaap_rules.verifiers.evidence_checklist import (
 )
 from open_gaap_rules.verifiers.irac_verifier import GATE_ALLOWED_VERDICTS
 
-MANIFEST_SCHEMA_VERSION = "2.0.0"
+MANIFEST_SCHEMA_VERSION = "2.1.0"
+SUPPORTED_TOPICS: tuple[str, ...] = ("asc606", "asc842")
 
 
 def _extract_schema_type_and_enum(
@@ -84,24 +89,69 @@ def _load_conformance_examples(examples_dir: Path) -> list[dict[str, Any]]:
     return examples
 
 
-def build_tree_manifest() -> dict[str, Any]:
-    """Build and schema-validate the immutable-ID ASC 606 decision tree manifest."""
+def _resolve_topic_config(topic: str) -> dict[str, Any]:
+    topic_norm = topic.strip().lower()
+    if topic_norm not in SUPPORTED_TOPICS:
+        raise ValueError(
+            f"Unsupported topic '{topic}'. Expected one of: {', '.join(SUPPORTED_TOPICS)}."
+        )
     paths = get_engine_paths()
-    if not paths.node_index_path.exists():
+    if topic_norm == "asc842":
+        return {
+            "topic": "asc842",
+            "namespace": "ASC842",
+            "node_index_path": paths.asc842_node_index_path,
+            "rego_scan_dir": paths.rego_dir / "usgaap" / "asc842",
+            "module_to_gate": ASC842_REGO_MODULE_TO_GATE,
+            "examples_dir": paths.engine_root / "examples" / "conformance" / "asc842",
+            "schema_paths": (
+                paths.asc842_lease_core_schema,
+                paths.asc842_mod_primitives_schema,
+            ),
+            "handoff_verdicts": ASC842_GATE_ALLOWED_VERDICTS,
+            "handoff_schema_file": paths.asc842_lease_core_schema.name,
+            "bundle_dir_name": "asc842-bundle",
+        }
+    return {
+        "topic": "asc606",
+        "namespace": "ASC606",
+        "node_index_path": paths.node_index_path,
+        "rego_scan_dir": paths.rego_dir / "usgaap" / "asc606",
+        "module_to_gate": REGO_MODULE_TO_GATE,
+        "examples_dir": paths.engine_root / "examples" / "conformance",
+        "schema_paths": (
+            paths.contract_core_schema,
+            paths.mod_primitives_schema,
+        ),
+        "handoff_verdicts": GATE_ALLOWED_VERDICTS,
+        "handoff_schema_file": paths.contract_core_schema.name,
+        "bundle_dir_name": "asc606-bundle",
+    }
+
+
+def build_tree_manifest(*, topic: str = "asc606") -> dict[str, Any]:
+    """Build and schema-validate an isolated immutable-ID decision tree manifest."""
+    paths = get_engine_paths()
+    cfg = _resolve_topic_config(topic)
+    namespace: str = cfg["namespace"]
+    ns_prefix = f"{namespace}-"
+    node_index_path: Path = cfg["node_index_path"]
+
+    if not node_index_path.exists():
         raise FileNotFoundError(
-            f"Missing authoritative node index at {paths.node_index_path}. "
-            "Run scripts/mint_node_ids.py first."
+            f"Missing authoritative node index at {node_index_path}. "
+            f"Run scripts/mint_node_ids.py --topic {cfg['topic']} first."
         )
 
-    node_index = json.loads(paths.node_index_path.read_text(encoding="utf-8"))
+    node_index = json.loads(node_index_path.read_text(encoding="utf-8"))
     index_schema = json.loads(paths.node_index_schema.read_text(encoding="utf-8"))
     Draft202012Validator(index_schema).validate(node_index)
 
-    rego_meta = scan_rego_metadata(paths.rego_dir)
+    rego_meta = scan_rego_metadata(cfg["rego_scan_dir"])
     stem_by_gate_path = {
-        gate_path: stem for stem, (_, gate_path, _) in REGO_MODULE_TO_GATE.items()
+        gate_path: stem for stem, (_, gate_path, _) in cfg["module_to_gate"].items()
     }
-    examples = _load_conformance_examples(paths.engine_root / "examples" / "conformance")
+    examples = _load_conformance_examples(cfg["examples_dir"])
     all_example_ids = sorted(ex["example_id"] for ex in examples)
 
     # Build deprecated_redirects lookup map for web clients
@@ -120,6 +170,10 @@ def build_tree_manifest() -> dict[str, Any]:
 
     def _add_node(node: dict[str, Any]) -> None:
         nid = str(node["id"])
+        if not nid.startswith(ns_prefix):
+            raise ValueError(
+                f"Cross-topic node id '{nid}' does not match expected namespace '{namespace}'."
+            )
         if nid in used_ids:
             raise ValueError(f"Duplicate manifest node id: {nid}")
         used_ids.add(nid)
@@ -129,7 +183,7 @@ def build_tree_manifest() -> dict[str, Any]:
     # Map handoff canonical slug -> handoff_gate key for verdict enum lookup
     handoff_verdicts_by_slug = {
         sanitize_segment(gate_key): (gate_key, list(verdicts))
-        for gate_key, verdicts in GATE_ALLOWED_VERDICTS.items()
+        for gate_key, verdicts in cfg["handoff_verdicts"].items()
     }
 
     # 1. Emit all ACTIVE non-leaf nodes (ROOT, BRANCH, GATE, HANDOFF)
@@ -160,8 +214,9 @@ def build_tree_manifest() -> dict[str, Any]:
                 for ex in examples
                 if pointer_set.intersection(ex.get("linked_asc_pointers", []))
                 or (
-                    stem == "contract_modifications"
-                    and ex.get("target_entrypoint") == "contract_modifications"
+                    stem in {"contract_modifications", "modifications"}
+                    and ex.get("target_entrypoint")
+                    in {"contract_modifications", "modifications"}
                 )
             )
         elif ntype == "HANDOFF":
@@ -170,7 +225,7 @@ def build_tree_manifest() -> dict[str, Any]:
             linked_ex = list(parent_node.get("linked_example_ids", []))
             slug = cpath.split(".handoff.")[-1]
             gate_key, verdicts = handoff_verdicts_by_slug.get(slug, (slug, []))
-            json_schema_path = f"asc606_contract_core.schema.json#/resolved_judgments/{gate_key}"
+            json_schema_path = f"{cfg['handoff_schema_file']}#/resolved_judgments/{gate_key}"
             value_type = "verdict_enum"
             enum_values = verdicts
 
@@ -192,8 +247,8 @@ def build_tree_manifest() -> dict[str, Any]:
             "policy_threshold_keys": policy_keys,
             "linked_example_ids": linked_ex,
         }
-        if "contagion_spec" in rec:
-            node_payload["contagion_spec"] = rec["contagion_spec"]
+        if "contagion_specs" in rec:
+            node_payload["contagion_specs"] = rec["contagion_specs"]
         _add_node(node_payload)
 
         if parent_id is not None:
@@ -204,19 +259,13 @@ def build_tree_manifest() -> dict[str, Any]:
             }[ntype]
             edges.append({"source": str(parent_id), "target": nid, "relation": relation})
 
-    # 2. Emit all ACTIVE leaves keyed by permanent ASC606-Lxxxx IDs & cross-check schema x-node-id
-    schema_docs = {
-        paths.contract_core_schema.name: json.loads(
-            paths.contract_core_schema.read_text(encoding="utf-8")
-        ),
-        paths.mod_primitives_schema.name: json.loads(
-            paths.mod_primitives_schema.read_text(encoding="utf-8")
-        ),
-    }
-    schema_leaves = [
-        *extract_schema_leaf_annotations(paths.contract_core_schema),
-        *extract_schema_leaf_annotations(paths.mod_primitives_schema),
-    ]
+    # 2. Emit all ACTIVE leaves keyed by permanent topic-prefixed Lxxxx IDs & cross-check schema x-node-id
+    schema_docs: dict[str, dict[str, Any]] = {}
+    schema_leaves = []
+    for sp in cfg["schema_paths"]:
+        schema_docs[sp.name] = json.loads(sp.read_text(encoding="utf-8"))
+        schema_leaves.extend(extract_schema_leaf_annotations(sp))
+
     schema_leaf_by_key = {
         (leaf.schema_name, leaf.json_path): leaf for leaf in schema_leaves
     }
@@ -227,7 +276,8 @@ def build_tree_manifest() -> dict[str, Any]:
     if len(active_leaves) != len(schema_leaves):
         raise ValueError(
             f"Node index leaf count ({len(active_leaves)}) does not match schema leaf count "
-            f"({len(schema_leaves)}). Re-run scripts/mint_node_ids.py."
+            f"({len(schema_leaves)}) for topic '{cfg['topic']}'. "
+            f"Re-run scripts/mint_node_ids.py --topic {cfg['topic']}."
         )
 
     by_source: dict[str, int] = {}
@@ -285,9 +335,23 @@ def build_tree_manifest() -> dict[str, Any]:
         by_source[src] = by_source.get(src, 0) + 1
         by_tier[tier] = by_tier.get(tier, 0) + 1
 
-    # 3. Load and verify all active public clean-room knowledge cards
-    kb_loader = KnowledgeBaseLoader()
-    knowledge_cards = kb_loader.get_all_active_cards()
+    # 3. Verify strict tree invariants: |edges| == |nodes| - 1, 0 orphans
+    if len(edges) != len(nodes) - 1:
+        raise ValueError(
+            f"Tree invariant violation for {namespace}: "
+            f"expected {len(nodes) - 1} edges, got {len(edges)}."
+        )
+    edge_targets = {e["target"] for e in edges}
+    for e in edges:
+        if e["source"] not in used_ids or e["target"] not in used_ids:
+            raise ValueError(f"Orphaned edge in {namespace}: {e}")
+    roots = [n["id"] for n in nodes if n["node_type"] == "ROOT"]
+    if len(roots) != 1 or len(used_ids - edge_targets - set(roots)) != 0:
+        raise ValueError(f"Unreachable or duplicate root nodes detected in {namespace}.")
+
+    # 4. Load and verify topic-scoped active public clean-room knowledge cards
+    kb_loader = KnowledgeBaseLoader(node_index_path=node_index_path)
+    knowledge_cards = kb_loader.get_all_active_cards(namespace=namespace)
     knowledge_by_node: dict[str, list[str]] = {}
     for card in knowledge_cards:
         target_nid = str(card["node_id"])
@@ -329,39 +393,60 @@ def build_tree_manifest() -> dict[str, Any]:
     return manifest
 
 
-def export_tree_manifest(output_path: Path | str | None = None) -> Path:
-    """Export and validate ``tree_manifest.json`` into ``dist/asc606-bundle/``."""
+def export_tree_manifest(
+    output_path: Path | str | None = None,
+    *,
+    topic: str = "asc606",
+) -> Path:
+    """Export and validate ``tree_manifest.json`` into ``dist/<topic>-bundle/``."""
     paths = get_engine_paths()
+    cfg = _resolve_topic_config(topic)
     out = (
         Path(output_path)
         if output_path is not None
-        else paths.engine_root / "dist" / "asc606-bundle" / "tree_manifest.json"
+        else paths.engine_root / "dist" / cfg["bundle_dir_name"] / "tree_manifest.json"
     )
     out.parent.mkdir(parents=True, exist_ok=True)
-    manifest = build_tree_manifest()
+    manifest = build_tree_manifest(topic=cfg["topic"])
     out.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return out
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Export immutable-ID ASC 606 decision tree manifest for web/WASM bundles."
+        description="Export immutable-ID decision tree manifests for isolated topic WASM bundles."
+    )
+    parser.add_argument(
+        "--topic",
+        choices=SUPPORTED_TOPICS,
+        default="asc606",
+        help="Topic manifest to export (default: asc606).",
+    )
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="Export isolated manifests for all supported topics (asc606 and asc842).",
     )
     parser.add_argument(
         "--output",
         default=None,
-        help="Output path (default: dist/asc606-bundle/tree_manifest.json).",
+        help="Output path (single-topic mode only; defaults to dist/<topic>-bundle/tree_manifest.json).",
     )
     args = parser.parse_args(argv)
-    out = export_tree_manifest(args.output)
-    manifest = json.loads(out.read_text(encoding="utf-8"))
-    print(
-        f"Exported tree manifest to {out} "
-        f"({manifest['summary']['total_nodes']} nodes, "
-        f"{manifest['summary']['total_edges']} edges, "
-        f"{manifest['summary']['total_leaves']} leaves, "
-        f"{manifest['summary']['total_knowledge_cards']} knowledge cards)"
-    )
+    if args.all and args.output is not None:
+        parser.error("--output cannot be combined with --all.")
+
+    topics = SUPPORTED_TOPICS if args.all else (args.topic,)
+    for topic in topics:
+        out = export_tree_manifest(args.output if not args.all else None, topic=topic)
+        manifest = json.loads(out.read_text(encoding="utf-8"))
+        print(
+            f"Exported {topic.upper()} tree manifest to {out} "
+            f"({manifest['summary']['total_nodes']} nodes, "
+            f"{manifest['summary']['total_edges']} edges, "
+            f"{manifest['summary']['total_leaves']} leaves, "
+            f"{manifest['summary']['total_knowledge_cards']} knowledge cards)"
+        )
     return 0
 
 

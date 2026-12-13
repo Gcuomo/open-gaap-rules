@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC842-L0044-GENERAL-01",
+  "node_id": "ASC842-L0044",
+  "industry_scope": [
+    "GENERAL",
+    "INDUSTRIAL_MANUFACTURING",
+    "AEROSPACE_DEFENSE"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "Operational Discovery for Substantive Substitution Rights (842-10-15-10..15-16)",
+  "human_discovery_playbook": [
+    "Interview Operations and Field Service engineering to quantify every real-world cost of executing a supplier swap: rigging, freight, downtime penalties, site decommissioning, software or network recalibration, and regulatory recertification.",
+    "Verify whether the supplier actually maintains interchangeable units in its regional fleet pool throughout the entire period of use, not merely in boilerplate contract language.",
+    "Compare estimated_swap_logistics_cost_usd against estimated_supplier_swap_benefit_usd; when equipment is installed at the lessee's premises, treat high physical swap friction as a strong indicator that substitution is non-substantive unless concrete economic-benefit evidence proves otherwise."
+  ],
+  "agent_prompt_hint": "Populate estimated_swap_logistics_cost_usd and estimated_supplier_swap_benefit_usd only from concrete operational or pricing evidence; when the asset sits at the lessee's premises and no swap-economics documentation exists, mark swap-economics fields as null or UNCLEAR rather than assuming a boilerplate substitution clause is substantive under ASC 842-10-15-10..15-16.",
+  "common_traps": [
+    "Treating standard warranty repair, maintenance swap-out, or upgrade clauses as substantive substitution rights under ASC 842-10-15-14.",
+    "Accepting a contractual substitution clause at face value when the asset is bolted or integrated at the lessee's facility and swap freight or downtime costs exceed any plausible supplier benefit."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}
