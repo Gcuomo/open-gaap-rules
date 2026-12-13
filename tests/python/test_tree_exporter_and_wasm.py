@@ -46,13 +46,19 @@ def test_export_tree_manifest_immutable_ids_256_leaves_kb_and_ip_clean(tmp_path:
     )
     Draft202012Validator(schema).validate(manifest)
 
-    # 1. Exact 317 nodes, 316 edges, 256 leaves, 5 starter knowledge cards
-    assert manifest["summary"]["total_nodes"] == 317
-    assert manifest["summary"]["total_edges"] == 316
-    assert manifest["summary"]["total_leaves"] == 256
+    # 1. Exact 320 nodes, 319 edges, 259 leaves, 5 starter knowledge cards
+    assert manifest["summary"]["total_nodes"] == 320
+    assert manifest["summary"]["total_edges"] == 319
+    assert manifest["summary"]["total_leaves"] == 259
     assert manifest["summary"]["total_knowledge_cards"] == 5
     leaf_nodes = [n for n in manifest["nodes"] if n["node_type"] == "LEAF"]
-    assert len(leaf_nodes) == 256
+    assert len(leaf_nodes) == 259
+
+    # Confirm declarative contagion_spec passed through onto the 3 rolling-window gates
+    contagion_gate_ids = {
+        n["id"] for n in manifest["nodes"] if "contagion_spec" in n
+    }
+    assert contagion_gate_ids == {"ASC606-G012", "ASC606-G014", "ASC606-G021"}
 
     # 2. All node IDs and edge endpoints are permanent immutable ASC606-* IDs (0 duplicates)
     node_ids = [n["id"] for n in manifest["nodes"]]

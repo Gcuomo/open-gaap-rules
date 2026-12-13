@@ -21,6 +21,59 @@
     "immutable_node_id": {
       "type": "string",
       "pattern": "^(ASC\\d{3}|IFRS\\d{2})-(R|B|G|L|H)\\d{3,4}$"
+    },
+    "contagion_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mechanism",
+        "cohort_key_path",
+        "action_delta_leaf_id",
+        "trailing_numerator_leaf_id",
+        "trailing_denominator_leaf_id",
+        "policy_threshold_key",
+        "rolling_window_months",
+        "escape_hatch_leaf_ids"
+      ],
+      "properties": {
+        "mechanism": {
+          "type": "string",
+          "enum": [
+            "ROLLING_RATIO_CLIFF",
+            "BINARY_PRECEDENT_CLIFF",
+            "BEHAVIORAL_COUNT_CLIFF"
+          ]
+        },
+        "cohort_key_path": {
+          "type": "string",
+          "pattern": "^shared_context\\.cohorts\\.[a-z0-9_]+$"
+        },
+        "action_delta_leaf_id": {
+          "type": "string",
+          "pattern": "^(ASC\\d{3}|IFRS\\d{2})-L\\d{4}$"
+        },
+        "trailing_numerator_leaf_id": {
+          "oneOf": [
+            { "type": "string", "pattern": "^(ASC\\d{3}|IFRS\\d{2})-L\\d{4}$" },
+            { "type": "null" }
+          ]
+        },
+        "trailing_denominator_leaf_id": {
+          "oneOf": [
+            { "type": "string", "pattern": "^(ASC\\d{3}|IFRS\\d{2})-L\\d{4}$" },
+            { "type": "null" }
+          ]
+        },
+        "policy_threshold_key": { "type": "string", "minLength": 1 },
+        "rolling_window_months": { "type": ["integer", "null"], "minimum": 1 },
+        "escape_hatch_leaf_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(ASC\\d{3}|IFRS\\d{2})-L\\d{4}$"
+          }
+        }
+      }
     }
   },
   "properties": {
@@ -160,7 +213,8 @@
           "linked_example_ids": {
             "type": "array",
             "items": { "type": "string", "minLength": 1 }
-          }
+          },
+          "contagion_spec": { "$ref": "#/$defs/contagion_spec" }
         }
       }
     },

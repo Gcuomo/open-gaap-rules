@@ -174,26 +174,27 @@ def build_tree_manifest() -> dict[str, Any]:
             value_type = "verdict_enum"
             enum_values = verdicts
 
-        _add_node(
-            {
-                "id": nid,
-                "canonical_path": cpath,
-                "node_type": ntype,
-                "label": str(rec["label"]),
-                "display_order": int(rec["display_order"]),
-                "status": str(rec["status"]),
-                "superseded_by": list(rec.get("superseded_by", [])),
-                "rego_package": rec.get("rego_package"),
-                "bare_asc_pointers": list(rec.get("bare_asc_pointers", [])),
-                "x_epistemic_tier": None,
-                "x_discovery_source": None,
-                "json_schema_path": json_schema_path,
-                "value_type": value_type,
-                "enum_values": enum_values,
-                "policy_threshold_keys": policy_keys,
-                "linked_example_ids": linked_ex,
-            }
-        )
+        node_payload: dict[str, Any] = {
+            "id": nid,
+            "canonical_path": cpath,
+            "node_type": ntype,
+            "label": str(rec["label"]),
+            "display_order": int(rec["display_order"]),
+            "status": str(rec["status"]),
+            "superseded_by": list(rec.get("superseded_by", [])),
+            "rego_package": rec.get("rego_package"),
+            "bare_asc_pointers": list(rec.get("bare_asc_pointers", [])),
+            "x_epistemic_tier": None,
+            "x_discovery_source": None,
+            "json_schema_path": json_schema_path,
+            "value_type": value_type,
+            "enum_values": enum_values,
+            "policy_threshold_keys": policy_keys,
+            "linked_example_ids": linked_ex,
+        }
+        if "contagion_spec" in rec:
+            node_payload["contagion_spec"] = rec["contagion_spec"]
+        _add_node(node_payload)
 
         if parent_id is not None:
             relation = {

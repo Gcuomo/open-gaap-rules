@@ -48,7 +48,7 @@ def test_layer0_wave1_and_wave2_decimal_math() -> None:
 def test_256_leaf_checklist_and_ip_clean_engine() -> None:
     checklist = build_grouped_checklist()
     assert checklist["unannotated_count"] == 0
-    assert checklist["total_leaves"] == 256
+    assert checklist["total_leaves"] == 259
     md = render_checklist_markdown(checklist)
     for key in (
         "operational_facts",

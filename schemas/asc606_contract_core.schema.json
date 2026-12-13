@@ -2539,6 +2539,13 @@
           "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
           "x-discovery-source": "ERP_CATALOG_OR_BILLING",
           "x-node-id": "ASC606-L0079"
+        },
+        "grants_discretionary_concession": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "description": "Indicates whether the current draft deal or amendment grants a discretionary non-defect price concession against trailing segment history.",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "CONTRACT_TEXT",
+          "x-node-id": "ASC606-L0258"
         }
       }
     },
@@ -2657,6 +2664,13 @@
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
           "x-discovery-source": "ERP_CATALOG_OR_BILLING",
           "x-node-id": "ASC606-L0035"
+        },
+        "is_off_corridor_standalone_sale": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "description": "Indicates whether the current draft standalone sale prices outside the historical SKU SSP corridor.",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+          "x-node-id": "ASC606-L0257"
         }
       }
     },
@@ -2900,6 +2914,13 @@
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
           "x-discovery-source": "CONTRACT_TEXT",
           "x-node-id": "ASC606-L0150"
+        },
+        "fails_or_waives_objective_acceptance": {
+          "$ref": "#/$defs/triStateOrLegacyBool",
+          "description": "Indicates whether the current delivery fails or waives objective acceptance criteria against trailing acceptance pass-rate history.",
+          "x-epistemic-tier": "TIER_1_OBJECTIVE",
+          "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+          "x-node-id": "ASC606-L0259"
         }
       }
     },

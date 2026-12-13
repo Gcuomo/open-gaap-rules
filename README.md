@@ -4,20 +4,20 @@ An **Apache-2.0, IP-clean neuro-symbolic rules engine** for U.S. GAAP (`ASC 606`
 
 > **Clean-Room Design:** Encodes independently authored decision predicates, deterministic calculations, and bare ASC paragraph pointers (`METADATA_POINTER_ONLY`) — **zero** scraped or paraphrased FASB ASC or Big 4 prose. See [NOTICE](NOTICE).
 
-## Why Neuro-Symbolic? The 256-Leaf Evidence Discovery Breakdown
+## Why Neuro-Symbolic? The 259-Leaf Evidence Discovery Breakdown
 
 Real-world revenue recognition is not just reading a contract PDF. Introspecting the canonical Layer 0 + Layer 1 schemas (`schemas/asc606_contract_core.schema.json` and `schemas/asc606_mod_primitives.schema.json`) reveals that **over half of all required accounting primitives originate outside the contract text**:
 
 | `x-discovery-source` | Annotated Leaves | Share | Examples |
 | :--- | :---: | :---: | :--- |
-| `CONTRACT_TEXT` | **114** | **44.5%** | Execution form, pricing mechanism, termination clauses, acceptance terms |
-| `ERP_CATALOG_OR_BILLING` | **55** | **21.5%** | 12m/24m standalone SKU invoice counts, corridor coverage, credit memos, deposits |
-| `ENGINEERING_OR_OPS_INQUIRY` | **48** | **18.8%** | Standalone code execution, open interfaces, custom BOM %, rework cost, infrastructure hosting |
-| `COMPUTED_PYTHON` | **24** | **9.4%** | `Decimal` SSP allocations, rework ratios, concession frequency, commission/option spreads |
-| `CREDIT_OR_LEGAL_FILE` | **15** | **5.9%** | Credit grade, 90d past-due AR, insolvency indicators, legal title to WIP |
-| **Total Annotated Leaves** | **256** | **100.0%** | **44.5% Contract Text vs. 55.5% Enterprise Telemetry & Deterministic Math** |
+| `CONTRACT_TEXT` | **115** | **44.4%** | Execution form, pricing mechanism, termination clauses, acceptance terms, discretionary concessions |
+| `ERP_CATALOG_OR_BILLING` | **56** | **21.6%** | 12m/24m standalone SKU invoice counts, corridor coverage, off-corridor sales, credit memos, deposits |
+| `ENGINEERING_OR_OPS_INQUIRY` | **49** | **18.9%** | Standalone code execution, open interfaces, custom BOM %, rework cost, infrastructure hosting, acceptance checks |
+| `COMPUTED_PYTHON` | **24** | **9.3%** | `Decimal` SSP allocations, rework ratios, concession frequency, commission/option spreads |
+| `CREDIT_OR_LEGAL_FILE` | **15** | **5.8%** | Credit grade, 90d past-due AR, insolvency indicators, legal title to WIP |
+| **Total Annotated Leaves** | **259** | **100.0%** | **44.4% Contract Text vs. 55.6% Enterprise Telemetry & Deterministic Math** |
 
-Of those 256 leaves, `70` are tagged `TIER_2_QUASI_SUBJECTIVE` and guarded by three-valued `"YES"` / `"NO"` / `"UNCLEAR"` Rego routing so uncertain facts pause cleanly for verified judgment rather than silently defaulting.
+Of those 259 leaves, `70` are tagged `TIER_2_QUASI_SUBJECTIVE` and guarded by three-valued `"YES"` / `"NO"` / `"UNCLEAR"` Rego routing so uncertain facts pause cleanly for verified judgment rather than silently defaulting.
 
 ## Architecture
 

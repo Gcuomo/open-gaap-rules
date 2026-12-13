@@ -39,18 +39,18 @@ def test_100_percent_of_256_leaves_carry_unique_valid_x_node_id_and_sync_registr
         *extract_schema_leaf_annotations(PATHS.contract_core_schema),
         *extract_schema_leaf_annotations(PATHS.mod_primitives_schema),
     ]
-    assert len(schema_leaves) == 256
+    assert len(schema_leaves) == 259
 
     schema_ids = [leaf.node_id for leaf in schema_leaves]
     assert all(isinstance(nid, str) and LEAF_ID_RE.match(nid) for nid in schema_ids)
-    assert len(set(schema_ids)) == 256
+    assert len(set(schema_ids)) == 259
 
     # Bidirectional 1:1 sync with metadata/asc606_node_index.json
     active_reg_nodes = [n for n in registry["nodes"] if n["status"] == "ACTIVE"]
     active_reg_leaves = [l for l in registry["leaves"] if l["status"] == "ACTIVE"]
     assert len(active_reg_nodes) == 61  # 1 R + 7 B + 29 G + 24 H
-    assert len(active_reg_leaves) == 256
-    assert len(active_reg_nodes) + len(active_reg_leaves) == 317
+    assert len(active_reg_leaves) == 259
+    assert len(active_reg_nodes) + len(active_reg_leaves) == 320
 
     non_leaf_ids = {n["node_id"] for n in active_reg_nodes}
     gate_ids = {n["node_id"] for n in active_reg_nodes if n["node_type"] == "GATE"}
@@ -73,12 +73,12 @@ def test_100_percent_of_256_leaves_carry_unique_valid_x_node_id_and_sync_registr
     assert seq["R"] == 2
     assert seq["B"] == 8
     assert seq["G"] == 30
-    assert seq["L"] == 257
+    assert seq["L"] == 260
     assert seq["H"] == 25
 
     # Evidence checklist surfaces Node ID and Order in Markdown and JSON
     checklist = build_grouped_checklist()
-    assert checklist["total_leaves"] == 256
+    assert checklist["total_leaves"] == 259
     md = render_checklist_markdown(checklist)
     assert "| Node ID | Order |" in md
     assert "`ASC606-L0001`" in md
@@ -94,9 +94,52 @@ def test_mint_node_ids_is_idempotent_on_rerun() -> None:
     )
     assert proc.returncode == 0, proc.stderr or proc.stdout
     summary = json.loads(proc.stdout)
-    assert summary["total_active_nodes"] == 317
-    assert summary["active_leaves"] == 256
+    assert summary["total_active_nodes"] == 320
+    assert summary["active_leaves"] == 259
     assert summary["minted_new_leaves"] == 0
+
+
+def test_contagion_spec_referential_integrity_across_leaves_policy_and_shared_context() -> None:
+    registry = json.loads(PATHS.node_index_path.read_text(encoding="utf-8"))
+    policy = json.loads(PATHS.company_policy.read_text(encoding="utf-8"))["company_policy"]
+    shared_ctx_schema = json.loads(PATHS.shared_context_schema.read_text(encoding="utf-8"))
+    cohort_props = shared_ctx_schema["properties"]["cohorts"]["properties"]
+
+    active_leaf_ids = {
+        str(l["node_id"]) for l in registry["leaves"] if l["status"] == "ACTIVE"
+    }
+    contagion_nodes = [n for n in registry["nodes"] if "contagion_spec" in n]
+    assert {n["node_id"] for n in contagion_nodes} == {
+        "ASC606-G012",
+        "ASC606-G014",
+        "ASC606-G021",
+    }
+
+    for node in contagion_nodes:
+        spec = node["contagion_spec"]
+        # 1. Every referenced leaf ID must be ACTIVE in metadata/asc606_node_index.json
+        assert spec["action_delta_leaf_id"] in active_leaf_ids
+        if spec["trailing_numerator_leaf_id"] is not None:
+            assert spec["trailing_numerator_leaf_id"] in active_leaf_ids
+        if spec["trailing_denominator_leaf_id"] is not None:
+            assert spec["trailing_denominator_leaf_id"] in active_leaf_ids
+        for eh_id in spec["escape_hatch_leaf_ids"]:
+            assert eh_id in active_leaf_ids
+
+        # 2. policy_threshold_key must resolve cleanly to a numeric threshold in company_policy.json
+        cur = policy
+        for seg in spec["policy_threshold_key"].split("."):
+            assert isinstance(cur, dict) and seg in cur, (
+                f"Missing policy_threshold_key segment '{seg}' in {spec['policy_threshold_key']}"
+            )
+            cur = cur[seg]
+        assert isinstance(cur, (int, float)) and not isinstance(cur, bool)
+
+        # 3. cohort_key_path must resolve cleanly in schemas/shared_context.schema.json
+        prefix = "shared_context.cohorts."
+        assert spec["cohort_key_path"].startswith(prefix)
+        cohort_field = spec["cohort_key_path"][len(prefix) :]
+        assert cohort_field in cohort_props, f"Unknown cohort key '{cohort_field}'"
 
 
 def test_starter_knowledge_cards_validate_link_and_pass_ip_linter() -> None:

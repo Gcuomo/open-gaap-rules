@@ -27,7 +27,7 @@ def test_proof_deterministic_saas_baseline_complete_317_of_317_and_verified() ->
     assert lint_document(cert) == []
 
     ledger = cert["completeness_ledger"]
-    assert ledger["total_active_nodes"] == 317
+    assert ledger["total_active_nodes"] == 320
     assert ledger["unaccounted_nodes"] == 0
     assert ledger["unresolved_blocking"] == 0
     assert ledger["evaluated_deterministic"] > 0
@@ -128,7 +128,7 @@ def test_proof_blocking_ambiguity_returns_incomplete_blocked_with_zero_unaccount
     cert = compile_proof(raw)
     assert cert["proof_status"] == "PROOF_INCOMPLETE_BLOCKED"
     ledger = cert["completeness_ledger"]
-    assert ledger["total_active_nodes"] == 317
+    assert ledger["total_active_nodes"] == 320
     assert ledger["unaccounted_nodes"] == 0
     assert ledger["unresolved_blocking"] > 0
     assert "ASC606-H008" in ledger["unresolved_blocking_ids"]
