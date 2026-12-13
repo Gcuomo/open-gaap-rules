@@ -147,6 +147,7 @@
       "properties": {
         "customer_segment_id": { "type": ["string", "null"] },
         "sku_id": { "type": ["string", "null"] },
+        "asset_class_id": { "type": ["string", "null"] },
         "equity_plan_id": { "type": ["string", "null"] },
         "investment_portfolio_id": { "type": ["string", "null"] }
       }

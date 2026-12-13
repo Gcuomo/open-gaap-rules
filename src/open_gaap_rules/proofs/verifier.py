@@ -9,6 +9,7 @@ from typing import Any, Mapping
 
 from jsonschema import Draft202012Validator, ValidationError
 
+from open_gaap_rules.calculators.asc842_math import populate_asc842_computed_fields
 from open_gaap_rules.opa_runner import OPARunner
 from open_gaap_rules.paths import get_engine_paths
 from open_gaap_rules.proofs.compiler import (
@@ -53,8 +54,15 @@ def verify_proof(
     policy: Mapping[str, Any] | None = None,
     gate_certs: Mapping[str, Mapping[str, Any]] | None = None,
     opa_runner: OPARunner | None = None,
+    *,
+    topic: str = "asc606",
+    shared_context: Mapping[str, Any] | None = None,
 ) -> ProofVerificationResult:
-    """Independently verify a ProofCertificate with zero LLM calls."""
+    """Independently verify a ProofCertificate (ASC 606 or ASC 842) with zero LLM calls."""
+    topic_norm = topic.strip().lower()
+    if topic_norm not in {"asc606", "asc842"}:
+        raise ValueError(f"Unsupported proof topic '{topic}'. Expected 'asc606' or 'asc842'.")
+
     paths = get_engine_paths()
     errors: list[str] = []
     checks_passed: list[str] = []
@@ -76,6 +84,8 @@ def verify_proof(
         errors.append("TAMPER_DETECTED: policy_sha256 does not match supplied policy.")
 
     facts_copy = copy.deepcopy(dict(raw_facts))
+    if shared_context is not None:
+        facts_copy["shared_context"] = copy.deepcopy(dict(shared_context))
     raw_rj = facts_copy.pop("resolved_judgments", {})
     expected_facts_sha = canonical_sha256(facts_copy)
     if provenance["input_facts_sha256"] != expected_facts_sha:
@@ -93,9 +103,10 @@ def verify_proof(
     if not errors:
         checks_passed.append("CRYPTOGRAPHIC_PROVENANCE")
 
-    # 3. Closed-world 317-node completeness verification
+    # 3. Closed-world active-node completeness verification
     ledger = proof_cert["completeness_ledger"]
-    node_index = json.loads(paths.node_index_path.read_text(encoding="utf-8"))
+    index_path = paths.asc842_node_index_path if topic_norm == "asc842" else paths.node_index_path
+    node_index = json.loads(index_path.read_text(encoding="utf-8"))
     expected_active_total = len(
         [n for n in node_index["nodes"] if n["status"] == "ACTIVE"]
     ) + len([l for l in node_index["leaves"] if l["status"] == "ACTIVE"])
@@ -164,10 +175,18 @@ def verify_proof(
     runner = opa_runner or OPARunner()
     replay_input = copy.deepcopy(facts_copy)
     replay_input["resolved_judgments"] = rj_for_replay
-    enriched_replay, _ = precompute_decimal_steps(replay_input)
-    replayed_decision = runner.eval_pipeline(
-        enriched_replay, company_policy_override=policy
-    )
+    if topic_norm == "asc842":
+        enriched_replay, _ = populate_asc842_computed_fields(
+            replay_input, shared_context=replay_input.get("shared_context")
+        )
+        replayed_decision = runner.eval_asc842_pipeline(
+            enriched_replay, company_policy_override=policy
+        )
+    else:
+        enriched_replay, _ = precompute_decimal_steps(replay_input)
+        replayed_decision = runner.eval_pipeline(
+            enriched_replay, company_policy_override=policy
+        )
     if replayed_decision != proof_cert["conclusion"]:
         errors.append(
             "REPLAY_DIVERGENCE: independent Decimal + OPA replay does not match proof_cert['conclusion']."

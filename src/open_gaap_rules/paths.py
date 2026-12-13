@@ -27,6 +27,7 @@ class EnginePaths:
     knowledge_dir: Path
     contract_core_schema: Path
     mod_primitives_schema: Path
+    asc842_lease_core_schema: Path
     irac_schema: Path
     node_index_schema: Path
     knowledge_card_schema: Path
@@ -37,6 +38,7 @@ class EnginePaths:
     active_registry: Path
     company_policy: Path
     node_index_path: Path
+    asc842_node_index_path: Path
 
 
 def get_engine_root() -> Path:
@@ -107,6 +109,7 @@ def get_engine_paths() -> EnginePaths:
         knowledge_dir=knowledge_dir,
         contract_core_schema=schemas / "asc606_contract_core.schema.json",
         mod_primitives_schema=schemas / "asc606_mod_primitives.schema.json",
+        asc842_lease_core_schema=schemas / "asc842_lease_core.schema.json",
         irac_schema=schemas / "irac_plus_v2.schema.json",
         node_index_schema=schemas / "node_index.schema.json",
         knowledge_card_schema=schemas / "knowledge_card.schema.json",
@@ -117,6 +120,7 @@ def get_engine_paths() -> EnginePaths:
         active_registry=data / "asc_active_registry.json",
         company_policy=data / "company_policy.json",
         node_index_path=metadata_dir / "asc606_node_index.json",
+        asc842_node_index_path=metadata_dir / "asc842_node_index.json",
     )
 
 

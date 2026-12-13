@@ -233,3 +233,114 @@ def derive_unique_leaf_canonical_path(
     )
     prefix_full = "mod_" if is_mod else "core_"
     return f"{gate_path}.{prefix_full}{full_seg}"
+
+
+# ---------------------------------------------------------------------------
+# ASC 842 Lessee Wave 1 Topology (Strictly Isolated From ASC 606)
+# ---------------------------------------------------------------------------
+
+ASC842_ROOT_CANONICAL_PATH = "asc842"
+ASC842_ROOT_LABEL = "U.S. GAAP ASC 842 Lessee Accounting Engine (Wave 1)"
+ASC842_ROOT_PACKAGE = "usgaap.asc842.pipeline"
+ASC842_ROOT_ASC_POINTERS: tuple[str, ...] = ("ASC 842-10-15-2", "ASC 842-20-30-1")
+
+# 7 Decision Branch Hubs (ASC842-B001..B007, reserving B006 & B007 for Wave 2)
+ASC842_BRANCH_SPECS: tuple[tuple[str, str, str], ...] = (
+    ("asc842.step0", "Step 0: Scope, Lease Identification & Common Control", "usgaap.asc842.step0_scope_and_id"),
+    ("asc842.step1", "Step 1: Lessee Component Separation & Allocation", "usgaap.asc842.step1_components"),
+    ("asc842.step2", "Step 2: Lease Term, Payments & Discount Rate", "usgaap.asc842.step2_term_and_rate"),
+    ("asc842.step3", "Step 3: Lessee Lease Classification", "usgaap.asc842.step3_classification"),
+    ("asc842.step4", "Step 4: Initial Measurement & Common-Control LHI", "usgaap.asc842.step4_measurement"),
+    ("asc842.modifications", "Reserved Wave 2: Lease Modifications & Reassessments", "usgaap.asc842.pipeline"),
+    ("asc842.overlays", "Reserved Wave 2: Lessor, Sale-Leaseback, Build-to-Suit & Subleases", "usgaap.asc842.pipeline"),
+)
+
+# 5 Active Wave 1 Rego Step Gates (ASC842-G001..G005)
+ASC842_REGO_MODULE_TO_GATE: dict[str, tuple[str, str, str]] = {
+    "step0_scope_and_id": (
+        "asc842.step0",
+        "asc842.step0.scope_and_id",
+        "Scope, Identification, Substitution & ASU 2023-01 Written Terms",
+    ),
+    "step1_components": (
+        "asc842.step1",
+        "asc842.step1.components",
+        "Component Separation, 15-40A Non-Components & 15-37 Combination",
+    ),
+    "step2_term_and_rate": (
+        "asc842.step2",
+        "asc842.step2.term_and_rate",
+        "Lease Term, Short-Term Expedient & Discount Rate Hierarchy",
+    ),
+    "step3_classification": (
+        "asc842.step3",
+        "asc842.step3.classification",
+        "Lessee Classification (842-10-25-2) & 25% Near-End Exemption",
+    ),
+    "step4_measurement": (
+        "asc842.step4",
+        "asc842.step4.measurement",
+        "Initial ROU/Liability Measurement & Common-Control LHI",
+    ),
+}
+
+# 5 Ordered Pass-2 Handoffs (ASC842-H001..H005)
+ASC842_HANDOFF_ORDER: tuple[str, ...] = (
+    "asc842_scope_id",
+    "asc842_components",
+    "asc842_lease_term",
+    "asc842_classification",
+    "asc842_wave2_overlay",
+)
+
+ASC842_HANDOFF_TO_GATE: dict[str, str] = {
+    "asc842_scope_id": "asc842.step0.scope_and_id",
+    "asc842_components": "asc842.step1.components",
+    "asc842_lease_term": "asc842.step2.term_and_rate",
+    "asc842_classification": "asc842.step3.classification",
+    "asc842_wave2_overlay": "asc842.step0.scope_and_id",
+}
+
+ASC842_GATE_ALLOWED_VERDICTS: dict[str, tuple[str, ...]] = {
+    "asc842_scope_id": ("CONTAINS_LEASE", "NO_LEASE", "OUT_OF_SCOPE"),
+    "asc842_components": ("SEPARATE_AND_ALLOCATE", "COMBINE_LEASE_AND_NONLEASE"),
+    "asc842_lease_term": (
+        "INCLUDE_RENEWAL_OPTION",
+        "EXCLUDE_RENEWAL_OPTION",
+        "EXERCISE_TERMINATION_OPTION",
+    ),
+    "asc842_classification": ("FINANCE_LEASE", "OPERATING_LEASE"),
+    "asc842_wave2_overlay": ("WAVE2_DEFERRED_TO_OVERLAY", "PROCEED_STANDARD_LESSEE"),
+}
+
+ASC842_GATE_TO_HANDOFF_NODE_ID: dict[str, str] = {
+    "asc842_scope_id": "ASC842-H001",
+    "asc842_components": "ASC842-H002",
+    "asc842_lease_term": "ASC842-H003",
+    "asc842_classification": "ASC842-H004",
+    "asc842_wave2_overlay": "ASC842-H005",
+}
+
+
+def route_asc842_leaf_to_gate_path(json_path: str) -> str:
+    """Assign each ASC 842 schema leaf deterministically to its primary Rego gate path."""
+    p = json_path
+    if p.startswith("/facts/header/") or p.startswith("/facts/scope_and_id/"):
+        return "asc842.step0.scope_and_id"
+    if p.startswith("/facts/components/") or p.startswith("/computed/allocated_"):
+        return "asc842.step1.components"
+    if p.startswith("/facts/term_and_rate/") or p in {
+        "/computed/effective_lease_term_months",
+        "/computed/selected_discount_rate_pct",
+        "/computed/pv_lease_payments_usd",
+        "/computed/option_compulsion_cost_ratio",
+    }:
+        return "asc842.step2.term_and_rate"
+    if p.startswith("/facts/classification/") or p in {
+        "/computed/pv_to_fair_value_ratio",
+        "/computed/term_to_economic_life_ratio",
+        "/computed/remaining_life_at_commencement_ratio",
+        "/computed/reconfiguration_to_end_fv_ratio",
+    }:
+        return "asc842.step3.classification"
+    return "asc842.step4.measurement"

@@ -1,0 +1,140 @@
+{
+  "example_id": "EX-842-02-LESSEE-FINANCE-EQUIPMENT",
+  "title": "PBE Lessee CNC Equipment Finance Lease Triggering 75% Life and 90% Fair Value",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "target_entrypoint": "asc842_pipeline",
+  "expected_outcome": {
+    "pipeline_status": "RESOLVED_END_TO_END",
+    "lease_classification": "FINANCE_LEASE",
+    "selected_discount_rate_source": "IMPLICIT_RATE",
+    "effective_lease_term_months": 48,
+    "triggered_finance_criteria": [
+      "25-2(c)_MAJOR_PART_ECONOMIC_LIFE",
+      "25-2(d)_SUBSTANTIALLY_ALL_FAIR_VALUE"
+    ]
+  },
+  "linked_asc_pointers": [
+    "ASC 842-10-15-4",
+    "ASC 842-10-25-2(c)",
+    "ASC 842-10-25-2(d)",
+    "ASC 842-20-30-1",
+    "ASC 842-20-30-3",
+    "ASC 842-20-30-5"
+  ],
+  "shared_context": {
+    "entity": {
+      "entity_id": "ENT-PBE-MFG-01",
+      "entity_is_pbe": "YES",
+      "functional_currency": "USD",
+      "reporting_basis": "US_GAAP",
+      "industry_classification": "INDUSTRIAL_MANUFACTURING",
+      "company_policy_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "transaction": {
+      "transaction_id": "TXN-842-FIN-002",
+      "transaction_date": "2026-02-01",
+      "counterparty_is_related_party": "NO",
+      "entities_under_common_control": "NO",
+      "total_consideration_usd": 480000,
+      "contains_noncash_equity_consideration": "NO",
+      "involves_identified_physical_asset": "YES",
+      "counterparty_entity_id": "LESSOR-CAPEX-FINCO"
+    },
+    "cohorts": {
+      "asset_class_id": "CLASS-CNC-MACHINERY"
+    }
+  },
+  "input": {
+    "case_id": "EX-842-02-LESSEE-FINANCE-EQUIPMENT",
+    "as_of_date": "2026-02-01",
+    "reporting_framework": "US_GAAP",
+    "entity_type": "PBE",
+    "facts": {
+      "header": {
+        "lease_id": "LSE-CNC-MILL-884",
+        "entity_role": "LESSEE",
+        "commencement_date": "2026-02-01",
+        "asset_under_construction_prior_to_commencement": "NO",
+        "is_sale_leaseback_candidate": "NO",
+        "is_sublease": "NO",
+        "has_modification_or_reassessment": "NO"
+      },
+      "scope_and_id": {
+        "scope_exclusion_intangibles_or_inventory_or_minerals_or_bio": "NO",
+        "asset_explicitly_or_implicitly_specified": "YES",
+        "supplier_has_alternative_assets_in_pool": "NO",
+        "estimated_swap_logistics_cost_usd": null,
+        "estimated_supplier_swap_benefit_usd": null,
+        "asset_located_at_lessee_premises": "YES",
+        "has_right_to_substantially_all_economic_benefits": "YES",
+        "has_right_to_direct_use": "YES",
+        "written_terms_exist_between_common_control_entities": null,
+        "elects_common_control_written_terms_expedient": null
+      },
+      "components": {
+        "has_separate_land_component": "NO",
+        "includes_noncomponent_taxes_or_insurance_15_40a": "NO",
+        "noncomponent_annual_amount_usd": null,
+        "lease_component_standalone_price_usd": null,
+        "nonlease_component_standalone_price_usd": null,
+        "total_contract_consideration_usd": 480000,
+        "elects_combine_nonlease_components_this_deal": "NO",
+        "distinct_underlying_asset_class_verified": "YES"
+      },
+      "term_and_rate": {
+        "noncancelable_term_months": 48,
+        "renewal_option_months": 0,
+        "renewal_option_reasonably_certain": "NO",
+        "termination_option_months": null,
+        "termination_option_reasonably_certain": "NO",
+        "purchase_option_exists": "NO",
+        "purchase_option_reasonably_certain": "NO",
+        "unamortized_leasehold_improvement_usd_at_option_date": null,
+        "estimated_relocation_and_downtime_cost_usd": null,
+        "termination_penalty_usd": null,
+        "exercises_previously_excluded_renewal_option": null,
+        "renewal_driven_by_unforeseen_market_shock": null,
+        "periodic_fixed_payment_usd": 10000,
+        "in_substance_fixed_payment_usd": 0,
+        "index_or_rate_variable_payment_usd": 0,
+        "usage_based_variable_payment_present": "NO",
+        "probable_rvg_payout_usd": 0,
+        "purchase_option_exercise_price_usd": null,
+        "payment_timing": "ADVANCE",
+        "payments_per_year": 12,
+        "elects_short_term_lease_exemption": "NO",
+        "rate_implicit_in_lease_readily_determinable": "YES",
+        "implicit_rate_pct": 0.05,
+        "collateralized_ibr_pct": 0.065,
+        "treasury_risk_free_rate_pct": null,
+        "elects_risk_free_discount_rate_this_deal": "NO"
+      },
+      "classification": {
+        "transfers_ownership_by_end_of_term": "NO",
+        "underlying_asset_fair_value_usd": 450000,
+        "remaining_economic_life_months": 60,
+        "total_economic_life_months": 60,
+        "estimated_reconfiguration_cost_usd": 10000,
+        "asset_fair_value_at_end_of_term_usd": 40000
+      },
+      "measurement": {
+        "prepaid_lease_payments_usd": 0,
+        "lease_incentives_received_usd": 0,
+        "initial_direct_costs_usd": 4000,
+        "has_common_control_leasehold_improvements": "NO",
+        "remaining_useful_life_to_common_control_group_months": null,
+        "leasehold_improvement_cost_usd": null
+      }
+    },
+    "evidence_map": [
+      {
+        "fact_id": "F-01",
+        "source_doc_id": "EQUIP-SCHED-884",
+        "section_or_page": "Schedule A",
+        "verbatim_quote": "Lessee shall pay 48 monthly installments of $10,000 in advance for CNC Mill Serial #884 (fair value $450,000, implicit rate 5.0%)."
+      }
+    ],
+    "computed": {},
+    "resolved_judgments": {}
+  }
+}

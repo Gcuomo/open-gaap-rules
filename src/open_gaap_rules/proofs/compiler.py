@@ -21,8 +21,13 @@ from open_gaap_rules.calculators.asc606_math import (
     compute_ssp_corridor_coverage,
     compute_ssp_min_max_ratio,
 )
+from open_gaap_rules.calculators.asc842_math import populate_asc842_computed_fields
 from open_gaap_rules.opa_runner import OPARunner, resolve_opa_command
 from open_gaap_rules.paths import get_engine_git_sha, get_engine_paths, get_engine_version
+from open_gaap_rules.topology import (
+    ASC842_GATE_ALLOWED_VERDICTS,
+    ASC842_GATE_TO_HANDOFF_NODE_ID,
+)
 from open_gaap_rules.verifiers.irac_verifier import GATE_ALLOWED_VERDICTS
 
 PROOF_SCHEMA_VERSION = "1.0.0"
@@ -358,15 +363,28 @@ def compile_proof(
     resolved_judgments: Mapping[str, Any] | None = None,
     gate_certs: Mapping[str, Mapping[str, Any]] | None = None,
     opa_runner: OPARunner | None = None,
+    *,
+    topic: str = "asc606",
+    shared_context: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Compile a schema-valid, SHA-256 sealed ProofCertificate for an ASC 606 evaluation."""
+    """Compile a schema-valid, SHA-256 sealed ProofCertificate for an ASC 606 or ASC 842 evaluation."""
+    topic_norm = topic.strip().lower()
+    if topic_norm not in {"asc606", "asc842"}:
+        raise ValueError(f"Unsupported proof topic '{topic}'. Expected 'asc606' or 'asc842'.")
+
     paths = get_engine_paths()
     runner = opa_runner or OPARunner()
-    node_index = json.loads(paths.node_index_path.read_text(encoding="utf-8"))
+    index_path = paths.asc842_node_index_path if topic_norm == "asc842" else paths.node_index_path
+    node_index = json.loads(index_path.read_text(encoding="utf-8"))
     effective_policy = _effective_policy_dict(policy)
 
-    # Normalize input payload & merge explicit resolved_judgments if provided
+    gate_to_handoff = ASC842_GATE_TO_HANDOFF_NODE_ID if topic_norm == "asc842" else GATE_TO_HANDOFF_NODE_ID
+    allowed_verdicts_map = ASC842_GATE_ALLOWED_VERDICTS if topic_norm == "asc842" else GATE_ALLOWED_VERDICTS
+
+    # Normalize input payload & merge explicit resolved_judgments / shared_context if provided
     raw_input = copy.deepcopy(dict(facts))
+    if shared_context is not None:
+        raw_input["shared_context"] = copy.deepcopy(dict(shared_context))
     merged_rj = copy.deepcopy(raw_input.get("resolved_judgments") or {})
     if resolved_judgments:
         for gate, val in resolved_judgments.items():
@@ -381,19 +399,27 @@ def compile_proof(
     resolved_judgments_sha256 = canonical_sha256(merged_rj)
 
     # 1. Run Decimal pre-computations and collect DECIMAL_CALC steps
-    enriched_input, calc_steps = precompute_decimal_steps(raw_input)
-
-    # 2. Evaluate pipeline.decision + pipeline.proof_trace in a single OPA call
-    bundle = runner.eval_pipeline_with_proof_trace(
-        enriched_input, company_policy_override=policy
-    )
+    if topic_norm == "asc842":
+        enriched_input, calc_steps = populate_asc842_computed_fields(
+            raw_input, shared_context=raw_input.get("shared_context")
+        )
+        # 2. Evaluate ASC 842 pipeline.decision + pipeline.proof_trace in one OPA call
+        bundle = runner.eval_asc842_pipeline_with_proof_trace(
+            enriched_input, company_policy_override=policy
+        )
+    else:
+        enriched_input, calc_steps = precompute_decimal_steps(raw_input)
+        # 2. Evaluate ASC 606 pipeline.decision + pipeline.proof_trace in one OPA call
+        bundle = runner.eval_pipeline_with_proof_trace(
+            enriched_input, company_policy_override=policy
+        )
     decision: dict[str, Any] = bundle["decision"]
     pt: dict[str, Any] = bundle["proof_trace"]
     branches_pt: Mapping[str, Any] = pt.get("branches", {})
     gates_pt: Mapping[str, Any] = pt.get("gates", {})
     active_blocked_handoffs: set[str] = set(pt.get("active_handoff_ids", []))
 
-    # 3. Reconcile all 317 active nodes from metadata/asc606_node_index.json
+    # 3. Reconcile all active nodes from metadata/<topic>_node_index.json
     active_non_leaf = [n for n in node_index["nodes"] if n["status"] == "ACTIVE"]
     active_leaves = [l for l in node_index["leaves"] if l["status"] == "ACTIVE"]
 
@@ -415,7 +441,7 @@ def compile_proof(
     active_judgment_slots = _extract_active_judgment_slots(merged_rj)
     resolved_handoff_node_ids: set[str] = set()
     for gate, item_id, slot in active_judgment_slots:
-        hid = GATE_TO_HANDOFF_NODE_ID.get(gate)
+        hid = gate_to_handoff.get(gate)
         if not hid:
             continue
         verdict = str(slot.get("verdict", ""))
@@ -446,11 +472,20 @@ def compile_proof(
         derivation_dag.append(cs)
 
     # Record active POLICY_BAND steps read from company_policy.json
-    policy_band_samples = [
-        ("ASC606-G026", "asc340_40.elect_short_term_commission_expedient", effective_policy.get("asc340_40", {}).get("elect_short_term_commission_expedient")),
-        ("ASC606-G010", "asc606.elect_1yr_financing_expedient", effective_policy.get("asc606", {}).get("elect_1yr_financing_expedient")),
-        ("ASC606-G013", "asc606.ssp_corridor_pct", effective_policy.get("asc606", {}).get("ssp_corridor_pct")),
-    ]
+    if topic_norm == "asc842":
+        p842 = effective_policy.get("asc842", {})
+        policy_band_samples = [
+            ("ASC842-G003", "asc842.short_term_lease_max_months", p842.get("short_term_lease_max_months")),
+            ("ASC842-G004", "asc842.major_part_economic_life_min_pct", p842.get("major_part_economic_life_min_pct")),
+            ("ASC842-G004", "asc842.substantially_all_fair_value_min_pct", p842.get("substantially_all_fair_value_min_pct")),
+            ("ASC842-G004", "asc842.near_end_of_economic_life_max_pct", p842.get("near_end_of_economic_life_max_pct")),
+        ]
+    else:
+        policy_band_samples = [
+            ("ASC606-G026", "asc340_40.elect_short_term_commission_expedient", effective_policy.get("asc340_40", {}).get("elect_short_term_commission_expedient")),
+            ("ASC606-G010", "asc606.elect_1yr_financing_expedient", effective_policy.get("asc606", {}).get("elect_1yr_financing_expedient")),
+            ("ASC606-G013", "asc606.ssp_corridor_pct", effective_policy.get("asc606", {}).get("ssp_corridor_pct")),
+        ]
     for gate_nid, pkey, pval in policy_band_samples:
         g_trace = gates_pt.get(gate_nid, {})
         if g_trace.get("status") == "EVALUATED" and pval is not None:
@@ -612,8 +647,8 @@ def compile_proof(
     # 4. Zero-LLM Counterfactual Judgment Sensitivity Sweep
     sensitivity_records: list[dict[str, Any]] = []
     for gate, item_id, slot in active_judgment_slots:
-        hid = GATE_TO_HANDOFF_NODE_ID.get(gate)
-        allowed = GATE_ALLOWED_VERDICTS.get(gate)
+        hid = gate_to_handoff.get(gate)
+        allowed = allowed_verdicts_map.get(gate)
         if not hid or not allowed:
             continue
         chosen = str(slot.get("verdict", ""))
@@ -623,14 +658,22 @@ def compile_proof(
         for alt_verdict in allowed:
             if alt_verdict == chosen:
                 continue
-            alt_input = copy.deepcopy(enriched_input)
+            alt_input = copy.deepcopy(raw_input if topic_norm == "asc842" else enriched_input)
             if item_id is not None:
                 alt_input["resolved_judgments"][gate][item_id]["verdict"] = alt_verdict
                 alt_input["resolved_judgments"][gate][item_id]["verified_gates_passed"] = True
             else:
                 alt_input["resolved_judgments"][gate]["verdict"] = alt_verdict
                 alt_input["resolved_judgments"][gate]["verified_gates_passed"] = True
-            alt_decision = runner.eval_pipeline(alt_input, company_policy_override=policy)
+            if topic_norm == "asc842":
+                alt_enriched, _ = populate_asc842_computed_fields(
+                    alt_input, shared_context=alt_input.get("shared_context")
+                )
+                alt_decision = runner.eval_asc842_pipeline(
+                    alt_enriched, company_policy_override=policy
+                )
+            else:
+                alt_decision = runner.eval_pipeline(alt_input, company_policy_override=policy)
             delta = _diff_decisions(decision, alt_decision)
             changed = len(delta) > 0
             if changed:
@@ -674,7 +717,7 @@ def compile_proof(
         if (
             completeness_ledger["unresolved_blocking"] > 0
             or completeness_ledger["unaccounted_nodes"] > 0
-            or decision.get("pipeline_status") == "PENDING_JUDGMENT"
+            or decision.get("pipeline_status") in {"PENDING_JUDGMENT", "WAVE2_OVERLAY_REQUIRED"}
         )
         else "PROOF_VALID_COMPLETE"
     )

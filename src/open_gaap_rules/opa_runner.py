@@ -26,6 +26,11 @@ PIPELINE_PROOF_BUNDLE_QUERY = (
     '{"decision": data.usgaap.asc606.pipeline.decision, '
     '"proof_trace": data.usgaap.asc606.pipeline.proof_trace}'
 )
+ASC842_PIPELINE_DECISION_QUERY = "data.usgaap.asc842.pipeline.decision"
+ASC842_PIPELINE_PROOF_BUNDLE_QUERY = (
+    '{"decision": data.usgaap.asc842.pipeline.decision, '
+    '"proof_trace": data.usgaap.asc842.pipeline.proof_trace}'
+)
 MODIFICATIONS_DECISION_QUERY = "data.usgaap.asc606.overlays.contract_modifications.decision"
 META_PRECEDENCE_QUERY = "data.usgaap.meta.precedence.decision"
 
@@ -225,6 +230,44 @@ class OPARunner:
         if not isinstance(value, dict) or "decision" not in value or "proof_trace" not in value:
             raise OPAExecutionError(
                 "Expected {'decision', 'proof_trace'} dict from pipeline proof bundle query.",
+                command=self.opa_cmd,
+            )
+        return value
+
+    def eval_asc842_pipeline(
+        self,
+        input_payload: Mapping[str, Any],
+        *,
+        company_policy_override: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Evaluate ``data.usgaap.asc842.pipeline.decision``."""
+        value = self.eval_query(
+            ASC842_PIPELINE_DECISION_QUERY,
+            input_payload,
+            company_policy_override=company_policy_override,
+        )
+        if not isinstance(value, dict):
+            raise OPAExecutionError(
+                f"Expected dict from {ASC842_PIPELINE_DECISION_QUERY}, got {type(value).__name__}.",
+                command=self.opa_cmd,
+            )
+        return value
+
+    def eval_asc842_pipeline_with_proof_trace(
+        self,
+        input_payload: Mapping[str, Any],
+        *,
+        company_policy_override: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Evaluate ``usgaap.asc842.pipeline.decision`` and ``proof_trace`` in one OPA call."""
+        value = self.eval_query(
+            ASC842_PIPELINE_PROOF_BUNDLE_QUERY,
+            input_payload,
+            company_policy_override=company_policy_override,
+        )
+        if not isinstance(value, dict) or "decision" not in value or "proof_trace" not in value:
+            raise OPAExecutionError(
+                "Expected {'decision', 'proof_trace'} dict from ASC 842 pipeline proof bundle query.",
                 command=self.opa_cmd,
             )
         return value

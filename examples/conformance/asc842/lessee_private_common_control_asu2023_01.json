@@ -1,0 +1,137 @@
+{
+  "example_id": "EX-842-03-LESSEE-PRIVATE-COMMON-CONTROL-ASU2023-01",
+  "title": "Private Company Common-Control Lease Applying ASU 2023-01 Written Terms, ASU 2021-09 Risk-Free Rate & Group-Life LHI Amortization",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "target_entrypoint": "asc842_pipeline",
+  "expected_outcome": {
+    "pipeline_status": "RESOLVED_END_TO_END",
+    "lease_classification": "OPERATING_LEASE",
+    "selected_discount_rate_source": "RISK_FREE_RATE_ASU_2021_09",
+    "common_control_written_terms_expedient_applied": true,
+    "common_control_lhi_amortization_months": 120
+  },
+  "linked_asc_pointers": [
+    "ASC 842-10-15-3A",
+    "ASC 842-10-15-3B",
+    "ASC 842-20-30-3",
+    "ASC 842-20-35-12A",
+    "ASU 2021-09",
+    "ASU 2023-01"
+  ],
+  "shared_context": {
+    "entity": {
+      "entity_id": "ENT-PRIV-DIST-01",
+      "entity_is_pbe": "NO",
+      "functional_currency": "USD",
+      "reporting_basis": "US_GAAP",
+      "industry_classification": "GENERAL",
+      "company_policy_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "transaction": {
+      "transaction_id": "TXN-842-CC-003",
+      "transaction_date": "2026-03-01",
+      "counterparty_is_related_party": "YES",
+      "entities_under_common_control": "YES",
+      "total_consideration_usd": 360000,
+      "contains_noncash_equity_consideration": "NO",
+      "involves_identified_physical_asset": "YES",
+      "counterparty_entity_id": "SISTER-HOLDCO-PROP-LLC"
+    },
+    "cohorts": {
+      "asset_class_id": "CLASS-REGIONAL-WAREHOUSE"
+    }
+  },
+  "input": {
+    "case_id": "EX-842-03-LESSEE-PRIVATE-COMMON-CONTROL-ASU2023-01",
+    "as_of_date": "2026-03-01",
+    "reporting_framework": "US_GAAP",
+    "entity_type": "NON_PBE",
+    "facts": {
+      "header": {
+        "lease_id": "LSE-CC-WH-09",
+        "entity_role": "LESSEE",
+        "commencement_date": "2026-03-01",
+        "asset_under_construction_prior_to_commencement": "NO",
+        "is_sale_leaseback_candidate": "NO",
+        "is_sublease": "NO",
+        "has_modification_or_reassessment": "NO"
+      },
+      "scope_and_id": {
+        "scope_exclusion_intangibles_or_inventory_or_minerals_or_bio": "NO",
+        "asset_explicitly_or_implicitly_specified": "YES",
+        "supplier_has_alternative_assets_in_pool": "NO",
+        "estimated_swap_logistics_cost_usd": null,
+        "estimated_supplier_swap_benefit_usd": null,
+        "asset_located_at_lessee_premises": "NO",
+        "has_right_to_substantially_all_economic_benefits": "YES",
+        "has_right_to_direct_use": "YES",
+        "written_terms_exist_between_common_control_entities": "YES",
+        "elects_common_control_written_terms_expedient": "YES"
+      },
+      "components": {
+        "has_separate_land_component": "NO",
+        "includes_noncomponent_taxes_or_insurance_15_40a": "NO",
+        "noncomponent_annual_amount_usd": null,
+        "lease_component_standalone_price_usd": null,
+        "nonlease_component_standalone_price_usd": null,
+        "total_contract_consideration_usd": 360000,
+        "elects_combine_nonlease_components_this_deal": "NO",
+        "distinct_underlying_asset_class_verified": "YES"
+      },
+      "term_and_rate": {
+        "noncancelable_term_months": 36,
+        "renewal_option_months": 0,
+        "renewal_option_reasonably_certain": "NO",
+        "termination_option_months": null,
+        "termination_option_reasonably_certain": "NO",
+        "purchase_option_exists": "NO",
+        "purchase_option_reasonably_certain": "NO",
+        "unamortized_leasehold_improvement_usd_at_option_date": null,
+        "estimated_relocation_and_downtime_cost_usd": null,
+        "termination_penalty_usd": null,
+        "exercises_previously_excluded_renewal_option": null,
+        "renewal_driven_by_unforeseen_market_shock": null,
+        "periodic_fixed_payment_usd": 10000,
+        "in_substance_fixed_payment_usd": 0,
+        "index_or_rate_variable_payment_usd": 0,
+        "usage_based_variable_payment_present": "NO",
+        "probable_rvg_payout_usd": 0,
+        "purchase_option_exercise_price_usd": null,
+        "payment_timing": "ARREARS",
+        "payments_per_year": 12,
+        "elects_short_term_lease_exemption": "NO",
+        "rate_implicit_in_lease_readily_determinable": "NO",
+        "implicit_rate_pct": null,
+        "collateralized_ibr_pct": 0.068,
+        "treasury_risk_free_rate_pct": 0.0425,
+        "elects_risk_free_discount_rate_this_deal": "YES"
+      },
+      "classification": {
+        "transfers_ownership_by_end_of_term": "NO",
+        "underlying_asset_fair_value_usd": 1500000,
+        "remaining_economic_life_months": 300,
+        "total_economic_life_months": 360,
+        "estimated_reconfiguration_cost_usd": 15000,
+        "asset_fair_value_at_end_of_term_usd": 1350000
+      },
+      "measurement": {
+        "prepaid_lease_payments_usd": 0,
+        "lease_incentives_received_usd": 0,
+        "initial_direct_costs_usd": 0,
+        "has_common_control_leasehold_improvements": "YES",
+        "remaining_useful_life_to_common_control_group_months": 120,
+        "leasehold_improvement_cost_usd": 180000
+      }
+    },
+    "evidence_map": [
+      {
+        "fact_id": "F-01",
+        "source_doc_id": "INTERCO-LEASE-WH09",
+        "section_or_page": "Agreement Section 1",
+        "verbatim_quote": "Sister HoldCo Prop LLC grants Private Dist Co exclusive use of Warehouse 09 for 36 months at $10,000 per month under written intercompany terms."
+      }
+    ],
+    "computed": {},
+    "resolved_judgments": {}
+  }
+}

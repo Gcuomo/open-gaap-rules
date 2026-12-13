@@ -25,6 +25,14 @@ from jsonschema import Draft202012Validator
 
 from open_gaap_rules.paths import get_engine_paths
 from open_gaap_rules.topology import (
+    ASC842_BRANCH_SPECS,
+    ASC842_HANDOFF_ORDER,
+    ASC842_HANDOFF_TO_GATE,
+    ASC842_REGO_MODULE_TO_GATE,
+    ASC842_ROOT_ASC_POINTERS,
+    ASC842_ROOT_CANONICAL_PATH,
+    ASC842_ROOT_LABEL,
+    ASC842_ROOT_PACKAGE,
     BRANCH_SPECS,
     HANDOFF_TO_GATE,
     REGO_MODULE_TO_GATE,
@@ -34,6 +42,7 @@ from open_gaap_rules.topology import (
     ROOT_PACKAGE,
     derive_unique_leaf_canonical_path,
     human_label,
+    route_asc842_leaf_to_gate_path,
     route_leaf_to_gate_path,
     sanitize_segment,
     scan_rego_metadata,
@@ -45,9 +54,9 @@ NODE_INDEX_SCHEMA_VERSION = "1.0.0"
 NAMESPACE = "ASC606"
 
 
-def _format_id(kind: str, seq: int) -> str:
+def _format_id(kind: str, seq: int, namespace: str = NAMESPACE) -> str:
     width = 4 if kind == "L" else 3
-    return f"{NAMESPACE}-{kind}{seq:0{width}d}"
+    return f"{namespace}-{kind}{seq:0{width}d}"
 
 
 def _walk_schema_leaf_dicts(
@@ -96,12 +105,12 @@ def _walk_schema_leaf_dicts(
             out.append((path, prop_name, prop_schema))
 
 
-def _load_existing_index(index_path: Path) -> dict[str, Any]:
+def _load_existing_index(index_path: Path, namespace: str = NAMESPACE) -> dict[str, Any]:
     if not index_path.exists():
         return {
             "schema_version": NODE_INDEX_SCHEMA_VERSION,
             "ip_provenance": "ORIGINAL_CPA_AUTHORED",
-            "namespace": NAMESPACE,
+            "namespace": namespace,
             "next_sequence": {"R": 1, "B": 1, "G": 1, "L": 1, "H": 1},
             "nodes": [],
             "leaves": [],
@@ -109,10 +118,15 @@ def _load_existing_index(index_path: Path) -> dict[str, Any]:
     return json.loads(index_path.read_text(encoding="utf-8"))
 
 
-def _allocate_id(kind: str, next_seq: dict[str, int], used_ids: set[str]) -> str:
+def _allocate_id(
+    kind: str,
+    next_seq: dict[str, int],
+    used_ids: set[str],
+    namespace: str = NAMESPACE,
+) -> str:
     seq = int(next_seq[kind])
     while True:
-        candidate = _format_id(kind, seq)
+        candidate = _format_id(kind, seq, namespace=namespace)
         seq += 1
         if candidate not in used_ids:
             next_seq[kind] = seq
@@ -120,12 +134,45 @@ def _allocate_id(kind: str, next_seq: dict[str, int], used_ids: set[str]) -> str
             return candidate
 
 
-def mint_node_ids(*, dry_run: bool = False) -> dict[str, Any]:
-    """Mint or sync permanent ASC606-* IDs across schemas and metadata/asc606_node_index.json."""
+def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, Any]:
+    """Mint or sync permanent ASC606-* or ASC842-* IDs across schemas and metadata/<topic>_node_index.json."""
+    topic_norm = topic.strip().lower()
+    if topic_norm not in {"asc606", "asc842"}:
+        raise ValueError(f"Unsupported topic '{topic}'. Expected 'asc606' or 'asc842'.")
+
     paths = get_engine_paths()
-    existing = _load_existing_index(paths.node_index_path)
+    if topic_norm == "asc842":
+        namespace = "ASC842"
+        index_path = paths.asc842_node_index_path
+        rego_scan_dir = paths.rego_dir / "usgaap" / "asc842"
+        root_canonical_path = ASC842_ROOT_CANONICAL_PATH
+        root_label = ASC842_ROOT_LABEL
+        root_package = ASC842_ROOT_PACKAGE
+        root_asc_pointers = ASC842_ROOT_ASC_POINTERS
+        branch_specs = ASC842_BRANCH_SPECS
+        module_to_gate = ASC842_REGO_MODULE_TO_GATE
+        handoff_gates = list(ASC842_HANDOFF_ORDER)
+        handoff_to_gate = ASC842_HANDOFF_TO_GATE
+        default_handoff_gate_path = "asc842.step0.scope_and_id"
+        schema_paths = [paths.asc842_lease_core_schema]
+    else:
+        namespace = NAMESPACE
+        index_path = paths.node_index_path
+        rego_scan_dir = paths.rego_dir
+        root_canonical_path = ROOT_CANONICAL_PATH
+        root_label = ROOT_LABEL
+        root_package = ROOT_PACKAGE
+        root_asc_pointers = ROOT_ASC_POINTERS
+        branch_specs = BRANCH_SPECS
+        module_to_gate = REGO_MODULE_TO_GATE
+        handoff_gates = sorted(GATE_ALLOWED_VERDICTS.keys())
+        handoff_to_gate = HANDOFF_TO_GATE
+        default_handoff_gate_path = "asc606.overlays.contract_modifications"
+        schema_paths = [paths.contract_core_schema, paths.mod_primitives_schema]
+
+    existing = _load_existing_index(index_path, namespace=namespace)
     next_seq: dict[str, int] = dict(existing["next_sequence"])
-    rego_meta = scan_rego_metadata(paths.rego_dir)
+    rego_meta = scan_rego_metadata(rego_scan_dir)
 
     # Index existing non-leaf records by canonical_path and node_id (never reuse IDs!)
     existing_nodes_by_path: dict[str, dict[str, Any]] = {}
@@ -171,7 +218,7 @@ def mint_node_ids(*, dry_run: bool = False) -> dict[str, Any]:
             nid = str(prev["node_id"])
             superseded_by = list(prev.get("superseded_by", []))
         else:
-            nid = _allocate_id(kind, next_seq, used_ids)
+            nid = _allocate_id(kind, next_seq, used_ids, namespace=namespace)
             superseded_by = []
 
         rec = {
@@ -198,15 +245,15 @@ def mint_node_ids(*, dry_run: bool = False) -> dict[str, Any]:
     root_id = _upsert_node(
         kind="R",
         node_type="ROOT",
-        canonical_path=ROOT_CANONICAL_PATH,
-        label=ROOT_LABEL,
+        canonical_path=root_canonical_path,
+        label=root_label,
         parent_id=None,
-        rego_package=ROOT_PACKAGE,
-        bare_asc_pointers=list(ROOT_ASC_POINTERS),
+        rego_package=root_package,
+        bare_asc_pointers=list(root_asc_pointers),
     )
 
-    # Branches (7)
-    for branch_path, branch_label, branch_pkg in BRANCH_SPECS:
+    # Branches
+    for branch_path, branch_label, branch_pkg in branch_specs:
         _upsert_node(
             kind="B",
             node_type="BRANCH",
@@ -217,8 +264,8 @@ def mint_node_ids(*, dry_run: bool = False) -> dict[str, Any]:
             bare_asc_pointers=[],
         )
 
-    # Gates (29)
-    for stem, (branch_path, gate_path, gate_label) in REGO_MODULE_TO_GATE.items():
+    # Gates
+    for stem, (branch_path, gate_path, gate_label) in module_to_gate.items():
         rm = rego_meta.get(stem, {})
         _upsert_node(
             kind="G",
@@ -230,10 +277,10 @@ def mint_node_ids(*, dry_run: bool = False) -> dict[str, Any]:
             bare_asc_pointers=list(rm.get("bare_asc_pointers", [])),
         )
 
-    # Handoffs (24)
-    for handoff_gate in sorted(GATE_ALLOWED_VERDICTS.keys()):
-        parent_gate_path = HANDOFF_TO_GATE.get(
-            handoff_gate, "asc606.overlays.contract_modifications"
+    # Handoffs
+    for handoff_gate in handoff_gates:
+        parent_gate_path = handoff_to_gate.get(
+            handoff_gate, default_handoff_gate_path
         )
         parent_gate_id = id_by_canonical_path[parent_gate_path]
         parent_rec = next(n for n in new_nodes if n["node_id"] == parent_gate_id)
@@ -256,9 +303,8 @@ def mint_node_ids(*, dry_run: bool = False) -> dict[str, Any]:
             new_nodes.append(preserved)
 
     # ------------------------------------------------------------------
-    # 2. Mint / Sync All 256 Schema Leaves & Write x-node-id Into Schemas
+    # 2. Mint / Sync All Schema Leaves & Write x-node-id Into Schemas
     # ------------------------------------------------------------------
-    schema_paths = [paths.contract_core_schema, paths.mod_primitives_schema]
     schema_docs: dict[Path, dict[str, Any]] = {}
     new_leaves: list[dict[str, Any]] = []
     active_leaf_ids: set[str] = set()
@@ -282,7 +328,11 @@ def mint_node_ids(*, dry_run: bool = False) -> dict[str, Any]:
         leaf_tuples.sort(key=lambda item: item[0])
 
         for json_path, prop_name, prop_dict in leaf_tuples:
-            gate_path = route_leaf_to_gate_path(sp.name, json_path)
+            gate_path = (
+                route_asc842_leaf_to_gate_path(json_path)
+                if topic_norm == "asc842"
+                else route_leaf_to_gate_path(sp.name, json_path)
+            )
             parent_gate_id = id_by_canonical_path[gate_path]
             canonical_path = derive_unique_leaf_canonical_path(
                 gate_path=gate_path,
@@ -312,7 +362,7 @@ def mint_node_ids(*, dry_run: bool = False) -> dict[str, Any]:
                 superseded_by = list(existing_reg_rec.get("superseded_by", []))
                 prop_dict["x-node-id"] = leaf_id
             else:
-                leaf_id = _allocate_id("L", next_seq, used_ids)
+                leaf_id = _allocate_id("L", next_seq, used_ids, namespace=namespace)
                 superseded_by = list(prop_dict.get("x-superseded-by", []))
                 prop_dict["x-node-id"] = leaf_id
                 minted_new_leaves += 1
@@ -352,7 +402,7 @@ def mint_node_ids(*, dry_run: bool = False) -> dict[str, Any]:
     registry = {
         "schema_version": NODE_INDEX_SCHEMA_VERSION,
         "ip_provenance": "ORIGINAL_CPA_AUTHORED",
-        "namespace": NAMESPACE,
+        "namespace": namespace,
         "next_sequence": next_seq,
         "nodes": new_nodes,
         "leaves": new_leaves,
@@ -364,7 +414,7 @@ def mint_node_ids(*, dry_run: bool = False) -> dict[str, Any]:
 
     if not dry_run:
         paths.metadata_dir.mkdir(parents=True, exist_ok=True)
-        paths.node_index_path.write_text(
+        index_path.write_text(
             json.dumps(registry, indent=2) + "\n", encoding="utf-8"
         )
         for sp, doc in schema_docs.items():
@@ -373,6 +423,8 @@ def mint_node_ids(*, dry_run: bool = False) -> dict[str, Any]:
             sp.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 
     return {
+        "topic": topic_norm,
+        "namespace": namespace,
         "active_non_leaf_nodes": len(active_non_leaf_ids),
         "active_leaves": len(active_leaf_ids),
         "total_active_nodes": len(active_non_leaf_ids) + len(active_leaf_ids),
@@ -383,7 +435,13 @@ def mint_node_ids(*, dry_run: bool = False) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Idempotently mint and sync permanent ASC606-* node IDs."
+        description="Idempotently mint and sync permanent ASC606-* or ASC842-* node IDs."
+    )
+    parser.add_argument(
+        "--topic",
+        choices=("asc606", "asc842"),
+        default="asc606",
+        help="Accounting topic namespace to mint/sync (default: asc606).",
     )
     parser.add_argument(
         "--dry-run",
@@ -391,7 +449,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Validate and report counts without modifying schema or registry files.",
     )
     args = parser.parse_args(argv)
-    summary = mint_node_ids(dry_run=args.dry_run)
+    summary = mint_node_ids(dry_run=args.dry_run, topic=args.topic)
     print(json.dumps(summary, indent=2))
     return 0
 
