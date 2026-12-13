@@ -1,0 +1,1339 @@
+{
+  "schema_version": "1.0.0",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "namespace": "ASC842",
+  "gates": {
+    "ASC842-G001": {
+      "gate_id": "ASC842-G001",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "pass2_override": {
+        "handoff_id": "ASC842-H001",
+        "judgment_slot": "asc842_scope_id",
+        "valid_verdicts": ["CONTAINS_LEASE", "NO_LEASE", "OUT_OF_SCOPE"]
+      },
+      "branches": [
+        {
+          "branch_id": "g001_scope_excluded",
+          "label": "Excluded non-lease asset class",
+          "verdict": "OUT_OF_SCOPE",
+          "when": { "op": "LEAF", "leaf_id": "ASC842-L0047", "comparator": "EQ", "value": "YES" }
+        },
+        {
+          "branch_id": "g001_scope_exclusion_unclear",
+          "label": "Scope exclusion unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC842-H001",
+          "when": { "op": "LEAF", "leaf_id": "ASC842-L0047", "comparator": "EQ", "value": "UNCLEAR" }
+        },
+        {
+          "branch_id": "g001_common_control_no_written_terms",
+          "label": "Non-PBE common-control expedient elected with no written terms",
+          "verdict": "NO_LEASE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "SHARED_CONTEXT", "path": "shared_context.entity.entity_is_pbe", "comparator": "EQ", "value": "NO" },
+              { "op": "SHARED_CONTEXT", "path": "shared_context.transaction.entities_under_common_control", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0042", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0049", "comparator": "EQ", "value": "NO" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_common_control_written_terms_unclear",
+          "label": "Non-PBE common-control written terms unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC842-H001",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "SHARED_CONTEXT", "path": "shared_context.entity.entity_is_pbe", "comparator": "EQ", "value": "NO" },
+              { "op": "SHARED_CONTEXT", "path": "shared_context.transaction.entities_under_common_control", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0042", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0049", "comparator": "EQ", "value": "UNCLEAR" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_no_identified_asset",
+          "label": "Asset not explicitly or implicitly specified",
+          "verdict": "NO_LEASE",
+          "when": { "op": "LEAF", "leaf_id": "ASC842-L0040", "comparator": "EQ", "value": "NO" }
+        },
+        {
+          "branch_id": "g001_substantive_substitution",
+          "label": "Supplier holds economically beneficial substitution right",
+          "verdict": "NO_LEASE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0048", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0043", "comparator": "EXISTS" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0044", "comparator": "EXISTS" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0043", "comparator": "GT", "compare_leaf_id": "ASC842-L0044" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_no_economic_benefits",
+          "label": "Customer lacks right to substantially all economic benefits",
+          "verdict": "NO_LEASE",
+          "when": { "op": "LEAF", "leaf_id": "ASC842-L0046", "comparator": "EQ", "value": "NO" }
+        },
+        {
+          "branch_id": "g001_no_direct_use",
+          "label": "Customer lacks right to direct use",
+          "verdict": "NO_LEASE",
+          "when": { "op": "LEAF", "leaf_id": "ASC842-L0045", "comparator": "EQ", "value": "NO" }
+        },
+        {
+          "branch_id": "g001_contains_lease",
+          "label": "Identified asset without substantive substitution and customer controls use",
+          "verdict": "CONTAINS_LEASE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0047", "comparator": "EQ", "value": "NO" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0040", "comparator": "EQ", "value": "YES" },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0048", "comparator": "EQ", "value": "NO" },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0048", "comparator": "EQ", "value": "YES" },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0043", "comparator": "EXISTS" },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0044", "comparator": "EXISTS" },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0043", "comparator": "LTE", "compare_leaf_id": "ASC842-L0044" }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0048", "comparator": "EQ", "value": "YES" },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0041", "comparator": "EQ", "value": "YES" },
+                      {
+                        "op": "NOT",
+                        "operand": {
+                          "op": "ALL_OF",
+                          "operands": [
+                            { "op": "LEAF", "leaf_id": "ASC842-L0043", "comparator": "EXISTS" },
+                            { "op": "LEAF", "leaf_id": "ASC842-L0044", "comparator": "EXISTS" }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              { "op": "LEAF", "leaf_id": "ASC842-L0046", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0045", "comparator": "EQ", "value": "YES" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_ambiguous_fallback",
+          "label": "Scope or lease identification facts incomplete",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC842-H001",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC842-G002": {
+      "gate_id": "ASC842-G002",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "pass2_override": {
+        "handoff_id": "ASC842-H002",
+        "judgment_slot": "asc842_components",
+        "valid_verdicts": ["SEPARATE_AND_ALLOCATE", "COMBINE_LEASE_AND_NONLEASE"]
+      },
+      "branches": [
+        {
+          "branch_id": "g002_lessor_combined_predominant_nonlease",
+          "label": "Lessor qualifies for component combination and nonlease is predominant",
+          "verdict": "ROUTED_100PCT_TO_ASC606_15_42B",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0105", "comparator": "EQ", "value": "YES" },
+              { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC842-L0106", "comparator": "EQ", "value": "YES" } },
+              { "op": "LEAF", "leaf_id": "ASC842-L0114", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0118", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0115", "comparator": "EQ", "value": "YES" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_lessor_combined_operating_in_leases",
+          "label": "Lessor qualifies for component combination and lease is predominant",
+          "verdict": "COMBINED_OPERATING_IN_ASC842_15_42A",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0105", "comparator": "EQ", "value": "YES" },
+              { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC842-L0106", "comparator": "EQ", "value": "YES" } },
+              { "op": "LEAF", "leaf_id": "ASC842-L0114", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0118", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0115", "comparator": "EQ", "value": "NO" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_lessor_combined_predominance_unclear",
+          "label": "Lessor qualifies for component combination with unclear predominance",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC842-H002",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0105", "comparator": "EQ", "value": "YES" },
+              { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC842-L0106", "comparator": "EQ", "value": "YES" } },
+              { "op": "LEAF", "leaf_id": "ASC842-L0114", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0118", "comparator": "EQ", "value": "YES" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_lessor_separate_and_allocate_ssp",
+          "label": "Lessor separates bundled lease and nonlease components via SSP allocation",
+          "verdict": "SEPARATE_AND_ALLOCATE_LESSOR_15_38",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0110", "comparator": "EQ", "value": "LEASE", "quantifier": "ANY" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0110", "comparator": "EQ", "value": "NON_LEASE_ASC606", "quantifier": "ANY" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_lessee_combine",
+          "label": "Lessee elects to combine lease and nonlease components",
+          "verdict": "COMBINE_LEASE_AND_NONLEASE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "NE", "value": "LESSOR" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0020", "comparator": "EQ", "value": "YES" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_lessee_combine_unclear",
+          "label": "Lessee component combination election unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC842-H002",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "NE", "value": "LESSOR" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0020", "comparator": "EQ", "value": "UNCLEAR" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_separate_and_allocate",
+          "label": "Standalone prices exist for both lease and nonlease components",
+          "verdict": "SEPARATE_AND_ALLOCATE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0025", "comparator": "GT", "value": 0 },
+              { "op": "LEAF", "leaf_id": "ASC842-L0023", "comparator": "GT", "value": 0 }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_missing_lease_standalone_price",
+          "label": "Nonlease standalone price present but lease standalone price missing",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC842-H002",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0025", "comparator": "GT", "value": 0 },
+              { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC842-L0023", "comparator": "GT", "value": 0 } }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_single_lease_component",
+          "label": "Single lease component with no separate nonlease allocation required",
+          "verdict": "SINGLE_LEASE_COMPONENT",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC842-G003": {
+      "gate_id": "ASC842-G003",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "pass2_override": {
+        "handoff_id": "ASC842-H003",
+        "judgment_slot": "asc842_lease_term",
+        "valid_verdicts": [
+          "INCLUDE_RENEWAL_OPTION",
+          "EXCLUDE_RENEWAL_OPTION",
+          "EXERCISE_TERMINATION_OPTION"
+        ]
+      },
+      "branches": [
+        {
+          "branch_id": "g003_term_option_ambiguous",
+          "label": "Renewal, termination, or purchase option certainty unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC842-H003",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0068", "comparator": "GT", "value": 0 },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0069", "comparator": "EQ", "value": "UNCLEAR" }
+                ]
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0070", "comparator": "EXISTS" },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0071", "comparator": "EQ", "value": "UNCLEAR" }
+                ]
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "UNCLEAR" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_short_term_exempt",
+          "label": "Eligible short-term lease exemption elected within policy cap",
+          "verdict": "SHORT_TERM_EXEMPT",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0052", "comparator": "EQ", "value": "YES" },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC842-L0003",
+                "comparator": "LTE",
+                "policy_key": "asc842.short_term_lease_max_months"
+              },
+              {
+                "op": "NOT",
+                "operand": {
+                  "op": "ALL_OF",
+                  "operands": [
+                    { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
+                    { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_discount_rate_unavailable",
+          "label": "No eligible implicit, risk-free, or incremental borrowing rate provided",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC842-H003",
+          "when": {
+            "op": "NOT",
+            "operand": {
+              "op": "ANY_OF",
+              "operands": [
+                {
+                  "op": "ALL_OF",
+                  "operands": [
+                    { "op": "LEAF", "leaf_id": "ASC842-L0066", "comparator": "EQ", "value": "YES" },
+                    { "op": "LEAF", "leaf_id": "ASC842-L0055", "comparator": "EXISTS" }
+                  ]
+                },
+                {
+                  "op": "ALL_OF",
+                  "operands": [
+                    { "op": "SHARED_CONTEXT", "path": "shared_context.entity.entity_is_pbe", "comparator": "EQ", "value": "NO" },
+                    { "op": "LEAF", "leaf_id": "ASC842-L0051", "comparator": "EQ", "value": "YES" },
+                    { "op": "LEAF", "leaf_id": "ASC842-L0073", "comparator": "EXISTS" }
+                  ]
+                },
+                { "op": "LEAF", "leaf_id": "ASC842-L0050", "comparator": "EXISTS" }
+              ]
+            }
+          }
+        },
+        {
+          "branch_id": "g003_term_and_rate_determined",
+          "label": "Effective lease term and discount rate deterministically resolved",
+          "verdict": "TERM_AND_RATE_DETERMINED",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC842-G004": {
+      "gate_id": "ASC842-G004",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "pass2_override": {
+        "handoff_id": "ASC842-H004",
+        "judgment_slot": "asc842_classification",
+        "valid_verdicts": [
+          "FINANCE_LEASE",
+          "OPERATING_LEASE",
+          "SALES_TYPE_LEASE",
+          "DIRECT_FINANCING_LEASE"
+        ]
+      },
+      "branches": [
+        {
+          "branch_id": "g004_lessor_day1_selling_loss_override",
+          "label": "Lessor variable-payment Day-1 selling-loss override forces operating lease",
+          "verdict": "OPERATING_LEASE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0107", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0085", "comparator": "IS_TRUTHY" },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      {
+                        "op": "NOT",
+                        "operand": {
+                          "op": "CALC_VS_POLICY",
+                          "leaf_id": "ASC842-L0010",
+                          "comparator": "LTE",
+                          "policy_key": "asc842.near_end_of_economic_life_max_pct"
+                        }
+                      },
+                      {
+                        "op": "ANY_OF",
+                        "operands": [
+                          {
+                            "op": "CALC_VS_POLICY",
+                            "leaf_id": "ASC842-L0012",
+                            "comparator": "GTE",
+                            "policy_key": "asc842.major_part_economic_life_min_pct"
+                          },
+                          {
+                            "op": "CALC_VS_POLICY",
+                            "leaf_id": "ASC842-L0008",
+                            "comparator": "GTE",
+                            "policy_key": "asc842.substantially_all_fair_value_min_pct"
+                          },
+                          {
+                            "op": "ALL_OF",
+                            "operands": [
+                              {
+                                "op": "CALC_VS_POLICY",
+                                "leaf_id": "ASC842-L0080",
+                                "comparator": "GTE",
+                                "policy_key": "asc842.substantially_all_fair_value_min_pct"
+                              },
+                              { "op": "LEAF", "leaf_id": "ASC842-L0108", "comparator": "EQ", "value": "YES" }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0009", "comparator": "GTE", "value": 1 }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_lessor_sales_type",
+          "label": "Lessor triggers one or more ownership or control-transfer criteria",
+          "verdict": "SALES_TYPE_LEASE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "NE", "value": "UNCLEAR" },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      {
+                        "op": "NOT",
+                        "operand": {
+                          "op": "CALC_VS_POLICY",
+                          "leaf_id": "ASC842-L0010",
+                          "comparator": "LTE",
+                          "policy_key": "asc842.near_end_of_economic_life_max_pct"
+                        }
+                      },
+                      {
+                        "op": "ANY_OF",
+                        "operands": [
+                          {
+                            "op": "CALC_VS_POLICY",
+                            "leaf_id": "ASC842-L0012",
+                            "comparator": "GTE",
+                            "policy_key": "asc842.major_part_economic_life_min_pct"
+                          },
+                          {
+                            "op": "CALC_VS_POLICY",
+                            "leaf_id": "ASC842-L0008",
+                            "comparator": "GTE",
+                            "policy_key": "asc842.substantially_all_fair_value_min_pct"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0009", "comparator": "GTE", "value": 1 }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_lessor_direct_financing",
+          "label": "Lessor satisfies third-party RVG present-value test and collectibility",
+          "verdict": "DIRECT_FINANCING_LEASE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "NE", "value": "UNCLEAR" },
+              {
+                "op": "NOT",
+                "operand": {
+                  "op": "CALC_VS_POLICY",
+                  "leaf_id": "ASC842-L0010",
+                  "comparator": "LTE",
+                  "policy_key": "asc842.near_end_of_economic_life_max_pct"
+                }
+              },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC842-L0080",
+                "comparator": "GTE",
+                "policy_key": "asc842.substantially_all_fair_value_min_pct"
+              },
+              { "op": "LEAF", "leaf_id": "ASC842-L0108", "comparator": "EQ", "value": "YES" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_lessor_operating",
+          "label": "Lessor does not trigger sales-type or direct-financing criteria",
+          "verdict": "OPERATING_LEASE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "NE", "value": "UNCLEAR" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_lessee_finance",
+          "label": "Lessee triggers one or more finance-lease classification criteria",
+          "verdict": "FINANCE_LEASE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "NE", "value": "LESSOR" },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      {
+                        "op": "NOT",
+                        "operand": {
+                          "op": "CALC_VS_POLICY",
+                          "leaf_id": "ASC842-L0010",
+                          "comparator": "LTE",
+                          "policy_key": "asc842.near_end_of_economic_life_max_pct"
+                        }
+                      },
+                      {
+                        "op": "ANY_OF",
+                        "operands": [
+                          {
+                            "op": "CALC_VS_POLICY",
+                            "leaf_id": "ASC842-L0012",
+                            "comparator": "GTE",
+                            "policy_key": "asc842.major_part_economic_life_min_pct"
+                          },
+                          {
+                            "op": "CALC_VS_POLICY",
+                            "leaf_id": "ASC842-L0008",
+                            "comparator": "GTE",
+                            "policy_key": "asc842.substantially_all_fair_value_min_pct"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0009", "comparator": "GTE", "value": 1 }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_ownership_transfer_unclear",
+          "label": "Ownership transfer clause unclear with no other finance criteria met",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC842-H004",
+          "when": { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "EQ", "value": "UNCLEAR" }
+        },
+        {
+          "branch_id": "g004_lessee_operating",
+          "label": "No finance-lease criteria triggered",
+          "verdict": "OPERATING_LEASE",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC842-G005": {
+      "gate_id": "ASC842-G005",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "branches": [
+        {
+          "branch_id": "g005_lessor_deposit_liability",
+          "label": "Lessor sales-type lease with unprobable collectibility records deposit liability",
+          "verdict": "DEPOSIT_LIABILITY_842_30_25_3",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0108", "comparator": "EQ", "value": "NO" },
+              {
+                "op": "NOT",
+                "operand": {
+                  "op": "ALL_OF",
+                  "operands": [
+                    { "op": "LEAF", "leaf_id": "ASC842-L0107", "comparator": "EQ", "value": "YES" },
+                    { "op": "LEAF", "leaf_id": "ASC842-L0085", "comparator": "IS_TRUTHY" }
+                  ]
+                }
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      {
+                        "op": "NOT",
+                        "operand": {
+                          "op": "CALC_VS_POLICY",
+                          "leaf_id": "ASC842-L0010",
+                          "comparator": "LTE",
+                          "policy_key": "asc842.near_end_of_economic_life_max_pct"
+                        }
+                      },
+                      {
+                        "op": "ANY_OF",
+                        "operands": [
+                          {
+                            "op": "CALC_VS_POLICY",
+                            "leaf_id": "ASC842-L0012",
+                            "comparator": "GTE",
+                            "policy_key": "asc842.major_part_economic_life_min_pct"
+                          },
+                          {
+                            "op": "CALC_VS_POLICY",
+                            "leaf_id": "ASC842-L0008",
+                            "comparator": "GTE",
+                            "policy_key": "asc842.substantially_all_fair_value_min_pct"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0009", "comparator": "GTE", "value": 1 }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g005_lessor_net_investment",
+          "label": "Lessor recognizes net investment in sales-type or direct-financing lease",
+          "verdict": "LESSOR_NET_INVESTMENT_RECOGNIZED",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
+              {
+                "op": "NOT",
+                "operand": {
+                  "op": "ALL_OF",
+                  "operands": [
+                    { "op": "LEAF", "leaf_id": "ASC842-L0107", "comparator": "EQ", "value": "YES" },
+                    { "op": "LEAF", "leaf_id": "ASC842-L0085", "comparator": "IS_TRUTHY" }
+                  ]
+                }
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      {
+                        "op": "NOT",
+                        "operand": {
+                          "op": "CALC_VS_POLICY",
+                          "leaf_id": "ASC842-L0010",
+                          "comparator": "LTE",
+                          "policy_key": "asc842.near_end_of_economic_life_max_pct"
+                        }
+                      },
+                      {
+                        "op": "ANY_OF",
+                        "operands": [
+                          {
+                            "op": "CALC_VS_POLICY",
+                            "leaf_id": "ASC842-L0012",
+                            "comparator": "GTE",
+                            "policy_key": "asc842.major_part_economic_life_min_pct"
+                          },
+                          {
+                            "op": "CALC_VS_POLICY",
+                            "leaf_id": "ASC842-L0008",
+                            "comparator": "GTE",
+                            "policy_key": "asc842.substantially_all_fair_value_min_pct"
+                          },
+                          {
+                            "op": "ALL_OF",
+                            "operands": [
+                              {
+                                "op": "CALC_VS_POLICY",
+                                "leaf_id": "ASC842-L0080",
+                                "comparator": "GTE",
+                                "policy_key": "asc842.substantially_all_fair_value_min_pct"
+                              },
+                              { "op": "LEAF", "leaf_id": "ASC842-L0108", "comparator": "EQ", "value": "YES" }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0009", "comparator": "GTE", "value": 1 }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g005_lessor_operating_retained",
+          "label": "Lessor retains underlying asset on balance sheet for operating lease",
+          "verdict": "LESSOR_OPERATING_ASSET_RETAINED",
+          "when": { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" }
+        },
+        {
+          "branch_id": "g005_short_term_expense_only",
+          "label": "Short-term lessee exemption bypasses balance-sheet recognition",
+          "verdict": "SHORT_TERM_EXPENSE_ONLY",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0052", "comparator": "EQ", "value": "YES" },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC842-L0003",
+                "comparator": "LTE",
+                "policy_key": "asc842.short_term_lease_max_months"
+              },
+              {
+                "op": "NOT",
+                "operand": {
+                  "op": "ALL_OF",
+                  "operands": [
+                    { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
+                    { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g005_initial_recognition_computed",
+          "label": "Lessee initial lease liability and right-of-use asset computed",
+          "verdict": "INITIAL_RECOGNITION_COMPUTED",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC842-G006": {
+      "gate_id": "ASC842-G006",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842", "asc842_modifications"],
+      "pass2_override": {
+        "handoff_id": "ASC842-H006",
+        "judgment_slot": "asc842_modifications",
+        "valid_verdicts": [
+          "SEPARATE_CONTRACT_842_10_25_8",
+          "REMEASURE_MODIFIED_LEASE",
+          "PARTIAL_TERMINATION_GAIN_LOSS"
+        ]
+      },
+      "branches": [
+        {
+          "branch_id": "g006_separate_contract",
+          "label": "Additional right of use granted at commensurate standalone price",
+          "verdict": "SEPARATE_CONTRACT_842_10_25_8",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0124", "comparator": "EQ", "value": "YES" },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0159", "comparator": "EQ", "value": "YES" }
+                ]
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0132", "comparator": "EQ", "value": "YES" },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0167", "comparator": "EQ", "value": "YES" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_separate_contract_price_unclear",
+          "label": "Additional right of use granted with unclear standalone-price commensurability",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC842-H006",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0124", "comparator": "EQ", "value": "YES" },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0159", "comparator": "EQ", "value": "YES" }
+                ]
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0132", "comparator": "EQ", "value": "UNCLEAR" },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0167", "comparator": "EQ", "value": "UNCLEAR" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_lessor_df_to_sales_type",
+          "label": "Lessor direct-financing lease modified into sales-type classification",
+          "verdict": "LESSOR_DF_TO_SALES_TYPE_842_30_25_10",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0156", "comparator": "EQ", "value": "LESSOR" }
+                ]
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0123", "comparator": "EQ", "value": "YES" },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0158", "comparator": "EQ", "value": "YES" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_lessor_operating_new_lease",
+          "label": "Lessor operating lease remains operating as a new lease",
+          "verdict": "LESSOR_OPERATING_NEW_LEASE_842_30_25_11",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0156", "comparator": "EQ", "value": "LESSOR" }
+                ]
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0129", "comparator": "EQ", "value": "OPERATING_LEASE" },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0127", "comparator": "EQ", "value": "OPERATING_LEASE" }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0164", "comparator": "EQ", "value": "OPERATING_LEASE" },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0162", "comparator": "EQ", "value": "OPERATING_LEASE" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_lessor_reclassify",
+          "label": "Lessor modification triggers reclassification",
+          "verdict": "LESSOR_MODIFICATION_RECLASSIFY_842_30_25_9",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0156", "comparator": "EQ", "value": "LESSOR" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_partial_termination",
+          "label": "Lessee modification reduces lease scope or term",
+          "verdict": "PARTIAL_TERMINATION_GAIN_LOSS",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0133", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0168", "comparator": "EQ", "value": "YES" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_non_mod_reassessment",
+          "label": "Non-modification reassessment trigger remeasures lease liability",
+          "verdict": "NON_MODIFICATION_REASSESSMENT_REMEASURE",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0125", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0160", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0134", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0169", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0122", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0157", "comparator": "EQ", "value": "YES" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_remeasure_modified",
+          "label": "Remeasure modified lease on effective date",
+          "verdict": "REMEASURE_MODIFIED_LEASE",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC842-G007": {
+      "gate_id": "ASC842-G007",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "pass2_override": {
+        "handoff_id": "ASC842-H023",
+        "judgment_slot": "asc842_bts_catchall",
+        "valid_verdicts": [
+          "LESSEE_CONTROLS_DURING_CONSTRUCTION",
+          "LESSEE_DOES_NOT_CONTROL_DURING_CONSTRUCTION"
+        ]
+      },
+      "branches": [
+        {
+          "branch_id": "g007_bts_control_in_construction",
+          "label": "Lessee controls asset during active construction phase",
+          "verdict": "PHASE1_CIP_ASC360_AND_FINANCING_OBLIGATION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0092", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0100", "comparator": "EQ", "value": "YES" },
+                      {
+                        "op": "ANY_OF",
+                        "operands": [
+                          { "op": "LEAF", "leaf_id": "ASC842-L0088", "comparator": "EQ", "value": "YES" },
+                          { "op": "LEAF", "leaf_id": "ASC842-L0077", "comparator": "GTE", "value": 1 }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC842-L0091", "comparator": "EQ", "value": "YES" } },
+                      {
+                        "op": "ANY_OF",
+                        "operands": [
+                          { "op": "LEAF", "leaf_id": "ASC842-L0095", "comparator": "EQ", "value": "YES" },
+                          { "op": "LEAF", "leaf_id": "ASC842-L0096", "comparator": "EQ", "value": "YES" }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0098", "comparator": "EQ", "value": "YES" },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0103", "comparator": "EXISTS" },
+                      {
+                        "op": "CALC_VS_POLICY",
+                        "leaf_id": "ASC842-L0076",
+                        "comparator": "LT",
+                        "policy_key": "asc842.substantially_all_life_min_pct"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0093", "comparator": "GT", "value": 0 },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0104", "comparator": "EXISTS" },
+                      {
+                        "op": "CALC_VS_POLICY",
+                        "leaf_id": "ASC842-L0076",
+                        "comparator": "LT",
+                        "policy_key": "asc842.substantially_all_life_min_pct"
+                      }
+                    ]
+                  }
+                ]
+              },
+              { "op": "LEAF", "leaf_id": "ASC842-L0087", "comparator": "NE", "value": "COMPLETED_AT_COMMENCEMENT" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_bts_control_completed_handoff_slb",
+          "label": "Lessee controlled construction and asset is completed at commencement",
+          "verdict": "PHASE2_TEMPORAL_HANDOFF_TO_SALE_LEASEBACK",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0092", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0100", "comparator": "EQ", "value": "YES" },
+                      {
+                        "op": "ANY_OF",
+                        "operands": [
+                          { "op": "LEAF", "leaf_id": "ASC842-L0088", "comparator": "EQ", "value": "YES" },
+                          { "op": "LEAF", "leaf_id": "ASC842-L0077", "comparator": "GTE", "value": 1 }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC842-L0091", "comparator": "EQ", "value": "YES" } },
+                      {
+                        "op": "ANY_OF",
+                        "operands": [
+                          { "op": "LEAF", "leaf_id": "ASC842-L0095", "comparator": "EQ", "value": "YES" },
+                          { "op": "LEAF", "leaf_id": "ASC842-L0096", "comparator": "EQ", "value": "YES" }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0098", "comparator": "EQ", "value": "YES" },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0103", "comparator": "EXISTS" },
+                      {
+                        "op": "CALC_VS_POLICY",
+                        "leaf_id": "ASC842-L0076",
+                        "comparator": "LT",
+                        "policy_key": "asc842.substantially_all_life_min_pct"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC842-L0093", "comparator": "GT", "value": 0 },
+                      { "op": "LEAF", "leaf_id": "ASC842-L0104", "comparator": "EXISTS" },
+                      {
+                        "op": "CALC_VS_POLICY",
+                        "leaf_id": "ASC842-L0076",
+                        "comparator": "LT",
+                        "policy_key": "asc842.substantially_all_life_min_pct"
+                      }
+                    ]
+                  }
+                ]
+              },
+              { "op": "LEAF", "leaf_id": "ASC842-L0087", "comparator": "EQ", "value": "COMPLETED_AT_COMMENCEMENT" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_bts_unusual_control_handoff",
+          "label": "Other unusual construction control rights require judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC842-H023",
+          "when": { "op": "LEAF", "leaf_id": "ASC842-L0089", "comparator": "EQ", "value": "YES" }
+        },
+        {
+          "branch_id": "g007_non_control_leasehold_improvement",
+          "label": "Lessee incurs construction costs and owns resulting improvements",
+          "verdict": "NON_CONTROL_ASC360_LEASEHOLD_IMPROVEMENT",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0094", "comparator": "GT", "value": 0 },
+              { "op": "LEAF", "leaf_id": "ASC842-L0097", "comparator": "EQ", "value": "YES" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_non_control_prepaid_rent",
+          "label": "Lessee incurs construction costs without owning resulting improvements",
+          "verdict": "NON_CONTROL_ASC842_PREPAID_RENT_OR_INCENTIVE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0094", "comparator": "GT", "value": 0 },
+              { "op": "LEAF", "leaf_id": "ASC842-L0097", "comparator": "EQ", "value": "NO" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_non_control_costs_ownership_unclear",
+          "label": "Lessee incurred construction costs with unclear improvement ownership",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC842-H024",
+          "when": { "op": "LEAF", "leaf_id": "ASC842-L0094", "comparator": "GT", "value": 0 }
+        },
+        {
+          "branch_id": "g007_non_control_standard_lease",
+          "label": "No construction control and no lessee-funded construction costs",
+          "verdict": "NON_CONTROL_STANDARD_LEASE_ON_COMMENCEMENT",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC842-G008": {
+      "gate_id": "ASC842-G008",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "pass2_override": {
+        "handoff_id": "ASC842-H007",
+        "judgment_slot": "asc842_slb_control",
+        "valid_verdicts": ["QUALIFYING_SALE_LEASEBACK", "FAILED_SALE_FINANCING"]
+      },
+      "branches": [
+        {
+          "branch_id": "g008_failed_sale_repurchase_or_finance_leaseback",
+          "label": "Leaseback is finance/sales-type or carries a blocking repurchase option",
+          "verdict": "FAILED_SALE_FINANCING",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "EQ", "value": "YES" },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
+                  { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                ]
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  {
+                    "op": "NOT",
+                    "operand": {
+                      "op": "CALC_VS_POLICY",
+                      "leaf_id": "ASC842-L0010",
+                      "comparator": "LTE",
+                      "policy_key": "asc842.near_end_of_economic_life_max_pct"
+                    }
+                  },
+                  {
+                    "op": "ANY_OF",
+                    "operands": [
+                      {
+                        "op": "CALC_VS_POLICY",
+                        "leaf_id": "ASC842-L0012",
+                        "comparator": "GTE",
+                        "policy_key": "asc842.major_part_economic_life_min_pct"
+                      },
+                      {
+                        "op": "CALC_VS_POLICY",
+                        "leaf_id": "ASC842-L0008",
+                        "comparator": "GTE",
+                        "policy_key": "asc842.substantially_all_fair_value_min_pct"
+                      }
+                    ]
+                  }
+                ]
+              },
+              { "op": "LEAF", "leaf_id": "ASC842-L0009", "comparator": "GTE", "value": 1 },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC842-L0145", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "NOT",
+                    "operand": {
+                      "op": "ALL_OF",
+                      "operands": [
+                        { "op": "LEAF", "leaf_id": "ASC842-L0147", "comparator": "EQ", "value": "YES" },
+                        { "op": "LEAF", "leaf_id": "ASC842-L0138", "comparator": "EQ", "value": "YES" },
+                        { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC842-L0146", "comparator": "EQ", "value": "YES" } }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g008_qualifying_sale_leaseback",
+          "label": "Sale contract enforceable, collectible, title transferred, and acceptance clear",
+          "verdict": "QUALIFYING_SALE_LEASEBACK",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0142", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0141", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0140", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0139", "comparator": "EQ", "value": "NO" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g008_failed_sale_control_not_transferred",
+          "label": "Sale control transfer criteria explicitly failed",
+          "verdict": "FAILED_SALE_FINANCING",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC842-L0142", "comparator": "EQ", "value": "NO" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0141", "comparator": "EQ", "value": "NO" },
+              { "op": "LEAF", "leaf_id": "ASC842-L0140", "comparator": "EQ", "value": "NO" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g008_slb_control_ambiguous",
+          "label": "Sale control transfer requires judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC842-H007",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC842-G009": {
+      "gate_id": "ASC842-G009",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "branches": [
+        {
+          "branch_id": "g009_head_lease_extinguished",
+          "label": "Original head lease extinguished and derecognized",
+          "verdict": "HEAD_LEASE_EXTINGUISHED_DERECOGNIZE",
+          "when": { "op": "LEAF", "leaf_id": "ASC842-L0149", "comparator": "EQ", "value": "YES" }
+        },
+        {
+          "branch_id": "g009_separate_sublease",
+          "label": "Head lease retained and sublease classified against underlying asset",
+          "verdict": "SEPARATE_SUBLEASE_CLASSIFIED_ON_UNDERLYING_ASSET",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    }
+  }
+}

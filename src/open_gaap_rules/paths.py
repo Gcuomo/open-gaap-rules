@@ -31,6 +31,8 @@ class EnginePaths:
     asc842_mod_primitives_schema: Path
     irac_schema: Path
     node_index_schema: Path
+    gate_logic_schema: Path
+    node_descriptions_schema: Path
     knowledge_card_schema: Path
     proof_certificate_schema: Path
     shared_context_schema: Path
@@ -40,6 +42,10 @@ class EnginePaths:
     company_policy: Path
     node_index_path: Path
     asc842_node_index_path: Path
+    asc606_gate_logic_path: Path
+    asc842_gate_logic_path: Path
+    asc606_descriptions_path: Path
+    asc842_descriptions_path: Path
 
 
 def get_engine_root() -> Path:
@@ -114,6 +120,8 @@ def get_engine_paths() -> EnginePaths:
         asc842_mod_primitives_schema=schemas / "asc842_mod_primitives.schema.json",
         irac_schema=schemas / "irac_plus_v2.schema.json",
         node_index_schema=schemas / "node_index.schema.json",
+        gate_logic_schema=schemas / "gate_logic.schema.json",
+        node_descriptions_schema=schemas / "node_descriptions.schema.json",
         knowledge_card_schema=schemas / "knowledge_card.schema.json",
         proof_certificate_schema=schemas / "proof_certificate.schema.json",
         shared_context_schema=schemas / "shared_context.schema.json",
@@ -123,6 +131,10 @@ def get_engine_paths() -> EnginePaths:
         company_policy=data / "company_policy.json",
         node_index_path=metadata_dir / "asc606_node_index.json",
         asc842_node_index_path=metadata_dir / "asc842_node_index.json",
+        asc606_gate_logic_path=metadata_dir / "asc606_gate_logic.json",
+        asc842_gate_logic_path=metadata_dir / "asc842_gate_logic.json",
+        asc606_descriptions_path=metadata_dir / "asc606_descriptions.json",
+        asc842_descriptions_path=metadata_dir / "asc842_descriptions.json",
     )
 
 

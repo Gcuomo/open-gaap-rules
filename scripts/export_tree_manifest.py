@@ -101,6 +101,8 @@ def _resolve_topic_config(topic: str) -> dict[str, Any]:
             "topic": "asc842",
             "namespace": "ASC842",
             "node_index_path": paths.asc842_node_index_path,
+            "gate_logic_path": paths.asc842_gate_logic_path,
+            "descriptions_path": paths.asc842_descriptions_path,
             "rego_scan_dir": paths.rego_dir / "usgaap" / "asc842",
             "module_to_gate": ASC842_REGO_MODULE_TO_GATE,
             "examples_dir": paths.engine_root / "examples" / "conformance" / "asc842",
@@ -116,6 +118,8 @@ def _resolve_topic_config(topic: str) -> dict[str, Any]:
         "topic": "asc606",
         "namespace": "ASC606",
         "node_index_path": paths.node_index_path,
+        "gate_logic_path": paths.asc606_gate_logic_path,
+        "descriptions_path": paths.asc606_descriptions_path,
         "rego_scan_dir": paths.rego_dir / "usgaap" / "asc606",
         "module_to_gate": REGO_MODULE_TO_GATE,
         "examples_dir": paths.engine_root / "examples" / "conformance",
@@ -146,6 +150,38 @@ def build_tree_manifest(*, topic: str = "asc606") -> dict[str, Any]:
     node_index = json.loads(node_index_path.read_text(encoding="utf-8"))
     index_schema = json.loads(paths.node_index_schema.read_text(encoding="utf-8"))
     Draft202012Validator(index_schema).validate(node_index)
+
+    gate_logic_path: Path = cfg["gate_logic_path"]
+    if not gate_logic_path.exists():
+        raise FileNotFoundError(f"Missing gate_logic registry at {gate_logic_path}.")
+    gate_logic_doc = json.loads(gate_logic_path.read_text(encoding="utf-8"))
+    gate_logic_schema = json.loads(paths.gate_logic_schema.read_text(encoding="utf-8"))
+    Draft202012Validator(gate_logic_schema).validate(gate_logic_doc)
+    gate_logic_by_id: dict[str, dict[str, Any]] = dict(gate_logic_doc["gates"])
+
+    descriptions_path: Path = cfg["descriptions_path"]
+    if not descriptions_path.exists():
+        raise FileNotFoundError(f"Missing node descriptions registry at {descriptions_path}.")
+    descriptions_doc = json.loads(descriptions_path.read_text(encoding="utf-8"))
+    descriptions_schema = json.loads(paths.node_descriptions_schema.read_text(encoding="utf-8"))
+    Draft202012Validator(descriptions_schema).validate(descriptions_doc)
+    descriptions_by_id: dict[str, dict[str, Any]] = dict(descriptions_doc["nodes"])
+
+    def _desc_fields(nid: str) -> tuple[str, str | None, dict[str, Any]]:
+        if nid not in descriptions_by_id:
+            raise ValueError(
+                f"Missing description entry for active node '{nid}' in {descriptions_path}."
+            )
+        entry = descriptions_by_id[nid]
+        desc_obj: dict[str, Any] = {
+            "what_it_is": str(entry["what_it_is"]),
+            "why_it_matters": str(entry["why_it_matters"]),
+            "goal": str(entry["goal"]),
+            "provenance": str(entry["provenance"]),
+        }
+        if "source_rego_sha256" in entry:
+            desc_obj["source_rego_sha256"] = entry["source_rego_sha256"]
+        return str(entry["display_label"]), entry["predicate_label"], desc_obj
 
     rego_meta = scan_rego_metadata(cfg["rego_scan_dir"])
     stem_by_gate_path = {
@@ -229,11 +265,15 @@ def build_tree_manifest(*, topic: str = "asc606") -> dict[str, Any]:
             value_type = "verdict_enum"
             enum_values = verdicts
 
+        display_label, predicate_label, desc_obj = _desc_fields(nid)
         node_payload: dict[str, Any] = {
             "id": nid,
             "canonical_path": cpath,
             "node_type": ntype,
             "label": str(rec["label"]),
+            "display_label": display_label,
+            "predicate_label": predicate_label,
+            "description": desc_obj,
             "display_order": int(rec["display_order"]),
             "status": str(rec["status"]),
             "superseded_by": list(rec.get("superseded_by", [])),
@@ -249,6 +289,12 @@ def build_tree_manifest(*, topic: str = "asc606") -> dict[str, Any]:
         }
         if "contagion_specs" in rec:
             node_payload["contagion_specs"] = rec["contagion_specs"]
+        if ntype == "GATE":
+            if nid not in gate_logic_by_id:
+                raise ValueError(
+                    f"Missing gate_logic entry for active GATE '{nid}' in {gate_logic_path}."
+                )
+            node_payload["decision_logic"] = gate_logic_by_id[nid]
         _add_node(node_payload)
 
         if parent_id is not None:
@@ -303,12 +349,16 @@ def build_tree_manifest(*, topic: str = "asc606") -> dict[str, Any]:
         vtype, enum_vals = _extract_schema_type_and_enum(
             schema_docs[schema_file], json_path
         )
+        display_label, predicate_label, desc_obj = _desc_fields(nid)
         _add_node(
             {
                 "id": nid,
                 "canonical_path": str(rec["canonical_path"]),
                 "node_type": "LEAF",
                 "label": human_label(schema_leaf.property_name),
+                "display_label": display_label,
+                "predicate_label": predicate_label,
+                "description": desc_obj,
                 "display_order": int(rec["display_order"]),
                 "status": str(rec["status"]),
                 "superseded_by": list(rec.get("superseded_by", [])),

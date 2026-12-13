@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-gaap-rules.local/schemas/node_descriptions.schema.json",
+  "title": "Open GAAP Rules Pointer-Blind Node Descriptions Registry",
+  "description": "Clean-room, pointer-blind human-readable labels and engine-behavior descriptions keyed by immutable node IDs. Strictly metadata/manifest only — never loaded into OPA data/ or policy.wasm.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ip_provenance",
+    "namespace",
+    "nodes"
+  ],
+  "$defs": {
+    "immutable_node_id": {
+      "type": "string",
+      "pattern": "^(ASC\\d{3}|IFRS\\d{2})-(R|B|G|L|H)\\d{3,4}$"
+    },
+    "node_description_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "display_label",
+        "predicate_label",
+        "what_it_is",
+        "why_it_matters",
+        "goal",
+        "provenance"
+      ],
+      "properties": {
+        "display_label": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "predicate_label": {
+          "oneOf": [
+            { "type": "string", "minLength": 2, "maxLength": 120 },
+            { "type": "null" }
+          ]
+        },
+        "what_it_is": {
+          "type": "string",
+          "minLength": 10
+        },
+        "why_it_matters": {
+          "type": "string",
+          "minLength": 10
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 10
+        },
+        "provenance": {
+          "type": "string",
+          "enum": ["REGO_DERIVED_AI_DRAFT", "HUMAN_CPA_REVIEWED"]
+        },
+        "source_rego_sha256": {
+          "oneOf": [
+            { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "type": "string", "minLength": 1 },
+    "ip_provenance": { "type": "string", "const": "ORIGINAL_CPA_AUTHORED" },
+    "namespace": {
+      "type": "string",
+      "pattern": "^(ASC\\d{3}|IFRS\\d{2})$"
+    },
+    "nodes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/immutable_node_id" },
+      "additionalProperties": { "$ref": "#/$defs/node_description_entry" }
+    }
+  }
+}

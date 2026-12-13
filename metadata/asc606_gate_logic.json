@@ -1,0 +1,2064 @@
+{
+  "schema_version": "1.0.0",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "namespace": "ASC606",
+  "gates": {
+    "ASC606-G001": {
+      "gate_id": "ASC606-G001",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["pipeline"],
+      "pass2_override": {
+        "handoff_id": "ASC606-H007",
+        "judgment_slot": "step0_scope",
+        "valid_verdicts": ["IN_SCOPE_FULL", "PARTIAL_SCOPE_BIFURCATE", "OUT_OF_SCOPE"]
+      },
+      "branches": [
+        {
+          "branch_id": "g001_out_of_scope",
+          "label": "Non-customer counterparty, same-line nonmonetary exchange, or no in-scope deliverables",
+          "verdict": "OUT_OF_SCOPE",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0206", "comparator": "IS_FALSY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0207", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0200", "comparator": "IS_FALSY" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_collaborator_ambiguity",
+          "label": "Counterparty acts as both customer and risk-sharing collaborator",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H007",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0206", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0205", "comparator": "IS_TRUTHY" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_partial_scope_bifurcate",
+          "label": "Contains excluded component alongside in-scope deliverables with clear separation rules",
+          "verdict": "PARTIAL_SCOPE_BIFURCATE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0200", "comparator": "IS_TRUTHY" },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0204", "comparator": "IS_TRUTHY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0203", "comparator": "IS_TRUTHY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0201", "comparator": "IS_TRUTHY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0202", "comparator": "IS_TRUTHY" }
+                ]
+              },
+              { "op": "LEAF", "leaf_id": "ASC606-L0208", "comparator": "IN", "value": ["YES", "NO"] }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_partial_scope_ambiguous",
+          "label": "Contains excluded component with unclear separation guidance",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H007",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0204", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0203", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0201", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0202", "comparator": "IS_TRUTHY" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_in_scope_full",
+          "label": "All deliverables fall within revenue contract scope",
+          "verdict": "IN_SCOPE_FULL",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G002": {
+      "gate_id": "ASC606-G002",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["pipeline"],
+      "branches": [
+        {
+          "branch_id": "g002_not_exist_non_enforceable_or_no_rights_or_substance",
+          "label": "Fails enforceability, identifiable rights/payment, commercial substance, or collectibility",
+          "verdict": "CONTRACT_NOT_EXIST",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0062", "comparator": "IN", "value": ["UNEXECUTED_DRAFT_OR_EMAIL", "UNILATERAL_REQUEST_ONLY"] },
+              { "op": "LEAF", "leaf_id": "ASC606-L0065", "comparator": "IS_FALSY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0067", "comparator": "EQ", "value": "NO" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0066", "comparator": "EQ", "value": "NO" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0061", "comparator": "EQ", "value": "NO" },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0057", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "CALC_VS_POLICY",
+                    "leaf_id": "ASC606-L0060",
+                    "comparator": "LT",
+                    "policy_key": "asc606.collectibility.full_collateral_min_coverage_pct"
+                  }
+                ]
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0053", "comparator": "EQ", "value": "IMPAIRED_OR_DISTRESS" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0056", "comparator": "IS_FALSY" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_ambiguous_contract_criteria",
+          "label": "Enforceability, rights/payment, commercial substance, or collectibility requires judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H012",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0062", "comparator": "IN", "value": ["ORAL_AGREEMENT", "IMPLIED_CUSTOMARY_BUSINESS_PRACTICE"] },
+              { "op": "LEAF", "leaf_id": "ASC606-L0064", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0067", "comparator": "EQ", "value": "UNCLEAR" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0066", "comparator": "EQ", "value": "UNCLEAR" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0061", "comparator": "EQ", "value": "UNCLEAR" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0068", "comparator": "IS_TRUTHY" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_contract_exists",
+          "label": "All contract existence criteria satisfied",
+          "verdict": "CONTRACT_EXISTS",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G003": {
+      "gate_id": "ASC606-G003",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["pipeline", "contract_modifications"],
+      "pass2_override": {
+        "handoff_id": "ASC606-H011",
+        "judgment_slot": "step1_enforceability",
+        "valid_verdicts": ["ENFORCEABLE", "NOT_ENFORCEABLE", "ENFORCEABLE_APPROVED", "SCOPE_APPROVED_PRICE_PENDING"]
+      },
+      "branches": [
+        {
+          "branch_id": "g003_not_enforceable_core",
+          "label": "Core contract unexecuted or parties uncommitted",
+          "verdict": "NOT_ENFORCEABLE",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0062", "comparator": "IN", "value": ["UNEXECUTED_DRAFT_OR_EMAIL", "UNILATERAL_REQUEST_ONLY"] },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0065", "comparator": "EXISTS" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0065", "comparator": "IS_FALSY" }
+                ]
+              },
+              { "op": "LEAF", "leaf_id": "ASC606-L0215", "comparator": "IN", "value": ["UNEXECUTED_DRAFT_OR_EMAIL", "UNILATERAL_REQUEST_ONLY"] },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0219", "comparator": "EXISTS" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0219", "comparator": "IS_FALSY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0218", "comparator": "IS_FALSY" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_enforceable_core",
+          "label": "Executed written core contract with committed parties and no dispute",
+          "verdict": "ENFORCEABLE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0062", "comparator": "IN", "value": ["EXECUTED_WRITTEN_CONTRACT", "EXECUTED_WRITTEN_AMENDMENT"] },
+              { "op": "LEAF", "leaf_id": "ASC606-L0065", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0064", "comparator": "IS_FALSY" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_enforceable_mod_approved",
+          "label": "Executed written modification with approved scope and price and no dispute",
+          "verdict": "ENFORCEABLE_APPROVED",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0215", "comparator": "IN", "value": ["EXECUTED_WRITTEN_AMENDMENT", "EXECUTED_WRITTEN_CONTRACT"] },
+              { "op": "LEAF", "leaf_id": "ASC606-L0217", "comparator": "IS_FALSY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0218", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0220", "comparator": "NE", "value": "PENDING_NEGOTIATION_OR_DISPUTE" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_mod_scope_approved_price_pending",
+          "label": "Executed written modification with scope approved while price remains pending",
+          "verdict": "SCOPE_APPROVED_PRICE_PENDING",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0215", "comparator": "IN", "value": ["EXECUTED_WRITTEN_AMENDMENT", "EXECUTED_WRITTEN_CONTRACT"] },
+              { "op": "LEAF", "leaf_id": "ASC606-L0217", "comparator": "IS_FALSY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0219", "comparator": "IS_TRUTHY" },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0218", "comparator": "IS_FALSY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0220", "comparator": "EQ", "value": "PENDING_NEGOTIATION_OR_DISPUTE" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_ambiguous",
+          "label": "Oral, implied, or legally disputed approval requires judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H011",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G004": {
+      "gate_id": "ASC606-G004",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["pipeline"],
+      "pass2_override": {
+        "handoff_id": "ASC606-H008",
+        "judgment_slot": "step1_collectibility",
+        "valid_verdicts": ["COLLECTIBLE_PROBABLE", "NOT_COLLECTIBLE"]
+      },
+      "branches": [
+        {
+          "branch_id": "g004_l0_full_collateral",
+          "label": "Layer 0 upfront cash or letter of credit fully covers exposure",
+          "verdict": "COLLECTIBLE_PROBABLE",
+          "when": {
+            "op": "CALC_VS_POLICY",
+            "leaf_id": "ASC606-L0060",
+            "comparator": "GTE",
+            "policy_key": "asc606.collectibility.full_collateral_min_coverage_pct"
+          }
+        },
+        {
+          "branch_id": "g004_l0_bankrupt_undercollateralized",
+          "label": "Layer 0 active insolvency without full collateral",
+          "verdict": "NOT_COLLECTIBLE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0057", "comparator": "EQ", "value": "YES" },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0060",
+                "comparator": "LT",
+                "policy_key": "asc606.collectibility.full_collateral_min_coverage_pct"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_l0_investment_grade_clean_ar",
+          "label": "Layer 0 investment-grade credit with zero 90-day past-due AR and no insolvency",
+          "verdict": "COLLECTIBLE_PROBABLE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0059", "comparator": "EQ", "value": "INVESTMENT_GRADE" },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0058",
+                "comparator": "LTE",
+                "policy_key": "asc606.collectibility.max_clear_ar_past_due_90d_usd"
+              },
+              { "op": "LEAF", "leaf_id": "ASC606-L0057", "comparator": "EQ", "value": "NO" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_l0_present_ambiguous",
+          "label": "Layer 0 credit telemetry present but inconclusive",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H008",
+          "when": { "op": "LEAF", "leaf_id": "ASC606-L0059", "comparator": "EXISTS" }
+        },
+        {
+          "branch_id": "g004_l1_distress_no_collateral",
+          "label": "Impaired or distressed customer without full upfront collateral",
+          "verdict": "NOT_COLLECTIBLE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0053", "comparator": "EQ", "value": "IMPAIRED_OR_DISTRESS" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0056", "comparator": "IS_FALSY" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_l1_clean_credit_or_collateral",
+          "label": "Investment-grade credit with no write-offs or full collateral coverage",
+          "verdict": "COLLECTIBLE_PROBABLE",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0056", "comparator": "IS_TRUTHY" },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0053", "comparator": "EQ", "value": "INVESTMENT_GRADE" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0055", "comparator": "IS_FALSY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0054", "comparator": "EQ", "value": "NO" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_ambiguous_fallback",
+          "label": "Collectibility evidence requires judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H008",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G005": {
+      "gate_id": "ASC606-G005",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "PER_ITEM",
+      "item_collection_path": "/facts/promised_items",
+      "item_aggregation": {
+        "mode": "PRIORITY_VERDICT",
+        "priority_verdicts": ["AMBIGUOUS_NEEDS_JUDGMENT"],
+        "default_verdict": "OBLIGATIONS_IDENTIFIED",
+        "empty_verdict": "AMBIGUOUS_NEEDS_JUDGMENT"
+      },
+      "applicable_entrypoints": ["pipeline"],
+      "pass2_override": {
+        "handoff_id": "ASC606-H014",
+        "judgment_slot": "step2_item_distinctness",
+        "valid_verdicts": ["DISTINCT_SINGLE_PO", "DISTINCT_SERIES_PO", "COMBINED_BUNDLE_PO"],
+        "per_item": true
+      },
+      "branches": [
+        {
+          "branch_id": "g005_series_distinct",
+          "label": "Item forms a separately identifiable series of distinct transfers",
+          "verdict": "DISTINCT_SERIES_PO",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0145", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0184", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0188", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0114", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g005_distinct_single",
+          "label": "Item is sold standalone, usable with readily available resources, and separately identifiable",
+          "verdict": "DISTINCT_SINGLE_PO",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0145", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0189", "comparator": "IS_TRUTHY", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0112", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0184", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0188", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0114", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g005_combined_non_distinct",
+          "label": "Item lacks standalone benefit or is integrated with other promises",
+          "verdict": "COMBINED_BUNDLE_PO",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0145", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0112", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC606-L0189", "comparator": "IS_FALSY", "quantifier": "CURRENT_ITEM" },
+                      {
+                        "op": "ANY_OF",
+                        "operands": [
+                          { "op": "LEAF", "leaf_id": "ASC606-L0184", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+                          { "op": "LEAF", "leaf_id": "ASC606-L0188", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+                          { "op": "LEAF", "leaf_id": "ASC606-L0114", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g005_ambiguous",
+          "label": "Item distinctness indicators require judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H014",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G006": {
+      "gate_id": "ASC606-G006",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "PER_ITEM",
+      "item_collection_path": "/facts/modification_scope/remaining_obligations",
+      "item_aggregation": {
+        "mode": "UNANIMOUS_OR_DEFAULT",
+        "priority_verdicts": ["AMBIGUOUS_NEEDS_JUDGMENT"],
+        "unanimous_match_verdict": "DISTINCT",
+        "unanimous_output": "ALL_DISTINCT",
+        "default_verdict": "MIXED_DISTINCT_AND_NON_DISTINCT",
+        "empty_verdict": "AMBIGUOUS_NEEDS_JUDGMENT"
+      },
+      "applicable_entrypoints": ["contract_modifications"],
+      "pass2_override": {
+        "handoff_id": "ASC606-H002",
+        "judgment_slot": "distinctness",
+        "valid_verdicts": ["ALL_DISTINCT", "NONE_DISTINCT", "MIXED_DISTINCT_AND_NON_DISTINCT"]
+      },
+      "branches": [
+        {
+          "branch_id": "g006_mod_item_distinct_series",
+          "label": "Remaining obligation forms a separately identifiable series",
+          "verdict": "DISTINCT",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0241", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0246", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0247", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0238", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_mod_item_distinct_standalone",
+          "label": "Remaining obligation is sold standalone and separately identifiable",
+          "verdict": "DISTINCT",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0241", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0248", "comparator": "IS_TRUTHY", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0236", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0246", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0247", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0238", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_mod_item_non_distinct",
+          "label": "Remaining obligation cannot be used standalone",
+          "verdict": "NON_DISTINCT",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0241", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0236", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_mod_item_ambiguous",
+          "label": "Remaining obligation distinctness requires judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H002",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G007": {
+      "gate_id": "ASC606-G007",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "PER_ITEM",
+      "item_collection_path": "/facts/promised_items",
+      "applicable_entrypoints": ["pipeline"],
+      "precondition": {
+        "op": "ANY_OF",
+        "operands": [
+          { "op": "LEAF", "leaf_id": "ASC606-L0181", "comparator": "EXISTS", "quantifier": "CURRENT_ITEM" },
+          { "op": "LEAF", "leaf_id": "ASC606-L0183", "comparator": "EXISTS", "quantifier": "CURRENT_ITEM" }
+        ]
+      },
+      "not_applicable_verdict": "PRUNED",
+      "branches": [
+        {
+          "branch_id": "g007_standalone_invoices",
+          "label": "Positive 24-month standalone SKU invoices demonstrate standalone usability",
+          "verdict": "YES",
+          "when": { "op": "LEAF", "leaf_id": "ASC606-L0181", "comparator": "GT", "value": 0, "quantifier": "CURRENT_ITEM" }
+        },
+        {
+          "branch_id": "g007_open_interfaces",
+          "label": "Open interfaces and third-party integrators without proprietary dependency",
+          "verdict": "YES",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0183", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0180", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0182", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_proprietary_or_closed_no_sales",
+          "label": "Zero standalone invoices with no certified integrators and closed/proprietary dependency",
+          "verdict": "NO",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0181", "comparator": "EQ", "value": 0, "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0180", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0182", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0183", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_unclear",
+          "label": "Readily available resource evidence inconclusive",
+          "verdict": "UNCLEAR",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G008": {
+      "gate_id": "ASC606-G008",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "PER_ITEM",
+      "item_collection_path": "/facts/promised_items",
+      "applicable_entrypoints": ["pipeline"],
+      "precondition": { "op": "LEAF", "leaf_id": "ASC606-L0185", "comparator": "EXISTS", "quantifier": "CURRENT_ITEM" },
+      "not_applicable_verdict": "PRUNED",
+      "branches": [
+        {
+          "branch_id": "g008_series_yes",
+          "label": "Continuous stand-ready delivery with uniform service and identical progress measure",
+          "verdict": "YES",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0185", "comparator": "EQ", "value": "CONTINUOUS_STAND_READY", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0187", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0186", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g008_series_no",
+          "label": "Milestone cadence, varying period services, or differing progress measure",
+          "verdict": "NO",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0185", "comparator": "EQ", "value": "MILESTONE_DELIVERABLES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0187", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0186", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g008_series_unclear",
+          "label": "Series cadence indicators inconclusive",
+          "verdict": "UNCLEAR",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G009": {
+      "gate_id": "ASC606-G009",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "PER_ITEM",
+      "item_collection_path": "/facts/promised_items",
+      "applicable_entrypoints": ["pipeline"],
+      "precondition": { "op": "LEAF", "leaf_id": "ASC606-L0109", "comparator": "EXISTS", "quantifier": "CURRENT_ITEM" },
+      "not_applicable_verdict": "PRUNED",
+      "branches": [
+        {
+          "branch_id": "g009_separately_identifiable",
+          "label": "Configuration-only work with third-party implementers, independent go-live, and separate acceptance",
+          "verdict": "SEPARATELY_IDENTIFIABLE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0109", "comparator": "EQ", "value": "CONFIG_ONLY", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0111", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0108", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0110", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g009_integrated_non_distinct",
+          "label": "Core source rewrite or combined acceptance blocking independent go-live",
+          "verdict": "INTEGRATED_NON_DISTINCT",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0109", "comparator": "EQ", "value": "CORE_SOURCE_REWRITE", "quantifier": "CURRENT_ITEM" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0108", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+                ]
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0110", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0108", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0111", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g009_ambiguous",
+          "label": "Context integration evidence inconclusive",
+          "verdict": "AMBIGUOUS",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G010": {
+      "gate_id": "ASC606-G010",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["pipeline"],
+      "branches": [
+        {
+          "branch_id": "g010_ambiguous_vc_financing_noncash_payable",
+          "label": "Variable consideration constraint, financing > 12m, noncash FV, or payable-to-customer requires judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H019",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0091", "comparator": "IS_TRUTHY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0100", "comparator": "IS_FALSY", "quantifier": "ANY" }
+                ]
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0090", "comparator": "IS_TRUTHY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0086", "comparator": "GT", "value": 12 }
+                ]
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0093", "comparator": "IS_TRUTHY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0092", "comparator": "EQ", "value": "UNCLEAR" }
+                ]
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0082", "comparator": "IS_TRUTHY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0085", "comparator": "EQ", "value": "UNCLEAR" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g010_transaction_price_determined",
+          "label": "Transaction price components deterministically resolved",
+          "verdict": "TRANSACTION_PRICE_DETERMINED",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G011": {
+      "gate_id": "ASC606-G011",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["contract_modifications"],
+      "pass2_override": {
+        "handoff_id": "ASC606-H005",
+        "judgment_slot": "pricing",
+        "valid_verdicts": ["REFLECTS_SSP", "DOES_NOT_REFLECT_SSP"]
+      },
+      "branches": [
+        {
+          "branch_id": "g011_not_ssp",
+          "label": "Zero/non-positive incremental price or variance exceeding corporate SSP tolerance band",
+          "verdict": "DOES_NOT_REFLECT_SSP",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0255", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0212", "comparator": "LTE", "value": 0 },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0253", "comparator": "EQ", "value": "VOLUME_OR_RELATIONSHIP_CONCESSION" },
+                  {
+                    "op": "CALC_VS_POLICY",
+                    "leaf_id": "ASC606-L0214",
+                    "comparator": "GT",
+                    "policy_key": "asc606.contract_modifications.ssp_tolerance_band_pct",
+                    "use_abs": true
+                  }
+                ]
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0254", "comparator": "IN", "value": ["OBSERVABLE_CATALOG_SSP", "FIXED_LIST_PRICE", "FIXED_NEGOTIATED_PRICE"] },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0253", "comparator": "EQ", "value": "NONE" },
+                  {
+                    "op": "CALC_VS_POLICY",
+                    "leaf_id": "ASC606-L0214",
+                    "comparator": "GT",
+                    "policy_key": "asc606.contract_modifications.ssp_tolerance_band_pct",
+                    "use_abs": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g011_reflects_ssp",
+          "label": "Observable/fixed pricing within SSP tolerance band or selling-cost cap",
+          "verdict": "REFLECTS_SSP",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0255", "comparator": "IS_FALSY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0212", "comparator": "GT", "value": 0 },
+              { "op": "LEAF", "leaf_id": "ASC606-L0220", "comparator": "NE", "value": "PENDING_NEGOTIATION_OR_DISPUTE" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0254", "comparator": "IN", "value": ["OBSERVABLE_CATALOG_SSP", "FIXED_LIST_PRICE", "FIXED_NEGOTIATED_PRICE"] },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC606-L0253", "comparator": "EQ", "value": "NONE" },
+                      {
+                        "op": "CALC_VS_POLICY",
+                        "leaf_id": "ASC606-L0214",
+                        "comparator": "LTE",
+                        "policy_key": "asc606.contract_modifications.ssp_tolerance_band_pct",
+                        "use_abs": true
+                      }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC606-L0253", "comparator": "EQ", "value": "CONTRACT_SPECIFIC_SELLING_COST_SAVINGS" },
+                      {
+                        "op": "CALC_VS_POLICY",
+                        "leaf_id": "ASC606-L0214",
+                        "comparator": "LTE",
+                        "policy_key": "asc606.contract_modifications.selling_cost_adjustment_max_pct",
+                        "use_abs": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g011_ambiguous",
+          "label": "Modification pricing SSP equivalence requires judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H005",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G012": {
+      "gate_id": "ASC606-G012",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["pipeline"],
+      "precondition": { "op": "LEAF", "leaf_id": "ASC606-L0081", "comparator": "EXISTS" },
+      "not_applicable_verdict": "NOT_PROVIDED",
+      "pass2_override": {
+        "handoff_id": "ASC606-H015",
+        "judgment_slot": "step3_concession_history",
+        "valid_verdicts": ["NO_IMPLIED_CONCESSION", "IMPLIED_CONCESSION_HISTORY_EVALUATION"]
+      },
+      "branches": [
+        {
+          "branch_id": "g012_quality_defects_only",
+          "label": "Sufficient 24-month invoice sample and credit memos stem solely from quality defects",
+          "verdict": "NO_IMPLIED_CONCESSION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0081",
+                "comparator": "GTE",
+                "policy_key": "asc606.concession_history.min_sample_invoices_24m"
+              },
+              { "op": "LEAF", "leaf_id": "ASC606-L0080", "comparator": "EXISTS" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0079", "comparator": "EQ", "value": "YES" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g012_below_frequency_and_dollar_bands",
+          "label": "Credit-memo frequency and average concession percentage remain beneath corporate clear bands",
+          "verdict": "NO_IMPLIED_CONCESSION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0081",
+                "comparator": "GTE",
+                "policy_key": "asc606.concession_history.min_sample_invoices_24m"
+              },
+              { "op": "LEAF", "leaf_id": "ASC606-L0079", "comparator": "IN", "value": ["YES", "NO"] },
+              {
+                "op": "CALC_VS_POLICY",
+                "ratio_numerator_leaf_id": "ASC606-L0080",
+                "ratio_denominator_leaf_id": "ASC606-L0081",
+                "comparator": "LTE",
+                "policy_key": "asc606.concession_history.clear_no_history_max_freq_pct"
+              },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0078",
+                "comparator": "LT",
+                "policy_key": "asc606.concession_history.alert_avg_dollar_pct"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g012_implied_concession_alert",
+          "label": "Concession pattern exceeds clear threshold or lacks sufficient evidence",
+          "verdict": "IMPLIED_CONCESSION_HISTORY_EVALUATION",
+          "emitted_handoff_id": "ASC606-H015",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G013": {
+      "gate_id": "ASC606-G013",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["pipeline"],
+      "branches": [
+        {
+          "branch_id": "g013_single_po",
+          "label": "Single performance obligation requires no multi-PO allocation",
+          "verdict": "SINGLE_PO_NO_ALLOCATION_NEEDED",
+          "when": {
+            "op": "NOT",
+            "operand": { "op": "LEAF", "leaf_id": "ASC606-L0028", "comparator": "EXISTS", "quantifier": "ANY" }
+          }
+        },
+        {
+          "branch_id": "g013_ambiguous_ssp_or_exceptions",
+          "label": "Unobservable SSP or discount/variable allocation exception requires judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H021",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0027", "comparator": "IS_FALSY", "quantifier": "ANY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0036", "comparator": "EQ", "value": "UNCLEAR", "quantifier": "ANY" }
+                ]
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0038", "comparator": "IS_TRUTHY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0040", "comparator": "EQ", "value": "UNCLEAR" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g013_allocation_resolved",
+          "label": "Relative SSP allocation method deterministically resolved",
+          "verdict": "ALLOCATION_METHOD_RESOLVED",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G014": {
+      "gate_id": "ASC606-G014",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "PER_ITEM",
+      "item_collection_path": "/facts/allocation_terms/ssp_observations",
+      "applicable_entrypoints": ["pipeline"],
+      "precondition": { "op": "LEAF", "leaf_id": "ASC606-L0033", "comparator": "EXISTS", "quantifier": "CURRENT_ITEM" },
+      "not_applicable_verdict": "PRUNED",
+      "branches": [
+        {
+          "branch_id": "g014_residual_uncertain",
+          "label": "Zero standalone sales and no established list price",
+          "verdict": "RESIDUAL_ELIGIBLE_UNCERTAIN",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0033", "comparator": "EQ", "value": 0, "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0035", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g014_observable_clustered",
+          "label": "Sufficient 12-month standalone sales clustered within corridor",
+          "verdict": "OBSERVABLE_CLUSTERED",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0033",
+                "comparator": "GTE",
+                "policy_key": "asc606.ssp_variability.min_sample_sales_12m",
+                "quantifier": "CURRENT_ITEM"
+              },
+              {
+                "op": "CALC_VS_POLICY",
+                "ratio_numerator_leaf_id": "ASC606-L0034",
+                "ratio_denominator_leaf_id": "ASC606-L0033",
+                "comparator": "GTE",
+                "policy_key": "asc606.ssp_variability.observable_cluster_min_pct",
+                "quantifier": "CURRENT_ITEM"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g014_residual_highly_variable",
+          "label": "Wide price dispersion with low corridor clustering and high max/min ratio",
+          "verdict": "RESIDUAL_ELIGIBLE_HIGHLY_VARIABLE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0033",
+                "comparator": "GTE",
+                "policy_key": "asc606.ssp_variability.min_sample_sales_12m",
+                "quantifier": "CURRENT_ITEM"
+              },
+              {
+                "op": "CALC_VS_POLICY",
+                "ratio_numerator_leaf_id": "ASC606-L0034",
+                "ratio_denominator_leaf_id": "ASC606-L0033",
+                "comparator": "LTE",
+                "policy_key": "asc606.ssp_variability.highly_variable_max_cluster_pct",
+                "quantifier": "CURRENT_ITEM"
+              },
+              {
+                "op": "CALC_VS_POLICY",
+                "ratio_numerator_leaf_id": "ASC606-L0031",
+                "ratio_denominator_leaf_id": "ASC606-L0032",
+                "comparator": "GTE",
+                "policy_key": "asc606.ssp_variability.highly_variable_min_price_ratio",
+                "quantifier": "CURRENT_ITEM"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g014_ambiguous",
+          "label": "Standalone price dispersion falls in gray zone",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H021",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G015": {
+      "gate_id": "ASC606-G015",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["pipeline"],
+      "pass2_override": {
+        "handoff_id": "ASC606-H020",
+        "judgment_slot": "step4_discount_exception",
+        "valid_verdicts": ["PRO_RATA_ALL_POS", "ALLOCATE_TO_SUBSET_32_37"]
+      },
+      "branches": [
+        {
+          "branch_id": "g015_skipped_single_po",
+          "label": "Single performance obligation skips bundle discount allocation",
+          "verdict": "SKIPPED_SINGLE_PO",
+          "when": {
+            "op": "NOT",
+            "operand": { "op": "LEAF", "leaf_id": "ASC606-L0028", "comparator": "EXISTS", "quantifier": "ANY" }
+          }
+        },
+        {
+          "branch_id": "g015_no_bundle_discount",
+          "label": "No bundle discount present in arrangement",
+          "verdict": "NO_BUNDLE_DISCOUNT",
+          "when": { "op": "LEAF", "leaf_id": "ASC606-L0023", "comparator": "IS_FALSY" }
+        },
+        {
+          "branch_id": "g015_l0_qualifies_subset",
+          "label": "Subset SKUs sold standalone and discount variance within historical policy match band",
+          "verdict": "ALLOCATE_TO_SUBSET_32_37",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0022", "comparator": "EQ", "value": "YES" },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0015",
+                "comparator": "LTE",
+                "policy_key": "asc606.discount_subset.historical_match_max_variance_pct",
+                "use_abs": true
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g015_pro_rata_all",
+          "label": "Bundle discount fails subset criteria and allocates pro rata",
+          "verdict": "PRO_RATA_ALL_POS",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0024", "comparator": "EQ", "value": "NO" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0025", "comparator": "EQ", "value": "NO" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0019", "comparator": "EQ", "value": "NO" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g015_ambiguous",
+          "label": "Bundle discount subset allocation requires judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H020",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G016": {
+      "gate_id": "ASC606-G016",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "PER_ITEM",
+      "item_collection_path": "/facts/promised_items",
+      "item_aggregation": {
+        "mode": "PRIORITY_VERDICT",
+        "priority_verdicts": ["AMBIGUOUS_NEEDS_JUDGMENT"],
+        "default_verdict": "ALL_ITEMS_RESOLVED",
+        "empty_verdict": "ALL_ITEMS_RESOLVED"
+      },
+      "applicable_entrypoints": ["pipeline"],
+      "pass2_override": {
+        "handoff_id": "ASC606-H023",
+        "judgment_slot": "step5_items",
+        "valid_verdicts": [
+          "OVER_TIME_25_27A",
+          "OVER_TIME_25_27B",
+          "OVER_TIME_25_27C",
+          "POINT_IN_TIME_CONTROL_TRANSFERRED",
+          "POINT_IN_TIME_DEFER_ACCEPTANCE",
+          "IP_FUNCTIONAL_POINT_IN_TIME",
+          "IP_SYMBOLIC_OVER_TIME"
+        ],
+        "per_item": true
+      },
+      "branches": [
+        {
+          "branch_id": "g016_ip_functional",
+          "label": "Functional intellectual property license recognized at a point in time",
+          "verdict": "IP_FUNCTIONAL_POINT_IN_TIME",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0127", "comparator": "EQ", "value": "IP_LICENSE", "quantifier": "CURRENT_ITEM" },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC606-L0123", "comparator": "IN", "value": ["EXECUTES_CODE", "FORMULA_OR_PATENT", "FIXED_MEDIA"], "quantifier": "CURRENT_ITEM" },
+                      { "op": "LEAF", "leaf_id": "ASC606-L0125", "comparator": "EQ", "value": "YES_FULL_UTILITY", "quantifier": "CURRENT_ITEM" },
+                      { "op": "LEAF", "leaf_id": "ASC606-L0126", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC606-L0123", "comparator": "EXISTS", "quantifier": "CURRENT_ITEM" } },
+                      { "op": "LEAF", "leaf_id": "ASC606-L0120", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+                      { "op": "LEAF", "leaf_id": "ASC606-L0119", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g016_over_time_a",
+          "label": "Customer simultaneously receives and consumes benefits",
+          "verdict": "OVER_TIME_25_27A",
+          "when": { "op": "LEAF", "leaf_id": "ASC606-L0135", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" }
+        },
+        {
+          "branch_id": "g016_over_time_b",
+          "label": "Entity creates or enhances asset controlled by customer",
+          "verdict": "OVER_TIME_25_27B",
+          "when": { "op": "LEAF", "leaf_id": "ASC606-L0137", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" }
+        },
+        {
+          "branch_id": "g016_over_time_c",
+          "label": "No alternative use and enforceable right to payment including reasonable margin",
+          "verdict": "OVER_TIME_25_27C",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0136", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0134", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0130", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+                  {
+                    "op": "CALC_VS_POLICY",
+                    "leaf_id": "ASC606-L0131",
+                    "comparator": "GTE",
+                    "policy_key": "asc606.alternative_use.custom_bom_prohibitive_min_pct",
+                    "quantifier": "CURRENT_ITEM"
+                  },
+                  {
+                    "op": "CALC_VS_POLICY",
+                    "ratio_numerator_leaf_id": "ASC606-L0132",
+                    "ratio_denominator_leaf_id": "ASC606-L0129",
+                    "comparator": "GTE",
+                    "policy_key": "asc606.alternative_use.rework_prohibitive_min_pct",
+                    "quantifier": "CURRENT_ITEM"
+                  }
+                ]
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0144", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC606-L0143", "comparator": "EQ", "value": "COST_PLUS_MARKUP", "quantifier": "CURRENT_ITEM" },
+                      {
+                        "op": "CALC_VS_POLICY",
+                        "leaf_id": "ASC606-L0141",
+                        "comparator": "GTE",
+                        "policy_key": "asc606.right_to_payment.min_reasonable_margin_pct",
+                        "quantifier": "CURRENT_ITEM"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      { "op": "LEAF", "leaf_id": "ASC606-L0143", "comparator": "EQ", "value": "PRO_RATA_CONTRACT_PRICE", "quantifier": "CURRENT_ITEM" },
+                      {
+                        "op": "CALC_VS_POLICY",
+                        "leaf_id": "ASC606-L0142",
+                        "comparator": "GTE",
+                        "policy_key": "asc606.right_to_payment.min_reasonable_margin_pct",
+                        "quantifier": "CURRENT_ITEM"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g016_pit_transferred",
+          "label": "Point-in-time transfer indicators satisfied without blocking acceptance or bill-and-hold failure",
+          "verdict": "POINT_IN_TIME_CONTROL_TRANSFERRED",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0158", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0159", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0160", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0156", "comparator": "IS_FALSY", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0157", "comparator": "IS_FALSY", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g016_ambiguous",
+          "label": "Control transfer pattern or acceptance/bill-and-hold conditions require judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H023",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G017": {
+      "gate_id": "ASC606-G017",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "PER_ITEM",
+      "item_collection_path": "/facts/promised_items",
+      "applicable_entrypoints": ["pipeline"],
+      "precondition": { "op": "LEAF", "leaf_id": "ASC606-L0123", "comparator": "EXISTS", "quantifier": "CURRENT_ITEM" },
+      "not_applicable_verdict": "PRUNED_NON_IP",
+      "branches": [
+        {
+          "branch_id": "g017_unclear_inputs",
+          "label": "Any core IP operational utility attribute is unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H023",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0123", "comparator": "EQ", "value": "UNCLEAR", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0125", "comparator": "EQ", "value": "UNCLEAR", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0126", "comparator": "EQ", "value": "UNCLEAR", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g017_functional_ip",
+          "label": "Standalone executable/formula/media IP retains full utility without continuous vendor feed",
+          "verdict": "FUNCTIONAL_IP",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0123", "comparator": "IN", "value": ["EXECUTES_CODE", "FORMULA_OR_PATENT", "FIXED_MEDIA"], "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0125", "comparator": "EQ", "value": "YES_FULL_UTILITY", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0126", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0124", "comparator": "IN", "value": ["YES", "NO_HISTORY"], "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g017_symbolic_ip",
+          "label": "Brand/trademark or vendor-dependent IP losing utility without ongoing activity",
+          "verdict": "SYMBOLIC_IP",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0123", "comparator": "EQ", "value": "BRAND_OR_TRADEMARK_ONLY", "quantifier": "CURRENT_ITEM" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0125", "comparator": "IN", "value": ["DEGRADES_RAPIDLY", "NO_UTILITY"], "quantifier": "CURRENT_ITEM" }
+                ]
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0123", "comparator": "NE", "value": "HYBRID", "quantifier": "CURRENT_ITEM" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0125", "comparator": "EQ", "value": "NO_UTILITY", "quantifier": "CURRENT_ITEM" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0126", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g017_ambiguous",
+          "label": "Hybrid or mixed IP operational profile requires judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H023",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G018": {
+      "gate_id": "ASC606-G018",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "PER_ITEM",
+      "item_collection_path": "/facts/promised_items",
+      "applicable_entrypoints": ["pipeline"],
+      "precondition": { "op": "LEAF", "leaf_id": "ASC606-L0130", "comparator": "EXISTS", "quantifier": "CURRENT_ITEM" },
+      "not_applicable_verdict": "PRUNED",
+      "branches": [
+        {
+          "branch_id": "g018_contract_prohibits_redirection",
+          "label": "Contract explicitly prohibits redirecting asset to another customer",
+          "verdict": "NO_ALTERNATIVE_USE",
+          "when": { "op": "LEAF", "leaf_id": "ASC606-L0130", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" }
+        },
+        {
+          "branch_id": "g018_redirection_unclear",
+          "label": "Contractual redirection restriction unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H023",
+          "when": { "op": "LEAF", "leaf_id": "ASC606-L0130", "comparator": "EQ", "value": "UNCLEAR", "quantifier": "CURRENT_ITEM" }
+        },
+        {
+          "branch_id": "g018_prohibitive_custom_bom",
+          "label": "Custom bill-of-materials ratio meets or exceeds prohibitive policy threshold",
+          "verdict": "NO_ALTERNATIVE_USE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0130", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0131",
+                "comparator": "GTE",
+                "policy_key": "asc606.alternative_use.custom_bom_prohibitive_min_pct",
+                "quantifier": "CURRENT_ITEM"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g018_prohibitive_rework",
+          "label": "Estimated rework cost ratio meets or exceeds prohibitive policy threshold",
+          "verdict": "NO_ALTERNATIVE_USE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0130", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              {
+                "op": "CALC_VS_POLICY",
+                "ratio_numerator_leaf_id": "ASC606-L0132",
+                "ratio_denominator_leaf_id": "ASC606-L0129",
+                "comparator": "GTE",
+                "policy_key": "asc606.alternative_use.rework_prohibitive_min_pct",
+                "quantifier": "CURRENT_ITEM"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g018_has_alternative_use",
+          "label": "No redirection bar with low custom BOM and trivial rework cost",
+          "verdict": "HAS_ALTERNATIVE_USE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0130", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0131",
+                "comparator": "LT",
+                "policy_key": "asc606.alternative_use.custom_bom_prohibitive_min_pct",
+                "quantifier": "CURRENT_ITEM"
+              },
+              {
+                "op": "CALC_VS_POLICY",
+                "ratio_numerator_leaf_id": "ASC606-L0132",
+                "ratio_denominator_leaf_id": "ASC606-L0129",
+                "comparator": "LTE",
+                "policy_key": "asc606.alternative_use.rework_trivial_max_pct",
+                "quantifier": "CURRENT_ITEM"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g018_ambiguous",
+          "label": "Intermediate rework or BOM economics require judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H023",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G019": {
+      "gate_id": "ASC606-G019",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "PER_ITEM",
+      "item_collection_path": "/facts/promised_items",
+      "applicable_entrypoints": ["pipeline"],
+      "precondition": { "op": "LEAF", "leaf_id": "ASC606-L0143", "comparator": "EXISTS", "quantifier": "CURRENT_ITEM" },
+      "not_applicable_verdict": "PRUNED",
+      "branches": [
+        {
+          "branch_id": "g019_cost_only_or_none",
+          "label": "Termination payout formula covers costs only or provides no payout",
+          "verdict": "FAILS_COST_ONLY_OR_NONE",
+          "when": { "op": "LEAF", "leaf_id": "ASC606-L0143", "comparator": "IN", "value": ["COST_ONLY", "NONE"], "quantifier": "CURRENT_ITEM" }
+        },
+        {
+          "branch_id": "g019_cost_plus_markup_qualifies",
+          "label": "Cost-plus termination markup meets or exceeds policy margin floor",
+          "verdict": "QUALIFIES_REASONABLE_MARGIN",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0143", "comparator": "EQ", "value": "COST_PLUS_MARKUP", "quantifier": "CURRENT_ITEM" },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0141",
+                "comparator": "GTE",
+                "policy_key": "asc606.right_to_payment.min_reasonable_margin_pct",
+                "quantifier": "CURRENT_ITEM"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g019_pro_rata_margin_qualifies",
+          "label": "Pro-rata contract price payout reflects margin at or above policy floor",
+          "verdict": "QUALIFIES_REASONABLE_MARGIN",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0143", "comparator": "EQ", "value": "PRO_RATA_CONTRACT_PRICE", "quantifier": "CURRENT_ITEM" },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0142",
+                "comparator": "GTE",
+                "policy_key": "asc606.right_to_payment.min_reasonable_margin_pct",
+                "quantifier": "CURRENT_ITEM"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g019_ambiguous",
+          "label": "Termination payout margin falls below floor or is unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H023",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G020": {
+      "gate_id": "ASC606-G020",
+      "evaluation_mode": "ALL_APPLICABLE",
+      "scope": "PER_ITEM",
+      "item_collection_path": "/facts/promised_items",
+      "applicable_entrypoints": ["pipeline"],
+      "precondition": {
+        "op": "ANY_OF",
+        "operands": [
+          { "op": "LEAF", "leaf_id": "ASC606-L0139", "comparator": "EXISTS", "quantifier": "CURRENT_ITEM" },
+          { "op": "LEAF", "leaf_id": "ASC606-L0138", "comparator": "EXISTS", "quantifier": "CURRENT_ITEM" }
+        ]
+      },
+      "not_applicable_verdict": "PRUNED",
+      "branches": [
+        {
+          "branch_id": "g020_simultaneous_consumption_yes",
+          "label": "Replacement vendor would not need to reperform prior work",
+          "verdict": "OVER_TIME_A_YES",
+          "when": { "op": "LEAF", "leaf_id": "ASC606-L0139", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+        },
+        {
+          "branch_id": "g020_wip_title_yes",
+          "label": "Customer holds legal title to work in process",
+          "verdict": "OVER_TIME_B_YES",
+          "when": { "op": "LEAF", "leaf_id": "ASC606-L0138", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" }
+        },
+        {
+          "branch_id": "g020_wip_offsite_no_title",
+          "label": "Work performed off customer premises with no customer title to WIP",
+          "verdict": "OVER_TIME_B_NO",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0140", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0138", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        }
+      ]
+    },
+    "ASC606-G021": {
+      "gate_id": "ASC606-G021",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "PER_ITEM",
+      "item_collection_path": "/facts/promised_items",
+      "applicable_entrypoints": ["pipeline"],
+      "precondition": { "op": "LEAF", "leaf_id": "ASC606-L0150", "comparator": "EXISTS", "quantifier": "CURRENT_ITEM" },
+      "not_applicable_verdict": "PRUNED",
+      "branches": [
+        {
+          "branch_id": "g021_trial_or_subjective",
+          "label": "Trial evaluation period or subjective acceptance criteria defers recognition",
+          "verdict": "DEFER_PENDING_CUSTOMER_ACCEPTANCE",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0150", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0147", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g021_formality_recognize",
+          "label": "Objective pre-verifiable specs backed by sufficient 24-month ERP acceptance pass rate",
+          "verdict": "ACCEPTANCE_FORMALITY_RECOGNIZE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0150", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0147", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0151", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0148",
+                "comparator": "GTE",
+                "policy_key": "asc606.acceptance.min_historical_sample_count",
+                "quantifier": "CURRENT_ITEM"
+              },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0149",
+                "comparator": "GTE",
+                "policy_key": "asc606.acceptance.min_historical_pass_rate_pct",
+                "quantifier": "CURRENT_ITEM"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g021_ambiguous",
+          "label": "Customer acceptance telemetry inconclusive",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H023",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G022": {
+      "gate_id": "ASC606-G022",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["pipeline"],
+      "pass2_override": {
+        "handoff_id": "ASC606-H006",
+        "judgment_slot": "principal_agent_items",
+        "valid_verdicts": ["PRINCIPAL_GROSS", "AGENT_NET"],
+        "per_item": true
+      },
+      "branches": [
+        {
+          "branch_id": "g022_no_third_party",
+          "label": "No promised item involves a third-party supplier",
+          "verdict": "NOT_APPLICABLE_NO_THIRD_PARTY",
+          "when": {
+            "op": "NOT",
+            "operand": { "op": "LEAF", "leaf_id": "ASC606-L0115", "comparator": "IS_TRUTHY", "quantifier": "ANY" }
+          }
+        },
+        {
+          "branch_id": "g022_all_principal_clear",
+          "label": "Entity clearly controls fulfillment, inventory, and pricing before customer transfer",
+          "verdict": "ALL_ITEMS_RESOLVED",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0162", "comparator": "EQ", "value": "YES", "quantifier": "ALL" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0164", "comparator": "EQ", "value": "YES", "quantifier": "ALL" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0178", "comparator": "EQ", "value": "NO", "quantifier": "ALL" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g022_ambiguous",
+          "label": "Mixed or unclear third-party control indicators require judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H006",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G023": {
+      "gate_id": "ASC606-G023",
+      "evaluation_mode": "ALL_APPLICABLE",
+      "scope": "PER_ITEM",
+      "item_collection_path": "/facts/promised_items",
+      "applicable_entrypoints": ["pipeline"],
+      "precondition": { "op": "LEAF", "leaf_id": "ASC606-L0168", "comparator": "EXISTS", "quantifier": "CURRENT_ITEM" },
+      "not_applicable_verdict": "PRUNED",
+      "branches": [
+        {
+          "branch_id": "g023_inventory_risk_yes",
+          "label": "Nonrefundable supplier commitment or pre-order title without unconditional return right",
+          "verdict": "INVENTORY_RISK_YES",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0169", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0168", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0172", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g023_pricing_discretion_yes",
+          "label": "No supplier resale price cap, entity retains full price variance, and not paid fixed commission",
+          "verdict": "PRICING_DISCRETION_YES",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0173", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0171", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0170", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        }
+      ]
+    },
+    "ASC606-G024": {
+      "gate_id": "ASC606-G024",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["pipeline"],
+      "pass2_override": {
+        "handoff_id": "ASC606-H024",
+        "judgment_slot": "warranties_and_rights_items",
+        "valid_verdicts": [
+          "ASSURANCE_WARRANTY_ASC460",
+          "SERVICE_WARRANTY_DISTINCT_PO",
+          "MATERIAL_RIGHT_SEPARATE_PO",
+          "MARKETING_OFFER_NO_MATERIAL_RIGHT"
+        ],
+        "per_item": true
+      },
+      "branches": [
+        {
+          "branch_id": "g024_ambiguous_warranty_or_option",
+          "label": "Unclear warranty service scope or customer option discount materiality",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H024",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0199", "comparator": "EQ", "value": "UNCLEAR", "quantifier": "ANY" },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0191", "comparator": "IS_TRUTHY", "quantifier": "ANY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0192", "comparator": "EQ", "value": "UNCLEAR", "quantifier": "ANY" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g024_resolved",
+          "label": "All warranties and customer options deterministically resolved",
+          "verdict": "WARRANTIES_AND_RIGHTS_RESOLVED",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G025": {
+      "gate_id": "ASC606-G025",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "PER_ITEM",
+      "item_collection_path": "/facts/promised_items",
+      "applicable_entrypoints": ["pipeline"],
+      "precondition": { "op": "LEAF", "leaf_id": "ASC606-L0195", "comparator": "EXISTS", "quantifier": "CURRENT_ITEM" },
+      "not_applicable_verdict": "PRUNED",
+      "branches": [
+        {
+          "branch_id": "g025_service_warranty",
+          "label": "Warranty includes non-defect services",
+          "verdict": "SERVICE_WARRANTY_DISTINCT_PO",
+          "when": { "op": "LEAF", "leaf_id": "ASC606-L0195", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" }
+        },
+        {
+          "branch_id": "g025_statutory_assurance",
+          "label": "Defect-only warranty mandated by law",
+          "verdict": "ASSURANCE_WARRANTY_ASC460",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0195", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0198", "comparator": "EQ", "value": "YES", "quantifier": "CURRENT_ITEM" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g025_duration_within_peer_band",
+          "label": "Defect-only warranty duration within policy peer multiplier",
+          "verdict": "ASSURANCE_WARRANTY_ASC460",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0195", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0198", "comparator": "EQ", "value": "NO", "quantifier": "CURRENT_ITEM" },
+              {
+                "op": "CALC_VS_POLICY",
+                "ratio_numerator_leaf_id": "ASC606-L0197",
+                "ratio_denominator_leaf_id": "ASC606-L0196",
+                "comparator": "LTE",
+                "policy_key": "asc606.warranty.standard_duration_max_multiplier",
+                "quantifier": "CURRENT_ITEM"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g025_ambiguous",
+          "label": "Warranty duration exceeds peer multiplier or facts are unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H024",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G026": {
+      "gate_id": "ASC606-G026",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["pipeline"],
+      "pass2_override": {
+        "handoff_id": "ASC606-H001",
+        "judgment_slot": "asc340_40_costs",
+        "valid_verdicts": [
+          "CAPITALIZE_AND_AMORTIZE_OVER_INITIAL_TERM",
+          "CAPITALIZE_AND_AMORTIZE_OVER_RENEWAL_LIFE",
+          "EXPENSE_AS_INCURRED"
+        ]
+      },
+      "branches": [
+        {
+          "branch_id": "g026_no_costs",
+          "label": "No incremental contract acquisition costs reported",
+          "verdict": "NO_CONTRACT_COSTS_REPORTED",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0043", "comparator": "IS_NULL" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0043", "comparator": "LTE", "value": 0 }
+            ]
+          }
+        },
+        {
+          "branch_id": "g026_non_incremental",
+          "label": "Costs would be incurred regardless of obtaining contract",
+          "verdict": "EXPENSE_AS_INCURRED",
+          "when": { "op": "LEAF", "leaf_id": "ASC606-L0048", "comparator": "IS_TRUTHY" }
+        },
+        {
+          "branch_id": "g026_non_commensurate_renewal_spread",
+          "label": "Renewal commission spread meets or exceeds non-commensurate policy floor",
+          "verdict": "CAPITALIZE_AND_AMORTIZE_OVER_RENEWAL_LIFE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0042", "comparator": "IS_TRUTHY" },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0002",
+                "comparator": "GTE",
+                "policy_key": "asc340_40.non_commensurate_min_spread_pct"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g026_renewal_amort_ambiguous",
+          "label": "Anticipated renewals with gray-band or non-commensurate legacy commission indicator",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H001",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0042", "comparator": "IS_TRUTHY" },
+              {
+                "op": "NOT",
+                "operand": {
+                  "op": "ANY_OF",
+                  "operands": [
+                    {
+                      "op": "CALC_VS_POLICY",
+                      "leaf_id": "ASC606-L0002",
+                      "comparator": "LTE",
+                      "policy_key": "asc340_40.commensurate_max_spread_pct"
+                    },
+                    {
+                      "op": "ALL_OF",
+                      "operands": [
+                        { "op": "LEAF", "leaf_id": "ASC606-L0002", "comparator": "IS_NULL" },
+                        { "op": "LEAF", "leaf_id": "ASC606-L0046", "comparator": "EQ", "value": "YES" }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g026_short_term_expedient",
+          "label": "Amortization period within short-term commission expedient cap",
+          "verdict": "EXPENSE_PRACTICAL_EXPEDIENT_340_40_25_4",
+          "when": {
+            "op": "CALC_VS_POLICY",
+            "leaf_id": "ASC606-L0041",
+            "comparator": "LTE",
+            "policy_key": "asc340_40.max_expedient_months"
+          }
+        },
+        {
+          "branch_id": "g026_capitalize_and_amortize",
+          "label": "Capitalize incremental acquisition costs and amortize systematically",
+          "verdict": "CAPITALIZE_AND_AMORTIZE",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G027": {
+      "gate_id": "ASC606-G027",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["contract_modifications"],
+      "branches": [
+        {
+          "branch_id": "g027_existing_terms",
+          "label": "Change operates strictly under an existing contract formula",
+          "verdict": "NO_MODIFICATION_EXISTING_TERMS",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0225", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0223", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0224", "comparator": "IS_FALSY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0222", "comparator": "IS_FALSY" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g027_not_enforceable",
+          "label": "Modification lacks enforceable approval",
+          "verdict": "NO_ACCOUNTING_WAIT_FOR_APPROVAL",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0215", "comparator": "IN", "value": ["UNEXECUTED_DRAFT_OR_EMAIL", "UNILATERAL_REQUEST_ONLY"] },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0219", "comparator": "IS_FALSY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0218", "comparator": "IS_FALSY" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g027_prospective_separate_contract",
+          "label": "Adds distinct deliverables at price reflecting standalone selling price",
+          "verdict": "PROSPECTIVE_SEPARATE_CONTRACT",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0229", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0248", "comparator": "IS_TRUTHY", "quantifier": "ALL" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0236", "comparator": "EQ", "value": "YES", "quantifier": "ALL" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0246", "comparator": "EQ", "value": "NO", "quantifier": "ALL" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0247", "comparator": "EQ", "value": "NO", "quantifier": "ALL" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0238", "comparator": "EQ", "value": "NO", "quantifier": "ALL" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0255", "comparator": "IS_FALSY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0212", "comparator": "GT", "value": 0 },
+              { "op": "LEAF", "leaf_id": "ASC606-L0254", "comparator": "IN", "value": ["OBSERVABLE_CATALOG_SSP", "FIXED_LIST_PRICE", "FIXED_NEGOTIATED_PRICE"] },
+              {
+                "op": "CALC_VS_POLICY",
+                "leaf_id": "ASC606-L0214",
+                "comparator": "LTE",
+                "policy_key": "asc606.contract_modifications.ssp_tolerance_band_pct",
+                "use_abs": true
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g027_prospective_termination_and_new",
+          "label": "Remaining obligations are distinct but pricing does not reflect standalone selling price",
+          "verdict": "PROSPECTIVE_TERMINATION_AND_NEW",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0248", "comparator": "IS_TRUTHY", "quantifier": "ALL" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0236", "comparator": "EQ", "value": "YES", "quantifier": "ALL" },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  { "op": "LEAF", "leaf_id": "ASC606-L0229", "comparator": "IS_FALSY" },
+                  { "op": "LEAF", "leaf_id": "ASC606-L0255", "comparator": "IS_TRUTHY" },
+                  {
+                    "op": "CALC_VS_POLICY",
+                    "leaf_id": "ASC606-L0214",
+                    "comparator": "GT",
+                    "policy_key": "asc606.contract_modifications.ssp_tolerance_band_pct",
+                    "use_abs": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g027_cumulative_catch_up",
+          "label": "Remaining obligations are not distinct from partially satisfied performance",
+          "verdict": "CUMULATIVE_CATCH_UP",
+          "when": { "op": "LEAF", "leaf_id": "ASC606-L0236", "comparator": "EQ", "value": "NO", "quantifier": "ALL" }
+        },
+        {
+          "branch_id": "g027_pending_judgment",
+          "label": "Upstream modification predicate requires judgment",
+          "verdict": "PENDING_JUDGMENT",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G028": {
+      "gate_id": "ASC606-G028",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["contract_modifications"],
+      "pass2_override": {
+        "handoff_id": "ASC606-H004",
+        "judgment_slot": "existing_formula",
+        "valid_verdicts": ["EXISTING_CONTRACT_OPERATION", "CONTRACT_MODIFICATION"]
+      },
+      "branches": [
+        {
+          "branch_id": "g028_explicit_modification",
+          "label": "Not triggered by existing clause, requires mutual renegotiation, or adds uncontemplated scope",
+          "verdict": "CONTRACT_MODIFICATION",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0225", "comparator": "IS_FALSY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0224", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0222", "comparator": "IS_TRUTHY" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g028_existing_operation",
+          "label": "Triggered strictly by pre-specified original contract pricing formula without renegotiation",
+          "verdict": "EXISTING_CONTRACT_OPERATION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0225", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0223", "comparator": "IS_TRUTHY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0224", "comparator": "IS_FALSY" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0222", "comparator": "IS_FALSY" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g028_ambiguous",
+          "label": "Existing formula boundary requires judgment",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H004",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    },
+    "ASC606-G029": {
+      "gate_id": "ASC606-G029",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": ["contract_modifications"],
+      "precondition": { "op": "LEAF", "leaf_id": "ASC606-L0226", "comparator": "EXISTS" },
+      "not_applicable_verdict": "PRUNED",
+      "branches": [
+        {
+          "branch_id": "g029_contract_modification",
+          "label": "Adds new SKU, deviates from original rate card, or falls outside original volume tiers",
+          "verdict": "CONTRACT_MODIFICATION",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0226", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0227", "comparator": "EQ", "value": "NO" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0228", "comparator": "EQ", "value": "NO" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g029_existing_operation",
+          "label": "Matches original rate card, stays within volume tiers, and adds no new SKU",
+          "verdict": "EXISTING_CONTRACT_OPERATION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              { "op": "LEAF", "leaf_id": "ASC606-L0226", "comparator": "EQ", "value": "NO" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0227", "comparator": "EQ", "value": "YES" },
+              { "op": "LEAF", "leaf_id": "ASC606-L0228", "comparator": "EQ", "value": "YES" }
+            ]
+          }
+        },
+        {
+          "branch_id": "g029_ambiguous",
+          "label": "Existing formula rate-card telemetry inconclusive",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC606-H004",
+          "when": { "op": "ELSE" }
+        }
+      ]
+    }
+  }
+}

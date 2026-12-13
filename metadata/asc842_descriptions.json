@@ -1,0 +1,1807 @@
+{
+  "schema_version": "1.0.0",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "namespace": "ASC842",
+  "nodes": {
+    "ASC842-R001": {
+      "display_label": "Lease Accounting Engine",
+      "predicate_label": null,
+      "what_it_is": "Top-level deterministic rules engine orchestrating lessee, lessor, modification, and specialized lease overlays.",
+      "why_it_matters": "Enforces sequential gating, balance-sheet measurement rules, and isolated cross-engine delegation.",
+      "goal": "Deliver a verifiable lease classification, measurement basis, and overlay conclusion with full trace coverage.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "d53fce75d89a344da5dc7dee36dc0911f815ca1c75f0281bd2f70ca933504934"
+    },
+    "ASC842-B001": {
+      "display_label": "Scope and Identification",
+      "predicate_label": null,
+      "what_it_is": "Decision branch testing scope exclusions, common-control written terms, asset identification, and substitution rights.",
+      "why_it_matters": "Screens out service contracts and excluded asset classes before applying lease accounting.",
+      "goal": "Determine whether the arrangement contains an in-scope lease.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-B002": {
+      "display_label": "Component Separation Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch resolving lessee and lessor component combination elections, non-components, and price allocation.",
+      "why_it_matters": "Defines whether lease and nonlease elements are separated, combined, or routed to the revenue engine.",
+      "goal": "Establish the component unit of account and allocated lease consideration.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-B003": {
+      "display_label": "Term and Rate Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch resolving enforceable lease term, option certainty, short-term exemptions, and discount rate hierarchy.",
+      "why_it_matters": "Drives present-value inputs used in both classification tests and initial balance-sheet measurement.",
+      "goal": "Determine the effective lease term and authoritative discount rate source.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-B004": {
+      "display_label": "Lease Classification Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch classifying lessee and lessor arrangements across finance, operating, sales-type, and direct-financing.",
+      "why_it_matters": "Determines income-statement pattern, balance-sheet accounts, and variable-payment selling-loss overrides.",
+      "goal": "Assign a deterministic lease classification while respecting near-end-of-life exemptions and overrides.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-B005": {
+      "display_label": "Initial Measurement Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch routing initial lessee liability/right-of-use recognition, lessor net investment, and leasehold improvements.",
+      "why_it_matters": "Produces standardized balance-sheet tags and separates short-term expense paths from recognized leases.",
+      "goal": "Confirm the initial recognition basis and applicable balance metadata tags.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "27a72b06c1d0b62eeada29b543153f7e4c356c2c9f46a95d157516dc627f7229"
+    },
+    "ASC842-B006": {
+      "display_label": "Lease Modifications Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch routing lease modifications, partial terminations, scope reductions, and non-modification reassessments.",
+      "why_it_matters": "Separates standalone new contracts from remeasurements and partial-termination gain or loss adjustments.",
+      "goal": "Select the exact modification or reassessment accounting pathway.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-B007": {
+      "display_label": "Specialized Lease Overlays",
+      "predicate_label": null,
+      "what_it_is": "Decision branch housing build-to-suit construction control, sale-leaseback control transfer, and sublease overlays.",
+      "why_it_matters": "Enforces specialized control-transfer blockers and underlying-asset classification rules.",
+      "goal": "Resolve complex multi-party lease structures without contaminating standard lease logic.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "d53fce75d89a344da5dc7dee36dc0911f815ca1c75f0281bd2f70ca933504934"
+    },
+    "ASC842-G001": {
+      "display_label": "Scope Identification Gate",
+      "predicate_label": "scope and identification",
+      "what_it_is": "Deterministic rule gate evaluating scope and identification across 10 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (AMBIGUOUS_NEEDS_JUDGMENT, CONTAINS_LEASE, NO_LEASE, OUT_OF_SCOPE) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable scope and identification outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-G002": {
+      "display_label": "Components Gate",
+      "predicate_label": "components",
+      "what_it_is": "Deterministic rule gate evaluating components across 9 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (AMBIGUOUS_NEEDS_JUDGMENT, COMBINED_OPERATING_IN_ASC842_15_42A, COMBINE_LEASE_AND_NONLEASE, ROUTED_100PCT_TO_ASC606_15_42B) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable components outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-G003": {
+      "display_label": "Term Rate Gate",
+      "predicate_label": "term and rate",
+      "what_it_is": "Deterministic rule gate evaluating term and rate across 4 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (AMBIGUOUS_NEEDS_JUDGMENT, SHORT_TERM_EXEMPT, TERM_AND_RATE_DETERMINED) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable term and rate outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-G004": {
+      "display_label": "Classification Gate",
+      "predicate_label": "classification",
+      "what_it_is": "Deterministic rule gate evaluating classification across 7 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (AMBIGUOUS_NEEDS_JUDGMENT, DIRECT_FINANCING_LEASE, FINANCE_LEASE, OPERATING_LEASE) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable classification outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-G005": {
+      "display_label": "Measurement Gate",
+      "predicate_label": "measurement",
+      "what_it_is": "Deterministic rule gate evaluating measurement across 5 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (DEPOSIT_LIABILITY_842_30_25_3, INITIAL_RECOGNITION_COMPUTED, LESSOR_NET_INVESTMENT_RECOGNIZED, LESSOR_OPERATING_ASSET_RETAINED) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable measurement outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "27a72b06c1d0b62eeada29b543153f7e4c356c2c9f46a95d157516dc627f7229"
+    },
+    "ASC842-G006": {
+      "display_label": "Modifications Gate",
+      "predicate_label": "modifications",
+      "what_it_is": "Deterministic rule gate evaluating modifications across 8 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (AMBIGUOUS_NEEDS_JUDGMENT, LESSOR_DF_TO_SALES_TYPE_842_30_25_10, LESSOR_MODIFICATION_RECLASSIFY_842_30_25_9, LESSOR_OPERATING_NEW_LEASE_842_30_25_11) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable modifications outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-G007": {
+      "display_label": "Build Suit Gate",
+      "predicate_label": "build to suit",
+      "what_it_is": "Deterministic rule gate evaluating build to suit across 7 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (AMBIGUOUS_NEEDS_JUDGMENT, NON_CONTROL_ASC360_LEASEHOLD_IMPROVEMENT, NON_CONTROL_ASC842_PREPAID_RENT_OR_INCENTIVE, NON_CONTROL_STANDARD_LEASE_ON_COMMENCEMENT) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable build to suit outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-G008": {
+      "display_label": "Sale Leaseback Gate",
+      "predicate_label": "sale leaseback",
+      "what_it_is": "Deterministic rule gate evaluating sale leaseback across 4 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (AMBIGUOUS_NEEDS_JUDGMENT, FAILED_SALE_FINANCING, QUALIFYING_SALE_LEASEBACK) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable sale leaseback outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-G009": {
+      "display_label": "Subleases Gate",
+      "predicate_label": "subleases",
+      "what_it_is": "Deterministic rule gate evaluating subleases across 2 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (HEAD_LEASE_EXTINGUISHED_DERECOGNIZE, SEPARATE_SUBLEASE_CLASSIFIED_ON_UNDERLYING_ASSET) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable subleases outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "d4db5539a137e46310a25f7a00566a6cebee2195848887a7cc8e6447597bfd15"
+    },
+    "ASC842-H001": {
+      "display_label": "Lease Scope Identifier Handoff",
+      "predicate_label": "verified judgment for lease scope identifier",
+      "what_it_is": "Scoped judgment handoff slot emitted when the scope and identification gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific lease scope identifier ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-H002": {
+      "display_label": "Lease Components Handoff",
+      "predicate_label": "verified judgment for lease components",
+      "what_it_is": "Scoped judgment handoff slot emitted when the components gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific lease components ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-H003": {
+      "display_label": "Lease Lease Term Handoff",
+      "predicate_label": "verified judgment for lease lease term",
+      "what_it_is": "Scoped judgment handoff slot emitted when the term and rate gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific lease lease term ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-H004": {
+      "display_label": "Lease Classification Handoff",
+      "predicate_label": "verified judgment for lease classification",
+      "what_it_is": "Scoped judgment handoff slot emitted when the classification gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific lease classification ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-H005": {
+      "display_label": "Lease Wave2 Overlay Handoff",
+      "predicate_label": "verified judgment for lease wave2 overlay",
+      "what_it_is": "Scoped judgment handoff slot emitted when the scope and identification gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific lease wave2 overlay ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-H006": {
+      "display_label": "Lease Modifications Handoff",
+      "predicate_label": "verified judgment for lease modifications",
+      "what_it_is": "Scoped judgment handoff slot emitted when the modifications gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific lease modifications ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-H007": {
+      "display_label": "Lease Sale-leaseback Control Handoff",
+      "predicate_label": "verified judgment for lease sale-leaseback control",
+      "what_it_is": "Scoped judgment handoff slot emitted when the sale leaseback gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific lease sale-leaseback control ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-H023": {
+      "display_label": "Lease Build-to-suit Catchall Handoff",
+      "predicate_label": "verified judgment for lease build-to-suit catchall",
+      "what_it_is": "Scoped judgment handoff slot emitted when the build to suit gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific lease build-to-suit catchall ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-H024": {
+      "display_label": "Lease Build-to-suit Costs Handoff",
+      "predicate_label": "verified judgment for lease build-to-suit costs",
+      "what_it_is": "Scoped judgment handoff slot emitted when the build to suit gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific lease build-to-suit costs ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0001": {
+      "display_label": "Allocated Lease Consideration Amount",
+      "predicate_label": "allocated lease consideration amount",
+      "what_it_is": "Exact decimal computed metric capturing allocated lease consideration amount derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the components gate and downstream decimal calculations.",
+      "goal": "Capture accurate allocated lease consideration amount values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0002": {
+      "display_label": "Allocated Nonlease Consideration Amount",
+      "predicate_label": "allocated nonlease consideration amount",
+      "what_it_is": "Exact decimal computed metric capturing allocated nonlease consideration amount derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the components gate and downstream decimal calculations.",
+      "goal": "Capture accurate allocated nonlease consideration amount values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0076": {
+      "display_label": "Build-to-suit Land Lease Improvements Life",
+      "predicate_label": "build-to-suit land lease to improvements life ratio",
+      "what_it_is": "Exact decimal computed metric capturing build-to-suit land lease to improvements life ratio derived from raw input primitives.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate build-to-suit land lease to improvements life ratio values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0077": {
+      "display_label": "Build-to-suit Reconfiguration Ratio",
+      "predicate_label": "build-to-suit reconfiguration ratio",
+      "what_it_is": "Exact decimal computed metric capturing build-to-suit reconfiguration ratio derived from raw input primitives.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate build-to-suit reconfiguration ratio values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0003": {
+      "display_label": "Effective Lease Term Months",
+      "predicate_label": "effective lease term months",
+      "what_it_is": "Exact decimal computed metric capturing effective lease term months derived from raw input primitives.",
+      "why_it_matters": "Directly evaluated by the term and rate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate effective lease term months values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0004": {
+      "display_label": "Initial Lease Liability Amount",
+      "predicate_label": "initial lease liability amount",
+      "what_it_is": "Exact decimal computed metric capturing initial lease liability amount derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the measurement gate and downstream decimal calculations.",
+      "goal": "Capture accurate initial lease liability amount values with clear evidence grounding so the measurement gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "27a72b06c1d0b62eeada29b543153f7e4c356c2c9f46a95d157516dc627f7229"
+    },
+    "ASC842-L0005": {
+      "display_label": "Initial Right-of-use Asset Amount",
+      "predicate_label": "initial right-of-use asset amount",
+      "what_it_is": "Exact decimal computed metric capturing initial right-of-use asset amount derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the measurement gate and downstream decimal calculations.",
+      "goal": "Capture accurate initial right-of-use asset amount values with clear evidence grounding so the measurement gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "27a72b06c1d0b62eeada29b543153f7e4c356c2c9f46a95d157516dc627f7229"
+    },
+    "ASC842-L0078": {
+      "display_label": "Lessor Day-one Selling Profit Loss",
+      "predicate_label": "lessor day-one selling profit loss amount",
+      "what_it_is": "Exact decimal computed metric capturing lessor day-one selling profit loss amount derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the classification gate and downstream decimal calculations.",
+      "goal": "Capture accurate lessor day-one selling profit loss amount values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0079": {
+      "display_label": "Lessor Net Investment Lease Amount",
+      "predicate_label": "lessor net investment in lease amount",
+      "what_it_is": "Exact decimal computed metric capturing lessor net investment in lease amount derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the measurement gate and downstream decimal calculations.",
+      "goal": "Capture accurate lessor net investment in lease amount values with clear evidence grounding so the measurement gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "27a72b06c1d0b62eeada29b543153f7e4c356c2c9f46a95d157516dc627f7229"
+    },
+    "ASC842-L0080": {
+      "display_label": "Lessor Present Value Third Party",
+      "predicate_label": "lessor present value with third party residual guarantee to fair value ratio",
+      "what_it_is": "Exact decimal computed metric capturing lessor present value with third party residual guarantee to fair value ratio derived from raw input primitives.",
+      "why_it_matters": "Directly evaluated by the classification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate lessor present value with third party residual guarantee to fair value ratio values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0006": {
+      "display_label": "Option Compulsion Cost Ratio",
+      "predicate_label": "option compulsion cost ratio",
+      "what_it_is": "Exact decimal computed metric capturing option compulsion cost ratio derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate option compulsion cost ratio values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0081": {
+      "display_label": "Partial Termination Gain Loss Amount",
+      "predicate_label": "partial termination gain loss amount",
+      "what_it_is": "Exact decimal computed metric capturing partial termination gain loss amount derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate partial termination gain loss amount values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0082": {
+      "display_label": "Partial Termination Right-of-use Reduction Amount",
+      "predicate_label": "partial termination right-of-use reduction amount",
+      "what_it_is": "Exact decimal computed metric capturing partial termination right-of-use reduction amount derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate partial termination right-of-use reduction amount values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0007": {
+      "display_label": "Present Value Lease Payments Amount",
+      "predicate_label": "present value lease payments amount",
+      "what_it_is": "Exact decimal computed metric capturing present value lease payments amount derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate present value lease payments amount values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0008": {
+      "display_label": "Present Value Fair Value Ratio",
+      "predicate_label": "present value to fair value ratio",
+      "what_it_is": "Exact decimal computed metric capturing present value to fair value ratio derived from raw input primitives.",
+      "why_it_matters": "Directly evaluated by the classification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate present value to fair value ratio values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0009": {
+      "display_label": "Reconfiguration End Fair Value Ratio",
+      "predicate_label": "reconfiguration to end fair value ratio",
+      "what_it_is": "Exact decimal computed metric capturing reconfiguration to end fair value ratio derived from raw input primitives.",
+      "why_it_matters": "Directly evaluated by the classification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate reconfiguration to end fair value ratio values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0010": {
+      "display_label": "Remaining Life Commencement Ratio",
+      "predicate_label": "remaining life at commencement ratio",
+      "what_it_is": "Exact decimal computed metric capturing remaining life at commencement ratio derived from raw input primitives.",
+      "why_it_matters": "Directly evaluated by the classification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate remaining life at commencement ratio values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0011": {
+      "display_label": "Selected Discount Rate Percentage",
+      "predicate_label": "selected discount rate percentage",
+      "what_it_is": "Exact decimal computed metric capturing selected discount rate percentage derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate selected discount rate percentage values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0083": {
+      "display_label": "Sale-leaseback Additional Financing Adjustment Amount",
+      "predicate_label": "sale-leaseback additional financing adjustment amount",
+      "what_it_is": "Exact decimal computed metric capturing sale-leaseback additional financing adjustment amount derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the sale leaseback gate and downstream decimal calculations.",
+      "goal": "Capture accurate sale-leaseback additional financing adjustment amount values with clear evidence grounding so the sale leaseback gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-L0084": {
+      "display_label": "Sale-leaseback Prepaid Rent Adjustment Amount",
+      "predicate_label": "sale-leaseback prepaid rent adjustment amount",
+      "what_it_is": "Exact decimal computed metric capturing sale-leaseback prepaid rent adjustment amount derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the sale leaseback gate and downstream decimal calculations.",
+      "goal": "Capture accurate sale-leaseback prepaid rent adjustment amount values with clear evidence grounding so the sale leaseback gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-L0012": {
+      "display_label": "Term Economic Life Ratio",
+      "predicate_label": "term to economic life ratio",
+      "what_it_is": "Exact decimal computed metric capturing term to economic life ratio derived from raw input primitives.",
+      "why_it_matters": "Directly evaluated by the classification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate term to economic life ratio values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0085": {
+      "display_label": "Would Recognize Day-one Selling Loss",
+      "predicate_label": "would recognize day-one selling loss",
+      "what_it_is": "Exact decimal computed metric capturing would recognize day-one selling loss derived from raw input primitives.",
+      "why_it_matters": "Directly evaluated by the classification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate would recognize day-one selling loss values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0086": {
+      "display_label": "Completed Asset Fair Value Amount",
+      "predicate_label": "completed asset fair value amount",
+      "what_it_is": "Structured assessment input attribute recording completed asset fair value amount sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the build to suit gate and downstream decimal calculations.",
+      "goal": "Capture accurate completed asset fair value amount values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0087": {
+      "display_label": "Construction Phase Status",
+      "predicate_label": "construction phase status",
+      "what_it_is": "Objective verifiable input attribute recording construction phase status sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate construction phase status values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0088": {
+      "display_label": "Contract Prohibits Redirection",
+      "predicate_label": "contract prohibits redirection",
+      "what_it_is": "Objective verifiable input attribute recording contract prohibits redirection sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate contract prohibits redirection values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0089": {
+      "display_label": "Other Unusual Construction Control Rights",
+      "predicate_label": "has other unusual construction control rights",
+      "what_it_is": "Structured assessment input attribute recording has other unusual construction control rights sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has other unusual construction control rights values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0090": {
+      "display_label": "Improvements Economic Life Months",
+      "predicate_label": "improvements economic life months",
+      "what_it_is": "Structured assessment input attribute recording improvements economic life months sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the build to suit gate and downstream decimal calculations.",
+      "goal": "Capture accurate improvements economic life months values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0091": {
+      "display_label": "Momentary Flash Title Only",
+      "predicate_label": "is momentary flash title only",
+      "what_it_is": "Objective verifiable input attribute recording is momentary flash title only sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate is momentary flash title only values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0092": {
+      "display_label": "Lessee Can Obtain Partial Asset",
+      "predicate_label": "lessee can obtain partial asset during construction",
+      "what_it_is": "Objective verifiable input attribute recording lessee can obtain partial asset during construction sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate lessee can obtain partial asset during construction values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0093": {
+      "display_label": "Lessee Ground Lease Term Including",
+      "predicate_label": "lessee ground lease term including renewals months",
+      "what_it_is": "Objective verifiable input attribute recording lessee ground lease term including renewals months sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate lessee ground lease term including renewals months values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0094": {
+      "display_label": "Lessee Incurred Construction Costs Amount",
+      "predicate_label": "lessee incurred construction costs amount",
+      "what_it_is": "Objective verifiable input attribute recording lessee incurred construction costs amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate lessee incurred construction costs amount values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0095": {
+      "display_label": "Lessee Legally Owns Land Improvements",
+      "predicate_label": "lessee legally owns land and improvements",
+      "what_it_is": "Objective verifiable input attribute recording lessee legally owns land and improvements sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate lessee legally owns land and improvements values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0096": {
+      "display_label": "Lessee Legally Owns Non Real",
+      "predicate_label": "lessee legally owns non real estate build",
+      "what_it_is": "Objective verifiable input attribute recording lessee legally owns non real estate build sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate lessee legally owns non real estate build values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0097": {
+      "display_label": "Lessee Owns Resulting Improvements",
+      "predicate_label": "lessee owns resulting improvements",
+      "what_it_is": "Structured assessment input attribute recording lessee owns resulting improvements sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate lessee owns resulting improvements values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0098": {
+      "display_label": "Lessee Owns Underlying Land",
+      "predicate_label": "lessee owns underlying land",
+      "what_it_is": "Objective verifiable input attribute recording lessee owns underlying land sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate lessee owns underlying land values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0099": {
+      "display_label": "Lessee Provides Preexisting Environmental Indemnity",
+      "predicate_label": "lessee provides preexisting environmental indemnity only",
+      "what_it_is": "Objective verifiable input attribute recording lessee provides preexisting environmental indemnity only sourced from credit and legal records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the build to suit gate and downstream decimal calculations.",
+      "goal": "Capture accurate lessee provides preexisting environmental indemnity only values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0100": {
+      "display_label": "Lessor Enforceable Right Payment During",
+      "predicate_label": "lessor enforceable right to payment during build",
+      "what_it_is": "Objective verifiable input attribute recording lessor enforceable right to payment during build sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate lessor enforceable right to payment during build values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0101": {
+      "display_label": "Lessor Funded Construction Spend Amount",
+      "predicate_label": "lessor funded construction spend amount",
+      "what_it_is": "Objective verifiable input attribute recording lessor funded construction spend amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the build to suit gate and downstream decimal calculations.",
+      "goal": "Capture accurate lessor funded construction spend amount values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0102": {
+      "display_label": "Mid Build Contingent Right Triggered",
+      "predicate_label": "mid build contingent right triggered",
+      "what_it_is": "Objective verifiable input attribute recording mid build contingent right triggered sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the build to suit gate and downstream decimal calculations.",
+      "goal": "Capture accurate mid build contingent right triggered values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0103": {
+      "display_label": "Prior Build Land Lease Term",
+      "predicate_label": "prior build land lease term including renewals months",
+      "what_it_is": "Objective verifiable input attribute recording prior build land lease term including renewals months sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate prior build land lease term including renewals months values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0104": {
+      "display_label": "Prior Build Land Sublease Term",
+      "predicate_label": "prior build land sublease term including renewals months",
+      "what_it_is": "Objective verifiable input attribute recording prior build land sublease term including renewals months sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the build to suit gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate prior build land sublease term including renewals months values with clear evidence grounding so the build to suit gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cff9a26fa6183251a4e64d9c22a8dc7aa718bdef82c29d3202bce05f9a48be8c"
+    },
+    "ASC842-L0013": {
+      "display_label": "Asset Fair Value End Term",
+      "predicate_label": "asset fair value at end of term amount",
+      "what_it_is": "Structured assessment input attribute recording asset fair value at end of term amount sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the classification gate and downstream decimal calculations.",
+      "goal": "Capture accurate asset fair value at end of term amount values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0014": {
+      "display_label": "Estimated Reconfiguration Cost Amount",
+      "predicate_label": "estimated reconfiguration cost amount",
+      "what_it_is": "Structured assessment input attribute recording estimated reconfiguration cost amount sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the classification gate and downstream decimal calculations.",
+      "goal": "Capture accurate estimated reconfiguration cost amount values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0015": {
+      "display_label": "Remaining Economic Life Months",
+      "predicate_label": "remaining economic life months",
+      "what_it_is": "Structured assessment input attribute recording remaining economic life months sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the classification gate and downstream decimal calculations.",
+      "goal": "Capture accurate remaining economic life months values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0016": {
+      "display_label": "Total Economic Life Months",
+      "predicate_label": "total economic life months",
+      "what_it_is": "Structured assessment input attribute recording total economic life months sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the classification gate and downstream decimal calculations.",
+      "goal": "Capture accurate total economic life months values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0017": {
+      "display_label": "Transfers Ownership End Term",
+      "predicate_label": "transfers ownership by end of term",
+      "what_it_is": "Objective verifiable input attribute recording transfers ownership by end of term sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the classification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate transfers ownership by end of term values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0018": {
+      "display_label": "Underlying Asset Fair Value Amount",
+      "predicate_label": "underlying asset fair value amount",
+      "what_it_is": "Structured assessment input attribute recording underlying asset fair value amount sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the classification gate and downstream decimal calculations.",
+      "goal": "Capture accurate underlying asset fair value amount values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0019": {
+      "display_label": "Distinct Underlying Asset Class Verified",
+      "predicate_label": "distinct underlying asset class verified",
+      "what_it_is": "Objective verifiable input attribute recording distinct underlying asset class verified sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the components gate and downstream decimal calculations.",
+      "goal": "Capture accurate distinct underlying asset class verified values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0020": {
+      "display_label": "Elects Combine Nonlease Components This",
+      "predicate_label": "elects combine nonlease components this deal",
+      "what_it_is": "Objective verifiable input attribute recording elects combine nonlease components this deal sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the components gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects combine nonlease components this deal values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0021": {
+      "display_label": "Separate Land Component",
+      "predicate_label": "has separate land component",
+      "what_it_is": "Objective verifiable input attribute recording has separate land component sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the components gate and downstream decimal calculations.",
+      "goal": "Capture accurate has separate land component values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0022": {
+      "display_label": "Includes Noncomponent Taxes Insurance Non-component",
+      "predicate_label": "includes noncomponent taxes or insurance non-component",
+      "what_it_is": "Objective verifiable input attribute recording includes noncomponent taxes or insurance non-component sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the components gate and downstream decimal calculations.",
+      "goal": "Capture accurate includes noncomponent taxes or insurance non-component values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0023": {
+      "display_label": "Lease Component Standalone Price Amount",
+      "predicate_label": "lease component standalone price amount",
+      "what_it_is": "Structured assessment input attribute recording lease component standalone price amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the components gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate lease component standalone price amount values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0024": {
+      "display_label": "Noncomponent Annual Amount Amount",
+      "predicate_label": "noncomponent annual amount amount",
+      "what_it_is": "Objective verifiable input attribute recording noncomponent annual amount amount sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the components gate and downstream decimal calculations.",
+      "goal": "Capture accurate noncomponent annual amount amount values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0025": {
+      "display_label": "Nonlease Component Standalone Price Amount",
+      "predicate_label": "nonlease component standalone price amount",
+      "what_it_is": "Structured assessment input attribute recording nonlease component standalone price amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the components gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate nonlease component standalone price amount values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0026": {
+      "display_label": "Total Contract Consideration Amount",
+      "predicate_label": "total contract consideration amount",
+      "what_it_is": "Objective verifiable input attribute recording total contract consideration amount sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the components gate and downstream decimal calculations.",
+      "goal": "Capture accurate total contract consideration amount values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0027": {
+      "display_label": "Asset Construction Prior Commencement",
+      "predicate_label": "asset under construction prior to commencement",
+      "what_it_is": "Objective verifiable input attribute recording asset under construction prior to commencement sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the scope and identification gate and downstream decimal calculations.",
+      "goal": "Capture accurate asset under construction prior to commencement values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0028": {
+      "display_label": "Commencement Date",
+      "predicate_label": "commencement date",
+      "what_it_is": "Objective verifiable input attribute recording commencement date sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the scope and identification gate and downstream decimal calculations.",
+      "goal": "Capture accurate commencement date values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0029": {
+      "display_label": "Entity Role",
+      "predicate_label": "entity role",
+      "what_it_is": "Objective verifiable input attribute recording entity role sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the scope and identification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate entity role values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0030": {
+      "display_label": "Modification Reassessment",
+      "predicate_label": "has modification or reassessment",
+      "what_it_is": "Objective verifiable input attribute recording has modification or reassessment sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the scope and identification gate and downstream decimal calculations.",
+      "goal": "Capture accurate has modification or reassessment values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0031": {
+      "display_label": "Sale Leaseback Candidate",
+      "predicate_label": "is sale leaseback candidate",
+      "what_it_is": "Objective verifiable input attribute recording is sale leaseback candidate sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the scope and identification gate and downstream decimal calculations.",
+      "goal": "Capture accurate is sale leaseback candidate values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0032": {
+      "display_label": "Is Sublease",
+      "predicate_label": "is sublease",
+      "what_it_is": "Objective verifiable input attribute recording is sublease sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the scope and identification gate and downstream decimal calculations.",
+      "goal": "Capture accurate is sublease values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0033": {
+      "display_label": "Lease Identifier",
+      "predicate_label": "lease identifier",
+      "what_it_is": "Objective verifiable input attribute recording lease identifier sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the scope and identification gate and downstream decimal calculations.",
+      "goal": "Capture accurate lease identifier values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0105": {
+      "display_label": "Elects Lessor Combine Operating Components",
+      "predicate_label": "elects lessor combine operating components",
+      "what_it_is": "Objective verifiable input attribute recording elects lessor combine operating components sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the components gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects lessor combine operating components values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0106": {
+      "display_label": "Fails Combination Qualifying Criteria",
+      "predicate_label": "fails combination qualifying criteria",
+      "what_it_is": "Objective verifiable input attribute recording fails combination qualifying criteria sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the components gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate fails combination qualifying criteria values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0107": {
+      "display_label": "Predominantly Variable Payments Not Index",
+      "predicate_label": "has predominantly variable payments not index rate",
+      "what_it_is": "Objective verifiable input attribute recording has predominantly variable payments not index rate sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the classification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has predominantly variable payments not index rate values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0108": {
+      "display_label": "Lessee Residual Guarantee Collectibility Probable",
+      "predicate_label": "lessee and residual guarantee collectibility probable",
+      "what_it_is": "Structured assessment input attribute recording lessee and residual guarantee collectibility probable sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the classification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate lessee and residual guarantee collectibility probable values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0109": {
+      "display_label": "Component Identifier",
+      "predicate_label": "component identifier",
+      "what_it_is": "Objective verifiable input attribute recording component identifier sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the components gate and downstream decimal calculations.",
+      "goal": "Capture accurate component identifier values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0110": {
+      "display_label": "Component Type",
+      "predicate_label": "component type",
+      "what_it_is": "Objective verifiable input attribute recording component type sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the components gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate component type values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0111": {
+      "display_label": "Standalone Selling Price Amount",
+      "predicate_label": "standalone selling price amount",
+      "what_it_is": "Structured assessment input attribute recording standalone selling price amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the components gate and downstream decimal calculations.",
+      "goal": "Capture accurate standalone selling price amount values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0112": {
+      "display_label": "Variable Consideration Allocated Directly",
+      "predicate_label": "variable consideration allocated directly",
+      "what_it_is": "Objective verifiable input attribute recording variable consideration allocated directly sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the components gate and downstream decimal calculations.",
+      "goal": "Capture accurate variable consideration allocated directly values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0113": {
+      "display_label": "Lessor Initial Direct Costs Amount",
+      "predicate_label": "lessor initial direct costs amount",
+      "what_it_is": "Objective verifiable input attribute recording lessor initial direct costs amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the classification gate and downstream decimal calculations.",
+      "goal": "Capture accurate lessor initial direct costs amount values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0114": {
+      "display_label": "Nonlease Component Revenue Scope",
+      "predicate_label": "nonlease component in revenue scope",
+      "what_it_is": "Objective verifiable input attribute recording nonlease component in revenue scope sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the components gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate nonlease component in revenue scope values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0115": {
+      "display_label": "Nonlease Component Predominant",
+      "predicate_label": "nonlease component is predominant",
+      "what_it_is": "Structured assessment input attribute recording nonlease component is predominant sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the components gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate nonlease component is predominant values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0116": {
+      "display_label": "Third Party Residual Guarantee Present",
+      "predicate_label": "third party residual guarantee present",
+      "what_it_is": "Objective verifiable input attribute recording third party residual guarantee present sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the classification gate and downstream decimal calculations.",
+      "goal": "Capture accurate third party residual guarantee present values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0117": {
+      "display_label": "Third Party Residual Guarantee Present",
+      "predicate_label": "third party residual guarantee present value amount",
+      "what_it_is": "Objective verifiable input attribute recording third party residual guarantee present value amount sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the classification gate and downstream decimal calculations.",
+      "goal": "Capture accurate third party residual guarantee present value amount values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0118": {
+      "display_label": "Timing Pattern Transfer Match",
+      "predicate_label": "timing and pattern of transfer match",
+      "what_it_is": "Structured assessment input attribute recording timing and pattern of transfer match sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the components gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate timing and pattern of transfer match values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0119": {
+      "display_label": "Total Contract Consideration Amount",
+      "predicate_label": "total contract consideration amount",
+      "what_it_is": "Objective verifiable input attribute recording total contract consideration amount sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the components gate and downstream decimal calculations.",
+      "goal": "Capture accurate total contract consideration amount values with clear evidence grounding so the components gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "97b2b4efbf435aa466fc6ae690c7593730a13c1ee5dfa61ddbc7ae5701b8189b"
+    },
+    "ASC842-L0120": {
+      "display_label": "Underlying Asset Carrying Amount Amount",
+      "predicate_label": "underlying asset carrying amount amount",
+      "what_it_is": "Objective verifiable input attribute recording underlying asset carrying amount amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the classification gate and downstream decimal calculations.",
+      "goal": "Capture accurate underlying asset carrying amount amount values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0121": {
+      "display_label": "Unguaranteed Residual Asset Fair Value",
+      "predicate_label": "unguaranteed residual asset fair value amount",
+      "what_it_is": "Structured assessment input attribute recording unguaranteed residual asset fair value amount sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the classification gate and downstream decimal calculations.",
+      "goal": "Capture accurate unguaranteed residual asset fair value amount values with clear evidence grounding so the classification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "63c9782fb0abfd7737404938353264f6f32d986cd7fa2d7b27e3fb6f4bb6e718"
+    },
+    "ASC842-L0034": {
+      "display_label": "Common Control Leasehold Improvements",
+      "predicate_label": "has common control leasehold improvements",
+      "what_it_is": "Objective verifiable input attribute recording has common control leasehold improvements sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the measurement gate and downstream decimal calculations.",
+      "goal": "Capture accurate has common control leasehold improvements values with clear evidence grounding so the measurement gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "27a72b06c1d0b62eeada29b543153f7e4c356c2c9f46a95d157516dc627f7229"
+    },
+    "ASC842-L0035": {
+      "display_label": "Initial Direct Costs Amount",
+      "predicate_label": "initial direct costs amount",
+      "what_it_is": "Objective verifiable input attribute recording initial direct costs amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the measurement gate and downstream decimal calculations.",
+      "goal": "Capture accurate initial direct costs amount values with clear evidence grounding so the measurement gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "27a72b06c1d0b62eeada29b543153f7e4c356c2c9f46a95d157516dc627f7229"
+    },
+    "ASC842-L0036": {
+      "display_label": "Lease Incentives Received Amount",
+      "predicate_label": "lease incentives received amount",
+      "what_it_is": "Objective verifiable input attribute recording lease incentives received amount sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the measurement gate and downstream decimal calculations.",
+      "goal": "Capture accurate lease incentives received amount values with clear evidence grounding so the measurement gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "27a72b06c1d0b62eeada29b543153f7e4c356c2c9f46a95d157516dc627f7229"
+    },
+    "ASC842-L0037": {
+      "display_label": "Leasehold Improvement Cost Amount",
+      "predicate_label": "leasehold improvement cost amount",
+      "what_it_is": "Objective verifiable input attribute recording leasehold improvement cost amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the measurement gate and downstream decimal calculations.",
+      "goal": "Capture accurate leasehold improvement cost amount values with clear evidence grounding so the measurement gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "27a72b06c1d0b62eeada29b543153f7e4c356c2c9f46a95d157516dc627f7229"
+    },
+    "ASC842-L0038": {
+      "display_label": "Prepaid Lease Payments Amount",
+      "predicate_label": "prepaid lease payments amount",
+      "what_it_is": "Objective verifiable input attribute recording prepaid lease payments amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the measurement gate and downstream decimal calculations.",
+      "goal": "Capture accurate prepaid lease payments amount values with clear evidence grounding so the measurement gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "27a72b06c1d0b62eeada29b543153f7e4c356c2c9f46a95d157516dc627f7229"
+    },
+    "ASC842-L0039": {
+      "display_label": "Remaining Useful Life Common Control",
+      "predicate_label": "remaining useful life to common control group months",
+      "what_it_is": "Structured assessment input attribute recording remaining useful life to common control group months sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the measurement gate and downstream decimal calculations.",
+      "goal": "Capture accurate remaining useful life to common control group months values with clear evidence grounding so the measurement gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "27a72b06c1d0b62eeada29b543153f7e4c356c2c9f46a95d157516dc627f7229"
+    },
+    "ASC842-L0122": {
+      "display_label": "Contingency Resolved Making Variable Fixed",
+      "predicate_label": "contingency resolved making variable fixed",
+      "what_it_is": "Objective verifiable input attribute recording contingency resolved making variable fixed sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate contingency resolved making variable fixed values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0123": {
+      "display_label": "Direct Financing Modified Sales Type",
+      "predicate_label": "direct financing modified to sales type",
+      "what_it_is": "Objective verifiable input attribute recording direct financing modified to sales type sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate direct financing modified to sales type values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0124": {
+      "display_label": "Grants Additional Right Use",
+      "predicate_label": "grants additional right of use",
+      "what_it_is": "Objective verifiable input attribute recording grants additional right of use sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate grants additional right of use values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0125": {
+      "display_label": "Lease Term Option Reassessment Triggered",
+      "predicate_label": "lease term or option reassessment triggered",
+      "what_it_is": "Objective verifiable input attribute recording lease term or option reassessment triggered sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate lease term or option reassessment triggered values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0126": {
+      "display_label": "Partial Termination Accounting Method",
+      "predicate_label": "partial termination accounting method",
+      "what_it_is": "Objective verifiable input attribute recording partial termination accounting method sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate partial termination accounting method values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0127": {
+      "display_label": "Revised Modification Lessor Classification New",
+      "predicate_label": "revised modification lessor classification if new lease",
+      "what_it_is": "Structured assessment input attribute recording revised modification lessor classification if new lease sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate revised modification lessor classification if new lease values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0128": {
+      "display_label": "Prior Modification Lease Liability Amount",
+      "predicate_label": "prior modification lease liability amount",
+      "what_it_is": "Objective verifiable input attribute recording prior modification lease liability amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate prior modification lease liability amount values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0129": {
+      "display_label": "Prior Modification Lessor Classification",
+      "predicate_label": "prior modification lessor classification",
+      "what_it_is": "Objective verifiable input attribute recording prior modification lessor classification sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate prior modification lessor classification values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0130": {
+      "display_label": "Prior Modification Net Investment Amount",
+      "predicate_label": "prior modification net investment amount",
+      "what_it_is": "Objective verifiable input attribute recording prior modification net investment amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate prior modification net investment amount values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0131": {
+      "display_label": "Prior Modification Right-of-use Asset Amount",
+      "predicate_label": "prior modification right-of-use asset amount",
+      "what_it_is": "Objective verifiable input attribute recording prior modification right-of-use asset amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate prior modification right-of-use asset amount values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0132": {
+      "display_label": "Price Increase Commensurate Standalone Price",
+      "predicate_label": "price increase commensurate with standalone price",
+      "what_it_is": "Structured assessment input attribute recording price increase commensurate with standalone price sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate price increase commensurate with standalone price values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0133": {
+      "display_label": "Reduces Lease Scope Term",
+      "predicate_label": "reduces lease scope or term",
+      "what_it_is": "Objective verifiable input attribute recording reduces lease scope or term sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate reduces lease scope or term values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0134": {
+      "display_label": "Residual Guarantee Probable Payout Changed",
+      "predicate_label": "residual guarantee probable payout changed",
+      "what_it_is": "Structured assessment input attribute recording residual guarantee probable payout changed sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate residual guarantee probable payout changed values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0135": {
+      "display_label": "Scope Reduction Ratio Percentage",
+      "predicate_label": "scope reduction ratio percentage",
+      "what_it_is": "Objective verifiable input attribute recording scope reduction ratio percentage sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate scope reduction ratio percentage values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0136": {
+      "display_label": "Updated Discount Rate Percentage",
+      "predicate_label": "updated discount rate percentage",
+      "what_it_is": "Structured assessment input attribute recording updated discount rate percentage sourced from credit and legal records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate updated discount rate percentage values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0137": {
+      "display_label": "Updated Lease Payments Amount",
+      "predicate_label": "updated lease payments amount",
+      "what_it_is": "Objective verifiable input attribute recording updated lease payments amount sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate updated lease payments amount values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0138": {
+      "display_label": "Alternative Assets Readily Available Marketplace",
+      "predicate_label": "alternative assets readily available in marketplace",
+      "what_it_is": "Structured assessment input attribute recording alternative assets readily available in marketplace sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the sale leaseback gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate alternative assets readily available in marketplace values with clear evidence grounding so the sale leaseback gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-L0139": {
+      "display_label": "Buyer Acceptance Substantive Uncertain",
+      "predicate_label": "buyer acceptance substantive uncertain",
+      "what_it_is": "Structured assessment input attribute recording buyer acceptance substantive uncertain sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the sale leaseback gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate buyer acceptance substantive uncertain values with clear evidence grounding so the sale leaseback gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-L0140": {
+      "display_label": "Buyer Obtains Legal Title Risks",
+      "predicate_label": "buyer obtains legal title and risks rewards",
+      "what_it_is": "Objective verifiable input attribute recording buyer obtains legal title and risks rewards sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the sale leaseback gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate buyer obtains legal title and risks rewards values with clear evidence grounding so the sale leaseback gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-L0141": {
+      "display_label": "Sale Collectibility Probable",
+      "predicate_label": "sale collectibility probable",
+      "what_it_is": "Structured assessment input attribute recording sale collectibility probable sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the sale leaseback gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate sale collectibility probable values with clear evidence grounding so the sale leaseback gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-L0142": {
+      "display_label": "Sale Contract Enforceable",
+      "predicate_label": "sale contract enforceable",
+      "what_it_is": "Objective verifiable input attribute recording sale contract enforceable sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the sale leaseback gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate sale contract enforceable values with clear evidence grounding so the sale leaseback gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-L0143": {
+      "display_label": "Asset Carrying Amount Sale Amount",
+      "predicate_label": "asset carrying amount at sale amount",
+      "what_it_is": "Objective verifiable input attribute recording asset carrying amount at sale amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the sale leaseback gate and downstream decimal calculations.",
+      "goal": "Capture accurate asset carrying amount at sale amount values with clear evidence grounding so the sale leaseback gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-L0144": {
+      "display_label": "Asset Fair Value Sale Amount",
+      "predicate_label": "asset fair value at sale amount",
+      "what_it_is": "Structured assessment input attribute recording asset fair value at sale amount sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the sale leaseback gate and downstream decimal calculations.",
+      "goal": "Capture accurate asset fair value at sale amount values with clear evidence grounding so the sale leaseback gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-L0145": {
+      "display_label": "Repurchase Option",
+      "predicate_label": "has repurchase option",
+      "what_it_is": "Objective verifiable input attribute recording has repurchase option sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the sale leaseback gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has repurchase option values with clear evidence grounding so the sale leaseback gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-L0146": {
+      "display_label": "Real Estate Underlying Asset",
+      "predicate_label": "is real estate underlying asset",
+      "what_it_is": "Objective verifiable input attribute recording is real estate underlying asset sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the sale leaseback gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate is real estate underlying asset values with clear evidence grounding so the sale leaseback gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-L0147": {
+      "display_label": "Repurchase Option Fair Value Exercise",
+      "predicate_label": "repurchase option is at fair value at exercise",
+      "what_it_is": "Objective verifiable input attribute recording repurchase option is at fair value at exercise sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the sale leaseback gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate repurchase option is at fair value at exercise values with clear evidence grounding so the sale leaseback gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-L0148": {
+      "display_label": "Sale Price Amount",
+      "predicate_label": "sale price amount",
+      "what_it_is": "Objective verifiable input attribute recording sale price amount sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the sale leaseback gate and downstream decimal calculations.",
+      "goal": "Capture accurate sale price amount values with clear evidence grounding so the sale leaseback gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "61d222936326c3cb659bd52135b2ebd5c81b15a7e619b592a7aff1470ae9c524"
+    },
+    "ASC842-L0040": {
+      "display_label": "Asset Explicitly Implicitly Specified",
+      "predicate_label": "asset explicitly or implicitly specified",
+      "what_it_is": "Objective verifiable input attribute recording asset explicitly or implicitly specified sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the scope and identification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate asset explicitly or implicitly specified values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0041": {
+      "display_label": "Asset Located Lessee Premises",
+      "predicate_label": "asset located at lessee premises",
+      "what_it_is": "Objective verifiable input attribute recording asset located at lessee premises sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the scope and identification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate asset located at lessee premises values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0042": {
+      "display_label": "Elects Common Control Written Terms",
+      "predicate_label": "elects common control written terms expedient",
+      "what_it_is": "Objective verifiable input attribute recording elects common control written terms expedient sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the scope and identification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects common control written terms expedient values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0043": {
+      "display_label": "Estimated Supplier Swap Benefit Amount",
+      "predicate_label": "estimated supplier swap benefit amount",
+      "what_it_is": "Structured assessment input attribute recording estimated supplier swap benefit amount sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the scope and identification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate estimated supplier swap benefit amount values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0044": {
+      "display_label": "Estimated Swap Logistics Cost Amount",
+      "predicate_label": "estimated swap logistics cost amount",
+      "what_it_is": "Structured assessment input attribute recording estimated swap logistics cost amount sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the scope and identification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate estimated swap logistics cost amount values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0045": {
+      "display_label": "Right Direct Use",
+      "predicate_label": "has right to direct use",
+      "what_it_is": "Structured assessment input attribute recording has right to direct use sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the scope and identification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has right to direct use values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0046": {
+      "display_label": "Right Substantially All Economic Benefits",
+      "predicate_label": "has right to substantially all economic benefits",
+      "what_it_is": "Structured assessment input attribute recording has right to substantially all economic benefits sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the scope and identification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has right to substantially all economic benefits values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0047": {
+      "display_label": "Scope Exclusion Intangibles Inventory Minerals",
+      "predicate_label": "scope exclusion intangibles or inventory or minerals or bio",
+      "what_it_is": "Objective verifiable input attribute recording scope exclusion intangibles or inventory or minerals or bio sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the scope and identification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate scope exclusion intangibles or inventory or minerals or bio values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0048": {
+      "display_label": "Supplier Alternative Assets Pool",
+      "predicate_label": "supplier has alternative assets in pool",
+      "what_it_is": "Structured assessment input attribute recording supplier has alternative assets in pool sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the scope and identification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate supplier has alternative assets in pool values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0049": {
+      "display_label": "Written Terms Exist Between Common",
+      "predicate_label": "written terms exist between common control entities",
+      "what_it_is": "Objective verifiable input attribute recording written terms exist between common control entities sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the scope and identification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate written terms exist between common control entities values with clear evidence grounding so the scope and identification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "9feaf7ab069cb3437b8cb95b85d6991ebfc2deedf935b0607fc46675517dcded"
+    },
+    "ASC842-L0149": {
+      "display_label": "Head Lease Extinguished",
+      "predicate_label": "head lease is extinguished",
+      "what_it_is": "Objective verifiable input attribute recording head lease is extinguished sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the subleases gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate head lease is extinguished values with clear evidence grounding so the subleases gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "d4db5539a137e46310a25f7a00566a6cebee2195848887a7cc8e6447597bfd15"
+    },
+    "ASC842-L0150": {
+      "display_label": "Head Lease Was Short Term",
+      "predicate_label": "head lease was short term exempt",
+      "what_it_is": "Objective verifiable input attribute recording head lease was short term exempt sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the subleases gate and downstream decimal calculations.",
+      "goal": "Capture accurate head lease was short term exempt values with clear evidence grounding so the subleases gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "d4db5539a137e46310a25f7a00566a6cebee2195848887a7cc8e6447597bfd15"
+    },
+    "ASC842-L0151": {
+      "display_label": "Sublease Underlying Asset Fair Value",
+      "predicate_label": "sublease underlying asset fair value amount",
+      "what_it_is": "Structured assessment input attribute recording sublease underlying asset fair value amount sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the subleases gate and downstream decimal calculations.",
+      "goal": "Capture accurate sublease underlying asset fair value amount values with clear evidence grounding so the subleases gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "d4db5539a137e46310a25f7a00566a6cebee2195848887a7cc8e6447597bfd15"
+    },
+    "ASC842-L0152": {
+      "display_label": "Sublease Underlying Asset Remaining Life",
+      "predicate_label": "sublease underlying asset remaining life months",
+      "what_it_is": "Structured assessment input attribute recording sublease underlying asset remaining life months sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the subleases gate and downstream decimal calculations.",
+      "goal": "Capture accurate sublease underlying asset remaining life months values with clear evidence grounding so the subleases gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "d4db5539a137e46310a25f7a00566a6cebee2195848887a7cc8e6447597bfd15"
+    },
+    "ASC842-L0050": {
+      "display_label": "Collateralized Borrowing Rate Percentage",
+      "predicate_label": "collateralized borrowing rate percentage",
+      "what_it_is": "Structured assessment input attribute recording collateralized borrowing rate percentage sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the term and rate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate collateralized borrowing rate percentage values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0051": {
+      "display_label": "Elects Risk Free Discount Rate",
+      "predicate_label": "elects risk free discount rate this deal",
+      "what_it_is": "Objective verifiable input attribute recording elects risk free discount rate this deal sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the term and rate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects risk free discount rate this deal values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0052": {
+      "display_label": "Elects Short Term Lease Exemption",
+      "predicate_label": "elects short term lease exemption",
+      "what_it_is": "Objective verifiable input attribute recording elects short term lease exemption sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the term and rate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects short term lease exemption values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0173": {
+      "display_label": "ERP Asset Class Renewal Exercises",
+      "predicate_label": "ERP asset class renewal exercises 36-month",
+      "what_it_is": "Objective verifiable input attribute recording ERP asset class renewal exercises 36-month sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate ERP asset class renewal exercises 36-month values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0174": {
+      "display_label": "ERP Asset Class Renewal Opportunities",
+      "predicate_label": "ERP asset class renewal opportunities 36-month",
+      "what_it_is": "Objective verifiable input attribute recording ERP asset class renewal opportunities 36-month sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate ERP asset class renewal opportunities 36-month values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0053": {
+      "display_label": "Estimated Relocation Downtime Cost Amount",
+      "predicate_label": "estimated relocation and downtime cost amount",
+      "what_it_is": "Structured assessment input attribute recording estimated relocation and downtime cost amount sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate estimated relocation and downtime cost amount values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0054": {
+      "display_label": "Exercises Previously Excluded Renewal Option",
+      "predicate_label": "exercises previously excluded renewal option",
+      "what_it_is": "Objective verifiable input attribute recording exercises previously excluded renewal option sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate exercises previously excluded renewal option values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0055": {
+      "display_label": "Implicit Rate Percentage",
+      "predicate_label": "implicit rate percentage",
+      "what_it_is": "Objective verifiable input attribute recording implicit rate percentage sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the term and rate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate implicit rate percentage values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0056": {
+      "display_label": "Substance Fixed Payment Amount",
+      "predicate_label": "in substance fixed payment amount",
+      "what_it_is": "Structured assessment input attribute recording in substance fixed payment amount sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate in substance fixed payment amount values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0057": {
+      "display_label": "Index Rate Variable Payment Amount",
+      "predicate_label": "index or rate variable payment amount",
+      "what_it_is": "Objective verifiable input attribute recording index or rate variable payment amount sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate index or rate variable payment amount values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0058": {
+      "display_label": "Noncancelable Term Months",
+      "predicate_label": "noncancelable term months",
+      "what_it_is": "Objective verifiable input attribute recording noncancelable term months sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate noncancelable term months values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0059": {
+      "display_label": "Payment Timing",
+      "predicate_label": "payment timing",
+      "what_it_is": "Objective verifiable input attribute recording payment timing sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate payment timing values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0060": {
+      "display_label": "Payments Per Year",
+      "predicate_label": "payments per year",
+      "what_it_is": "Objective verifiable input attribute recording payments per year sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate payments per year values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0061": {
+      "display_label": "Periodic Fixed Payment Amount",
+      "predicate_label": "periodic fixed payment amount",
+      "what_it_is": "Objective verifiable input attribute recording periodic fixed payment amount sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate periodic fixed payment amount values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0062": {
+      "display_label": "Probable Residual Guarantee Payout Amount",
+      "predicate_label": "probable residual guarantee payout amount",
+      "what_it_is": "Structured assessment input attribute recording probable residual guarantee payout amount sourced from engineering and operations records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate probable residual guarantee payout amount values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0063": {
+      "display_label": "Purchase Option Exercise Price Amount",
+      "predicate_label": "purchase option exercise price amount",
+      "what_it_is": "Objective verifiable input attribute recording purchase option exercise price amount sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate purchase option exercise price amount values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0064": {
+      "display_label": "Purchase Option Exists",
+      "predicate_label": "purchase option exists",
+      "what_it_is": "Objective verifiable input attribute recording purchase option exists sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the term and rate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate purchase option exists values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0065": {
+      "display_label": "Purchase Option Reasonably Certain",
+      "predicate_label": "purchase option reasonably certain",
+      "what_it_is": "Structured assessment input attribute recording purchase option reasonably certain sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the term and rate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate purchase option reasonably certain values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0066": {
+      "display_label": "Rate Implicit Lease Readily Determinable",
+      "predicate_label": "rate implicit in lease readily determinable",
+      "what_it_is": "Structured assessment input attribute recording rate implicit in lease readily determinable sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the term and rate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate rate implicit in lease readily determinable values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0067": {
+      "display_label": "Renewal Driven Unforeseen Market Shock",
+      "predicate_label": "renewal driven by unforeseen market shock",
+      "what_it_is": "Structured assessment input attribute recording renewal driven by unforeseen market shock sourced from credit and legal records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate renewal driven by unforeseen market shock values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0068": {
+      "display_label": "Renewal Option Months",
+      "predicate_label": "renewal option months",
+      "what_it_is": "Objective verifiable input attribute recording renewal option months sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the term and rate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate renewal option months values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0069": {
+      "display_label": "Renewal Option Reasonably Certain",
+      "predicate_label": "renewal option reasonably certain",
+      "what_it_is": "Structured assessment input attribute recording renewal option reasonably certain sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the term and rate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate renewal option reasonably certain values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0070": {
+      "display_label": "Termination Option Months",
+      "predicate_label": "termination option months",
+      "what_it_is": "Objective verifiable input attribute recording termination option months sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the term and rate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate termination option months values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0071": {
+      "display_label": "Termination Option Reasonably Certain",
+      "predicate_label": "termination option reasonably certain",
+      "what_it_is": "Structured assessment input attribute recording termination option reasonably certain sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the term and rate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate termination option reasonably certain values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0072": {
+      "display_label": "Termination Penalty Amount",
+      "predicate_label": "termination penalty amount",
+      "what_it_is": "Objective verifiable input attribute recording termination penalty amount sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate termination penalty amount values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0073": {
+      "display_label": "Treasury Risk Free Rate Percentage",
+      "predicate_label": "treasury risk free rate percentage",
+      "what_it_is": "Objective verifiable input attribute recording treasury risk free rate percentage sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the term and rate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate treasury risk free rate percentage values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0074": {
+      "display_label": "Unamortized Leasehold Improvement Amount Option",
+      "predicate_label": "unamortized leasehold improvement amount at option date",
+      "what_it_is": "Objective verifiable input attribute recording unamortized leasehold improvement amount at option date sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate unamortized leasehold improvement amount at option date values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0075": {
+      "display_label": "Usage Based Variable Payment Present",
+      "predicate_label": "usage based variable payment present",
+      "what_it_is": "Objective verifiable input attribute recording usage based variable payment present sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the term and rate gate and downstream decimal calculations.",
+      "goal": "Capture accurate usage based variable payment present values with clear evidence grounding so the term and rate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6f281f023431337dab5e22b6313e14a267311fb9597050146958c2b09d2d4b63"
+    },
+    "ASC842-L0153": {
+      "display_label": "Partial Termination Gain Loss Amount",
+      "predicate_label": "partial termination gain loss amount",
+      "what_it_is": "Exact decimal computed metric capturing partial termination gain loss amount derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate partial termination gain loss amount values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0154": {
+      "display_label": "Partial Termination Right-of-use Reduction Amount",
+      "predicate_label": "partial termination right-of-use reduction amount",
+      "what_it_is": "Exact decimal computed metric capturing partial termination right-of-use reduction amount derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate partial termination right-of-use reduction amount values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0155": {
+      "display_label": "Revised Modification Lease Liability Amount",
+      "predicate_label": "revised modification lease liability amount",
+      "what_it_is": "Exact decimal computed metric capturing revised modification lease liability amount derived from raw input primitives.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate revised modification lease liability amount values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0156": {
+      "display_label": "Entity Role",
+      "predicate_label": "entity role",
+      "what_it_is": "Objective verifiable input attribute recording entity role sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate entity role values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0157": {
+      "display_label": "Contingency Resolved Making Variable Fixed",
+      "predicate_label": "contingency resolved making variable fixed",
+      "what_it_is": "Objective verifiable input attribute recording contingency resolved making variable fixed sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate contingency resolved making variable fixed values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0158": {
+      "display_label": "Direct Financing Modified Sales Type",
+      "predicate_label": "direct financing modified to sales type",
+      "what_it_is": "Objective verifiable input attribute recording direct financing modified to sales type sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate direct financing modified to sales type values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0159": {
+      "display_label": "Grants Additional Right Use",
+      "predicate_label": "grants additional right of use",
+      "what_it_is": "Objective verifiable input attribute recording grants additional right of use sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate grants additional right of use values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0160": {
+      "display_label": "Lease Term Option Reassessment Triggered",
+      "predicate_label": "lease term or option reassessment triggered",
+      "what_it_is": "Objective verifiable input attribute recording lease term or option reassessment triggered sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate lease term or option reassessment triggered values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0161": {
+      "display_label": "Partial Termination Accounting Method",
+      "predicate_label": "partial termination accounting method",
+      "what_it_is": "Objective verifiable input attribute recording partial termination accounting method sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate partial termination accounting method values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0162": {
+      "display_label": "Revised Modification Lessor Classification New",
+      "predicate_label": "revised modification lessor classification if new lease",
+      "what_it_is": "Structured assessment input attribute recording revised modification lessor classification if new lease sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate revised modification lessor classification if new lease values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0163": {
+      "display_label": "Prior Modification Lease Liability Amount",
+      "predicate_label": "prior modification lease liability amount",
+      "what_it_is": "Objective verifiable input attribute recording prior modification lease liability amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate prior modification lease liability amount values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0164": {
+      "display_label": "Prior Modification Lessor Classification",
+      "predicate_label": "prior modification lessor classification",
+      "what_it_is": "Objective verifiable input attribute recording prior modification lessor classification sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate prior modification lessor classification values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0165": {
+      "display_label": "Prior Modification Net Investment Amount",
+      "predicate_label": "prior modification net investment amount",
+      "what_it_is": "Objective verifiable input attribute recording prior modification net investment amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate prior modification net investment amount values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0166": {
+      "display_label": "Prior Modification Right-of-use Asset Amount",
+      "predicate_label": "prior modification right-of-use asset amount",
+      "what_it_is": "Objective verifiable input attribute recording prior modification right-of-use asset amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate prior modification right-of-use asset amount values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0167": {
+      "display_label": "Price Increase Commensurate Standalone Price",
+      "predicate_label": "price increase commensurate with standalone price",
+      "what_it_is": "Structured assessment input attribute recording price increase commensurate with standalone price sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate price increase commensurate with standalone price values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0168": {
+      "display_label": "Reduces Lease Scope Term",
+      "predicate_label": "reduces lease scope or term",
+      "what_it_is": "Objective verifiable input attribute recording reduces lease scope or term sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate reduces lease scope or term values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0169": {
+      "display_label": "Residual Guarantee Probable Payout Changed",
+      "predicate_label": "residual guarantee probable payout changed",
+      "what_it_is": "Structured assessment input attribute recording residual guarantee probable payout changed sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the modifications gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate residual guarantee probable payout changed values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0170": {
+      "display_label": "Scope Reduction Ratio Percentage",
+      "predicate_label": "scope reduction ratio percentage",
+      "what_it_is": "Objective verifiable input attribute recording scope reduction ratio percentage sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate scope reduction ratio percentage values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0171": {
+      "display_label": "Updated Discount Rate Percentage",
+      "predicate_label": "updated discount rate percentage",
+      "what_it_is": "Structured assessment input attribute recording updated discount rate percentage sourced from credit and legal records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate updated discount rate percentage values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    },
+    "ASC842-L0172": {
+      "display_label": "Updated Lease Payments Amount",
+      "predicate_label": "updated lease payments amount",
+      "what_it_is": "Objective verifiable input attribute recording updated lease payments amount sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the modifications gate and downstream decimal calculations.",
+      "goal": "Capture accurate updated lease payments amount values with clear evidence grounding so the modifications gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "95fc3c56c5d82cee85f735e498ffb3a4e70d5b3fbd0abb4d203a676380996e6a"
+    }
+  }
+}

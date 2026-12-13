@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-gaap-rules.local/schemas/gate_logic.schema.json",
+  "title": "Open GAAP Rules Declarative Gate Decision Logic Registry",
+  "description": "Clean-room declarative decision-tree representation of OPA Rego v1 gates keyed by immutable node IDs, policy keys, and shared_context paths. Strictly metadata/manifest only — never loaded into OPA data/ or policy.wasm.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ip_provenance",
+    "namespace",
+    "gates"
+  ],
+  "$defs": {
+    "immutable_gate_id": {
+      "type": "string",
+      "pattern": "^(ASC\\d{3}|IFRS\\d{2})-G\\d{3,4}$"
+    },
+    "immutable_leaf_id": {
+      "type": "string",
+      "pattern": "^(ASC\\d{3}|IFRS\\d{2})-L\\d{4}$"
+    },
+    "immutable_handoff_id": {
+      "type": "string",
+      "pattern": "^(ASC\\d{3}|IFRS\\d{2})-H\\d{3,4}$"
+    },
+    "comparator": {
+      "type": "string",
+      "enum": [
+        "EQ",
+        "NE",
+        "IN",
+        "NOT_IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "EXISTS",
+        "IS_NULL",
+        "IS_TRUTHY",
+        "IS_FALSY"
+      ]
+    },
+    "numeric_comparator": {
+      "type": "string",
+      "enum": ["EQ", "NE", "GT", "GTE", "LT", "LTE"]
+    },
+    "quantifier": {
+      "type": "string",
+      "enum": ["CURRENT_ITEM", "ANY", "ALL"]
+    },
+    "condition_expr": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "operands"],
+          "properties": {
+            "op": { "const": "ALL_OF" },
+            "operands": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/condition_expr" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "operands"],
+          "properties": {
+            "op": { "const": "ANY_OF" },
+            "operands": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/condition_expr" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "operand"],
+          "properties": {
+            "op": { "const": "NOT" },
+            "operand": { "$ref": "#/$defs/condition_expr" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "leaf_id", "comparator"],
+          "properties": {
+            "op": { "const": "LEAF" },
+            "leaf_id": { "$ref": "#/$defs/immutable_leaf_id" },
+            "comparator": { "$ref": "#/$defs/comparator" },
+            "value": {},
+            "compare_leaf_id": { "$ref": "#/$defs/immutable_leaf_id" },
+            "quantifier": { "$ref": "#/$defs/quantifier" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "comparator", "policy_key"],
+          "properties": {
+            "op": { "const": "CALC_VS_POLICY" },
+            "leaf_id": { "$ref": "#/$defs/immutable_leaf_id" },
+            "ratio_numerator_leaf_id": { "$ref": "#/$defs/immutable_leaf_id" },
+            "ratio_denominator_leaf_id": { "$ref": "#/$defs/immutable_leaf_id" },
+            "comparator": { "$ref": "#/$defs/numeric_comparator" },
+            "policy_key": { "type": "string", "minLength": 1 },
+            "policy_multiplier": { "type": "number" },
+            "scale_factor": { "type": "number" },
+            "use_abs": { "type": "boolean" },
+            "quantifier": { "$ref": "#/$defs/quantifier" }
+          },
+          "anyOf": [
+            { "required": ["leaf_id"] },
+            { "required": ["ratio_numerator_leaf_id", "ratio_denominator_leaf_id"] }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "path", "comparator"],
+          "properties": {
+            "op": { "const": "SHARED_CONTEXT" },
+            "path": {
+              "type": "string",
+              "pattern": "^shared_context\\.(entity|transaction|cohorts)\\.[a-z0-9_]+$"
+            },
+            "comparator": { "$ref": "#/$defs/comparator" },
+            "value": {}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op"],
+          "properties": {
+            "op": { "const": "ELSE" }
+          }
+        }
+      ]
+    },
+    "gate_branch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["branch_id", "label", "verdict", "when"],
+      "properties": {
+        "branch_id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 2 },
+        "verdict": { "type": "string", "minLength": 1 },
+        "emitted_handoff_id": {
+          "oneOf": [
+            { "$ref": "#/$defs/immutable_handoff_id" },
+            { "type": "null" }
+          ]
+        },
+        "when": { "$ref": "#/$defs/condition_expr" }
+      }
+    },
+    "gate_decision_logic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gate_id",
+        "evaluation_mode",
+        "applicable_entrypoints",
+        "branches"
+      ],
+      "properties": {
+        "gate_id": { "$ref": "#/$defs/immutable_gate_id" },
+        "evaluation_mode": {
+          "type": "string",
+          "enum": ["FIRST_MATCH_PRECEDENCE", "ALL_APPLICABLE"]
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["CONTRACT", "PER_ITEM"]
+        },
+        "item_collection_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "item_aggregation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode"],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "PRIORITY_VERDICT",
+                "UNANIMOUS_OR_DEFAULT",
+                "SINGLE_OR_SUMMARY"
+              ]
+            },
+            "priority_verdicts": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "unanimous_match_verdict": { "type": "string", "minLength": 1 },
+            "unanimous_output": { "type": "string", "minLength": 1 },
+            "default_verdict": { "type": "string", "minLength": 1 },
+            "empty_verdict": { "type": "string", "minLength": 1 }
+          }
+        },
+        "applicable_entrypoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "precondition": { "$ref": "#/$defs/condition_expr" },
+        "not_applicable_verdict": { "type": "string", "minLength": 1 },
+        "pass2_override": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["handoff_id", "judgment_slot", "valid_verdicts"],
+          "properties": {
+            "handoff_id": { "$ref": "#/$defs/immutable_handoff_id" },
+            "judgment_slot": { "type": "string", "minLength": 1 },
+            "valid_verdicts": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "per_item": { "type": "boolean" },
+            "override_verdict_map": {
+              "type": "object",
+              "additionalProperties": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "branches": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/gate_branch" }
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "type": "string", "minLength": 1 },
+    "ip_provenance": { "type": "string", "const": "ORIGINAL_CPA_AUTHORED" },
+    "namespace": {
+      "type": "string",
+      "pattern": "^(ASC\\d{3}|IFRS\\d{2})$"
+    },
+    "gates": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/immutable_gate_id" },
+      "additionalProperties": { "$ref": "#/$defs/gate_decision_logic" }
+    }
+  }
+}

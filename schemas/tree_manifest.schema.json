@@ -22,6 +22,263 @@
       "type": "string",
       "pattern": "^(ASC\\d{3}|IFRS\\d{2})-(R|B|G|L|H)\\d{3,4}$"
     },
+    "node_description": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "what_it_is",
+        "why_it_matters",
+        "goal",
+        "provenance"
+      ],
+      "properties": {
+        "what_it_is": { "type": "string", "minLength": 10 },
+        "why_it_matters": { "type": "string", "minLength": 10 },
+        "goal": { "type": "string", "minLength": 10 },
+        "provenance": {
+          "type": "string",
+          "enum": ["REGO_DERIVED_AI_DRAFT", "HUMAN_CPA_REVIEWED"]
+        },
+        "source_rego_sha256": {
+          "oneOf": [
+            { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "gate_condition_expr": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "operands"],
+          "properties": {
+            "op": { "const": "ALL_OF" },
+            "operands": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/gate_condition_expr" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "operands"],
+          "properties": {
+            "op": { "const": "ANY_OF" },
+            "operands": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/gate_condition_expr" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "operand"],
+          "properties": {
+            "op": { "const": "NOT" },
+            "operand": { "$ref": "#/$defs/gate_condition_expr" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "leaf_id", "comparator"],
+          "properties": {
+            "op": { "const": "LEAF" },
+            "leaf_id": {
+              "type": "string",
+              "pattern": "^(ASC\\d{3}|IFRS\\d{2})-L\\d{4}$"
+            },
+            "comparator": {
+              "type": "string",
+              "enum": [
+                "EQ", "NE", "IN", "NOT_IN", "GT", "GTE", "LT", "LTE",
+                "EXISTS", "IS_NULL", "IS_TRUTHY", "IS_FALSY"
+              ]
+            },
+            "value": {},
+            "compare_leaf_id": {
+              "type": "string",
+              "pattern": "^(ASC\\d{3}|IFRS\\d{2})-L\\d{4}$"
+            },
+            "quantifier": {
+              "type": "string",
+              "enum": ["CURRENT_ITEM", "ANY", "ALL"]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "comparator", "policy_key"],
+          "properties": {
+            "op": { "const": "CALC_VS_POLICY" },
+            "leaf_id": {
+              "type": "string",
+              "pattern": "^(ASC\\d{3}|IFRS\\d{2})-L\\d{4}$"
+            },
+            "ratio_numerator_leaf_id": {
+              "type": "string",
+              "pattern": "^(ASC\\d{3}|IFRS\\d{2})-L\\d{4}$"
+            },
+            "ratio_denominator_leaf_id": {
+              "type": "string",
+              "pattern": "^(ASC\\d{3}|IFRS\\d{2})-L\\d{4}$"
+            },
+            "comparator": {
+              "type": "string",
+              "enum": ["EQ", "NE", "GT", "GTE", "LT", "LTE"]
+            },
+            "policy_key": { "type": "string", "minLength": 1 },
+            "policy_multiplier": { "type": "number" },
+            "scale_factor": { "type": "number" },
+            "use_abs": { "type": "boolean" },
+            "quantifier": {
+              "type": "string",
+              "enum": ["CURRENT_ITEM", "ANY", "ALL"]
+            }
+          },
+          "anyOf": [
+            { "required": ["leaf_id"] },
+            { "required": ["ratio_numerator_leaf_id", "ratio_denominator_leaf_id"] }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "path", "comparator"],
+          "properties": {
+            "op": { "const": "SHARED_CONTEXT" },
+            "path": {
+              "type": "string",
+              "pattern": "^shared_context\\.(entity|transaction|cohorts)\\.[a-z0-9_]+$"
+            },
+            "comparator": {
+              "type": "string",
+              "enum": [
+                "EQ", "NE", "IN", "NOT_IN", "GT", "GTE", "LT", "LTE",
+                "EXISTS", "IS_NULL", "IS_TRUTHY", "IS_FALSY"
+              ]
+            },
+            "value": {}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op"],
+          "properties": {
+            "op": { "const": "ELSE" }
+          }
+        }
+      ]
+    },
+    "gate_decision_logic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gate_id",
+        "evaluation_mode",
+        "applicable_entrypoints",
+        "branches"
+      ],
+      "properties": {
+        "gate_id": {
+          "type": "string",
+          "pattern": "^(ASC\\d{3}|IFRS\\d{2})-G\\d{3,4}$"
+        },
+        "evaluation_mode": {
+          "type": "string",
+          "enum": ["FIRST_MATCH_PRECEDENCE", "ALL_APPLICABLE"]
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["CONTRACT", "PER_ITEM"]
+        },
+        "item_collection_path": { "type": "string", "minLength": 1 },
+        "item_aggregation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode"],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "PRIORITY_VERDICT",
+                "UNANIMOUS_OR_DEFAULT",
+                "SINGLE_OR_SUMMARY"
+              ]
+            },
+            "priority_verdicts": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "unanimous_match_verdict": { "type": "string", "minLength": 1 },
+            "unanimous_output": { "type": "string", "minLength": 1 },
+            "default_verdict": { "type": "string", "minLength": 1 },
+            "empty_verdict": { "type": "string", "minLength": 1 }
+          }
+        },
+        "applicable_entrypoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "precondition": { "$ref": "#/$defs/gate_condition_expr" },
+        "not_applicable_verdict": { "type": "string", "minLength": 1 },
+        "pass2_override": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["handoff_id", "judgment_slot", "valid_verdicts"],
+          "properties": {
+            "handoff_id": {
+              "type": "string",
+              "pattern": "^(ASC\\d{3}|IFRS\\d{2})-H\\d{3,4}$"
+            },
+            "judgment_slot": { "type": "string", "minLength": 1 },
+            "valid_verdicts": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "per_item": { "type": "boolean" },
+            "override_verdict_map": {
+              "type": "object",
+              "additionalProperties": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "branches": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["branch_id", "label", "verdict", "when"],
+            "properties": {
+              "branch_id": { "type": "string", "minLength": 1 },
+              "label": { "type": "string", "minLength": 2 },
+              "verdict": { "type": "string", "minLength": 1 },
+              "emitted_handoff_id": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(ASC\\d{3}|IFRS\\d{2})-H\\d{3,4}$"
+                  },
+                  { "type": "null" }
+                ]
+              },
+              "when": { "$ref": "#/$defs/gate_condition_expr" }
+            }
+          }
+        }
+      }
+    },
     "contagion_spec": {
       "type": "object",
       "additionalProperties": false,
@@ -167,6 +424,9 @@
           "canonical_path",
           "node_type",
           "label",
+          "display_label",
+          "predicate_label",
+          "description",
           "display_order",
           "status",
           "superseded_by",
@@ -191,6 +451,14 @@
             "enum": ["ROOT", "BRANCH", "GATE", "LEAF", "HANDOFF"]
           },
           "label": { "type": "string", "minLength": 1 },
+          "display_label": { "type": "string", "minLength": 2, "maxLength": 80 },
+          "predicate_label": {
+            "oneOf": [
+              { "type": "string", "minLength": 2, "maxLength": 120 },
+              { "type": "null" }
+            ]
+          },
+          "description": { "$ref": "#/$defs/node_description" },
           "display_order": { "type": "integer", "minimum": 1 },
           "status": {
             "type": "string",
@@ -243,7 +511,16 @@
             "type": "array",
             "minItems": 1,
             "items": { "$ref": "#/$defs/contagion_spec" }
+          },
+          "decision_logic": { "$ref": "#/$defs/gate_decision_logic" }
+        },
+        "if": {
+          "properties": {
+            "node_type": { "const": "GATE" }
           }
+        },
+        "then": {
+          "required": ["decision_logic"]
         }
       }
     },
