@@ -624,6 +624,596 @@
               "x-node-id": "ASC842-L0037"
             }
           }
+        },
+        "lessor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "elects_lessor_combine_operating_components": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0105"
+            },
+            "fails_15_42a_qualifying_criteria": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0106"
+            },
+            "nonlease_component_in_asc606_scope": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0114"
+            },
+            "timing_and_pattern_of_transfer_match": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0118"
+            },
+            "nonlease_component_is_predominant": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0115"
+            },
+            "total_contract_consideration_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0119"
+            },
+            "lessor_component_ssp_schedule": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "component_id",
+                  "component_type",
+                  "standalone_selling_price_usd"
+                ],
+                "properties": {
+                  "component_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                    "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+                    "x-node-id": "ASC842-L0109"
+                  },
+                  "component_type": {
+                    "type": "string",
+                    "enum": [
+                      "LEASE",
+                      "NON_LEASE_ASC606"
+                    ],
+                    "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                    "x-discovery-source": "CONTRACT_TEXT",
+                    "x-node-id": "ASC842-L0110"
+                  },
+                  "standalone_selling_price_usd": {
+                    "type": "number",
+                    "minimum": 0,
+                    "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+                    "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+                    "x-node-id": "ASC842-L0111"
+                  },
+                  "variable_consideration_allocated_directly": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                    "x-discovery-source": "CONTRACT_TEXT",
+                    "x-node-id": "ASC842-L0112"
+                  }
+                }
+              }
+            },
+            "third_party_rvg_present": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0116"
+            },
+            "third_party_rvg_pv_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0117"
+            },
+            "lessee_and_rvg_collectibility_probable": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC842-L0108"
+            },
+            "underlying_asset_carrying_amount_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0120"
+            },
+            "unguaranteed_residual_asset_fv_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC842-L0121"
+            },
+            "lessor_initial_direct_costs_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0113"
+            },
+            "has_predominantly_variable_payments_not_index_rate": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0107"
+            }
+          }
+        },
+        "build_to_suit": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "construction_phase_status": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "IN_CONSTRUCTION",
+                "COMPLETED_AT_COMMENCEMENT",
+                null
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC842-L0087"
+            },
+            "lessor_funded_construction_spend_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0101"
+            },
+            "mid_build_contingent_right_triggered": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0102"
+            },
+            "lessee_can_obtain_partial_asset_during_construction": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0092"
+            },
+            "lessor_enforceable_right_to_payment_during_build": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC842-L0100"
+            },
+            "contract_prohibits_redirection": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0088"
+            },
+            "completed_asset_fair_value_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC842-L0086"
+            },
+            "lessee_legally_owns_land_and_improvements": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC842-L0095"
+            },
+            "lessee_legally_owns_non_real_estate_build": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC842-L0096"
+            },
+            "is_momentary_flash_title_only": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC842-L0091"
+            },
+            "lessee_owns_underlying_land": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC842-L0098"
+            },
+            "pre_build_land_lease_term_incl_renewals_months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0103"
+            },
+            "improvements_economic_life_months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC842-L0090"
+            },
+            "lessee_ground_lease_term_incl_renewals_months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0093"
+            },
+            "pre_build_land_sublease_term_incl_renewals_months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0104"
+            },
+            "lessee_provides_preexisting_env_indemnity_only": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC842-L0099"
+            },
+            "has_other_unusual_construction_control_rights": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0089"
+            },
+            "lessee_incurred_construction_costs_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0094"
+            },
+            "lessee_owns_resulting_improvements": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0097"
+            }
+          }
+        },
+        "sale_leaseback": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sale_price_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0148"
+            },
+            "asset_fair_value_at_sale_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC842-L0144"
+            },
+            "asset_carrying_amount_at_sale_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0143"
+            },
+            "has_repurchase_option": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0145"
+            },
+            "repurchase_option_is_at_fair_value_at_exercise": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0147"
+            },
+            "alternative_assets_readily_available_in_marketplace": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC842-L0138"
+            },
+            "is_real_estate_underlying_asset": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0146"
+            },
+            "asc606_sale_control_transfer_inputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "sale_contract_enforceable": {
+                  "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+                  "x-node-id": "ASC842-L0142"
+                },
+                "sale_collectibility_probable": {
+                  "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+                  "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+                  "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+                  "x-node-id": "ASC842-L0141"
+                },
+                "buyer_obtains_legal_title_and_risks_rewards": {
+                  "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+                  "x-epistemic-tier": "TIER_1_OBJECTIVE",
+                  "x-discovery-source": "CONTRACT_TEXT",
+                  "x-node-id": "ASC842-L0140"
+                },
+                "buyer_acceptance_substantive_uncertain": {
+                  "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+                  "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+                  "x-discovery-source": "CONTRACT_TEXT",
+                  "x-node-id": "ASC842-L0139"
+                }
+              }
+            }
+          }
+        },
+        "sublease": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "head_lease_is_extinguished": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0149"
+            },
+            "head_lease_was_short_term_exempt": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0150"
+            },
+            "sublease_underlying_asset_fair_value_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC842-L0151"
+            },
+            "sublease_underlying_asset_remaining_life_months": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC842-L0152"
+            }
+          }
+        },
+        "modification": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "grants_additional_right_of_use": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0124"
+            },
+            "price_increase_commensurate_with_standalone_price": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0132"
+            },
+            "reduces_lease_scope_or_term": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0133"
+            },
+            "scope_reduction_ratio_pct": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0135"
+            },
+            "partial_termination_accounting_method": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "PROPORTIONAL_REDUCTION",
+                "REMEASUREMENT_ADJUSTMENT",
+                null
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0126"
+            },
+            "lease_term_or_option_reassessment_triggered": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0125"
+            },
+            "rvg_probable_payout_changed": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC842-L0134"
+            },
+            "contingency_resolved_making_variable_fixed": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0122"
+            },
+            "updated_discount_rate_pct": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1,
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC842-L0136"
+            },
+            "updated_lease_payments_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC842-L0137"
+            },
+            "pre_mod_rou_asset_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0131"
+            },
+            "pre_mod_lease_liability_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0128"
+            },
+            "pre_mod_net_investment_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0130"
+            },
+            "pre_mod_lessor_classification": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "OPERATING_LEASE",
+                "DIRECT_FINANCING_LEASE",
+                "SALES_TYPE_LEASE",
+                null
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0129"
+            },
+            "post_mod_lessor_classification_if_new_lease": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "OPERATING_LEASE",
+                "DIRECT_FINANCING_LEASE",
+                "SALES_TYPE_LEASE",
+                null
+              ],
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0127"
+            },
+            "direct_financing_modified_to_sales_type": {
+              "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC842-L0123"
+            }
+          }
         }
       }
     },
@@ -756,8 +1346,109 @@
           "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
           "x-discovery-source": "COMPUTED_PYTHON",
           "x-node-id": "ASC842-L0005"
+        },
+        "lessor_pv_with_third_party_rvg_to_fv_ratio": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC842-L0080"
+        },
+        "lessor_net_investment_in_lease_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC842-L0079"
+        },
+        "lessor_day1_selling_profit_loss_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC842-L0078"
+        },
+        "would_recognize_day1_selling_loss": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC842-L0085"
+        },
+        "bts_land_lease_to_improvements_life_ratio": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC842-L0076"
+        },
+        "bts_reconfiguration_ratio": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC842-L0077"
+        },
+        "slb_prepaid_rent_adjustment_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC842-L0084"
+        },
+        "slb_additional_financing_adjustment_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC842-L0083"
+        },
+        "partial_termination_rou_reduction_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC842-L0082"
+        },
+        "partial_termination_gain_loss_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
+          "x-discovery-source": "COMPUTED_PYTHON",
+          "x-node-id": "ASC842-L0081"
         }
       }
+    },
+    "federated_responses": {
+      "type": "object",
+      "description": "Typed responses injected by the federated orchestrator after executing authorized callee topic ports."
     },
     "resolved_judgments": {
       "type": "object",
@@ -777,6 +1468,18 @@
         },
         "asc842_wave2_overlay": {
           "$ref": "#/$defs/resolved_asc842_wave2_overlay"
+        },
+        "asc842_modifications": {
+          "$ref": "#/$defs/resolved_asc842_modifications"
+        },
+        "asc842_bts_catchall": {
+          "$ref": "#/$defs/resolved_asc842_bts_catchall"
+        },
+        "asc842_bts_55_4_costs": {
+          "$ref": "#/$defs/resolved_asc842_bts_55_4_costs"
+        },
+        "asc842_slb_control": {
+          "$ref": "#/$defs/resolved_asc842_slb_control"
         }
       }
     }
@@ -984,6 +1687,135 @@
           "enum": [
             "WAVE2_DEFERRED_TO_OVERLAY",
             "PROCEED_STANDARD_LESSEE"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_asc842_modifications": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "SEPARATE_CONTRACT_842_10_25_8",
+            "REMEASURE_MODIFIED_LEASE",
+            "PARTIAL_TERMINATION_GAIN_LOSS"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_asc842_bts_catchall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "LESSEE_CONTROLS_DURING_CONSTRUCTION",
+            "LESSEE_DOES_NOT_CONTROL_DURING_CONSTRUCTION"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_asc842_bts_55_4_costs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "ASC360_LEASEHOLD_IMPROVEMENT",
+            "ASC842_PREPAID_RENT_OR_INCENTIVE"
+          ]
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memo_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolved_asc842_slb_control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "QUALIFYING_SALE_LEASEBACK",
+            "FAILED_SALE_FINANCING"
           ]
         },
         "verified_gates_passed": {

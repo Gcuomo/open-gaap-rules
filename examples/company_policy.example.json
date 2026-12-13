@@ -84,6 +84,7 @@
     "asc842": {
       "major_part_economic_life_min_pct": "0.75",
       "substantially_all_fair_value_min_pct": "0.90",
+      "substantially_all_life_min_pct": "0.90",
       "near_end_of_economic_life_max_pct": "0.25",
       "significant_economic_incentive_cost_ratio": "0.10",
       "short_term_lease_max_months": 12,

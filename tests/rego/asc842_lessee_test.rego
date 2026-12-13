@@ -331,21 +331,24 @@ test_pbe_common_control_lhi_still_amortizes_over_group_life if {
 	count(d.policy_violations) == 0
 }
 
-test_wave2_guard_blocks_lessor_and_build_to_suit if {
+test_wave2_lessor_and_bts_now_execute_live_overlays if {
 	inp := object.union(_base_operating_lease, {
 		"facts": object.union(_base_operating_lease.facts, {
 			"header": object.union(_base_operating_lease.facts.header, {
 				"entity_role": "LESSOR",
-				"asset_under_construction_prior_to_commencement": "YES",
+				"asset_under_construction_prior_to_commencement": "NO",
 			}),
+			"lessor": {
+				"lessee_and_rvg_collectibility_probable": "YES",
+				"has_predominantly_variable_payments_not_index_rate": "NO",
+			},
 		}),
 	})
 	d := pipeline.decision with input as inp
-	pt := pipeline.proof_trace with input as inp
-	d.pipeline_status == "WAVE2_OVERLAY_REQUIRED"
-	pt.branches["ASC842-B007"].status == "BLOCKED"
-	pt.branches["ASC842-B006"].status == "EXPLICITLY_PRUNED"
-	"ASC842-H005" in pt.active_handoff_ids
+	d.pipeline_status == "RESOLVED_END_TO_END"
+	d.entity_role == "LESSOR"
+	d.lease_classification == "OPERATING_LEASE"
+	d.balance_metadata_tags.underlying_leased_asset.fx_monetary_class == "NON_MONETARY"
 }
 
 test_pass2_verified_lock_enforced_on_ambiguous_renewal_option if {

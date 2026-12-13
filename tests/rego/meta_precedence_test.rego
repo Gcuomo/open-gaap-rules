@@ -135,3 +135,58 @@ test_safety_valve_meta_h001_on_unresolved_multi_topic_collision if {
 	res.handoff_id == "META-H001"
 	res.rule_code == "SCOPE_COLLISION_JUDGMENT"
 }
+
+test_live_asc842_to_asc606_wave2_ports_and_predominance_meta_h001 if {
+	# 1. Lessor 15-38 SSP delegation port
+	ssp := precedence.decision with input as {
+		"event": {"federated_port": "allocate_lessor_components_ssp"},
+		"claiming_topics": ["ASC_842", "ASC_606"],
+	}
+	ssp.status == "RESOLVED_WITH_HANDOFF"
+	ssp.handoff_type == "SUBROUTINE_DELEGATION"
+	ssp.callee_topic == "ASC_606"
+	ssp.callee_port == "step4_allocation.decision"
+	"ASC 842-10-15-38" in ssp.authority_pointers
+
+	# 2. Lessor 15-42A/42B predominance -> YES (ASC 606), NO (ASC 842), UNCLEAR (META-H001)
+	p_yes := precedence.decision with input as {
+		"event": {
+			"federated_port": "route_combined_operating_predominance",
+			"nonlease_component_is_predominant": "YES",
+		},
+		"claiming_topics": ["ASC_842", "ASC_606"],
+	}
+	p_yes.primary_topic == "ASC_606"
+	p_yes.handoff_type == "UNIT_OF_ACCOUNT_COMBINATION"
+
+	p_no := precedence.decision with input as {
+		"event": {
+			"federated_port": "route_combined_operating_predominance",
+			"nonlease_component_is_predominant": "NO",
+		},
+		"claiming_topics": ["ASC_842", "ASC_606"],
+	}
+	p_no.status == "RESOLVED"
+	p_no.primary_topic == "ASC_842"
+
+	p_unclear := precedence.decision with input as {
+		"event": {
+			"federated_port": "route_combined_operating_predominance",
+			"nonlease_component_is_predominant": "UNCLEAR",
+		},
+		"claiming_topics": ["ASC_842", "ASC_606"],
+	}
+	p_unclear.status == "COLLISION_UNRESOLVED"
+	p_unclear.handoff_id == "META-H001"
+
+	# 3. Sale-Leaseback 842-40-25-1 control transfer delegation
+	slb := precedence.decision with input as {
+		"event": {"federated_port": "evaluate_sale_leaseback_control"},
+		"claiming_topics": ["ASC_842", "ASC_606"],
+	}
+	slb.status == "RESOLVED_WITH_HANDOFF"
+	slb.handoff_type == "SUBROUTINE_DELEGATION"
+	slb.callee_topic == "ASC_606"
+	slb.callee_port == "pipeline.decision"
+	"ASC 842-40-25-1" in slb.authority_pointers
+}

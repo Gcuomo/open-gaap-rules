@@ -73,6 +73,14 @@ _is_tier2_805_exception if {
 	}
 }
 
+_is_ssp_delegation_request if {
+	object.get(_event, "requires_ssp_allocation_subroutine", false) == true
+}
+
+_is_ssp_delegation_request if {
+	object.get(_event, "federated_port", "") == "allocate_lessor_components_ssp"
+}
+
 # ---------------------------------------------------------------------------
 # Tier 2: Statutory Exception Registry
 # ---------------------------------------------------------------------------
@@ -126,6 +134,7 @@ _tier2_resolution := {
 	"ASC_606" in _claims
 	"ASC_842" in _claims
 	object.get(_event, "requires_ssp_allocation_subroutine", false) == false
+	object.get(_event, "federated_port", "") == ""
 	object.get(_event, "measure_first_other_standard", "") == ""
 } else := {
 	"tier": 2,
@@ -177,11 +186,49 @@ _tier3_resolution := {
 	"handoff_type": "SUBROUTINE_DELEGATION",
 	"callee_topic": "ASC_606",
 	"callee_port": "step4_allocation.decision",
-	"authority_pointers": ["ASC 842-10-15-33", "ASC 606-10-32-28"],
+	"authority_pointers": ["ASC 842-10-15-38", "ASC 606-10-32-28"],
 	"rule_code": "TIER3_ASC842_DELEGATES_SSP_TO_ASC606_STEP4",
 } if {
 	"ASC_842" in _claims
-	object.get(_event, "requires_ssp_allocation_subroutine", false) == true
+	_is_ssp_delegation_request
+} else := {
+	"tier": 3,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_606",
+	"handoff_type": "UNIT_OF_ACCOUNT_COMBINATION",
+	"callee_topic": "ASC_606",
+	"callee_port": "pipeline.decision",
+	"authority_pointers": ["ASC 842-10-15-42A", "ASC 842-10-15-42B"],
+	"rule_code": "TIER3_ASC842_15_42B_PREDOMINANT_NONLEASE_TO_ASC606",
+} if {
+	"ASC_842" in _claims
+	object.get(_event, "federated_port", "") == "route_combined_operating_predominance"
+	object.get(_event, "nonlease_component_is_predominant", "UNCLEAR") == "YES"
+} else := {
+	"tier": 3,
+	"status": "RESOLVED",
+	"primary_topic": "ASC_842",
+	"handoff_type": null,
+	"callee_topic": null,
+	"callee_port": null,
+	"authority_pointers": ["ASC 842-10-15-42A", "ASC 842-10-15-42B"],
+	"rule_code": "TIER3_ASC842_15_42A_PREDOMINANT_LEASE_IN_ASC842",
+} if {
+	"ASC_842" in _claims
+	object.get(_event, "federated_port", "") == "route_combined_operating_predominance"
+	object.get(_event, "nonlease_component_is_predominant", "UNCLEAR") == "NO"
+} else := {
+	"tier": 3,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_842",
+	"handoff_type": "SUBROUTINE_DELEGATION",
+	"callee_topic": "ASC_606",
+	"callee_port": "pipeline.decision",
+	"authority_pointers": ["ASC 842-40-25-1", "ASC 606-10-25-1", "ASC 606-10-25-30"],
+	"rule_code": "TIER3_ASC842_SLB_DELEGATES_SALE_CONTROL_TO_ASC606",
+} if {
+	"ASC_842" in _claims
+	object.get(_event, "federated_port", "") == "evaluate_sale_leaseback_control"
 } else := {
 	"tier": 3,
 	"status": "RESOLVED",

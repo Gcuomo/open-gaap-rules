@@ -5,11 +5,17 @@ import rego.v1
 import data.usgaap.asc842.common
 import data.usgaap.asc842.step2_term_and_rate
 
-# ASC 842 Step 3 (ASC842-B004 / ASC842-G004): Lessee Lease Classification
-# Bare pointers only: ASC 842-10-25-2(a)-(e), 842-10-25-3
+# ASC 842 Step 3 (ASC842-B004 / ASC842-G004): Lessee & Lessor Lease Classification
+# Bare pointers only: ASC 842-10-25-2(a)-(e), 842-10-25-3, 842-10-25-3A, 842-30-25-3, ASU 2021-05
 
+_h := input.facts.header
 _cl := input.facts.classification
 _t := input.facts.term_and_rate
+_l := object.get(input.facts, "lessor", {})
+
+_is_lessor if {
+	_h.entity_role == "LESSOR"
+}
 
 # Layer 4 Policy Cutoffs (Decimal strings parsed via to_number)
 _major_part_min := to_number(data.company_policy.asc842.major_part_economic_life_min_pct)
@@ -33,6 +39,14 @@ _pv_to_fv_ratio := input.computed.pv_to_fair_value_ratio if {
 	_cl.underlying_asset_fair_value_usd > 0
 }
 
+_lessor_pv_with_3p_rvg_ratio := input.computed.lessor_pv_with_third_party_rvg_to_fv_ratio if {
+	is_number(input.computed.lessor_pv_with_third_party_rvg_to_fv_ratio)
+} else := (input.computed.pv_lease_payments_usd + object.get(_l, "third_party_rvg_pv_usd", 0)) / _cl.underlying_asset_fair_value_usd if {
+	is_number(input.computed.pv_lease_payments_usd)
+	is_number(_cl.underlying_asset_fair_value_usd)
+	_cl.underlying_asset_fair_value_usd > 0
+} else := _pv_to_fv_ratio
+
 _rem_life_at_commencement_ratio := input.computed.remaining_life_at_commencement_ratio if {
 	is_number(input.computed.remaining_life_at_commencement_ratio)
 } else := _cl.remaining_economic_life_months / _cl.total_economic_life_months if {
@@ -48,30 +62,26 @@ near_end_exemption_applies if {
 	_rem_life_at_commencement_ratio <= _near_end_max
 }
 
-# Criterion (a): Ownership transfer by end of lease term
+# Five ASC 842-10-25-2 criteria
 _crit_a_ownership_transfer if {
 	common.is_yes(_cl.transfers_ownership_by_end_of_term)
 }
 
-# Criterion (b): Reasonably certain purchase option
 _crit_b_purchase_option if {
 	common.is_yes(_t.purchase_option_exists)
 	common.is_yes(_t.purchase_option_reasonably_certain)
 }
 
-# Criterion (c): Major part of remaining economic life (exempt when near end of life)
 _crit_c_major_part_life if {
 	not near_end_exemption_applies
 	_term_to_life_ratio >= _major_part_min
 }
 
-# Criterion (d): Substantially all of underlying asset fair value (exempt when near end of life)
 _crit_d_substantially_all_fv if {
 	not near_end_exemption_applies
 	_pv_to_fv_ratio >= _sub_all_min
 }
 
-# Criterion (e): Specialized asset with no alternative use (Layer 0 reconfiguration vs. end FV)
 _crit_e_specialized_no_alt_use if {
 	is_number(input.computed.reconfiguration_to_end_fv_ratio)
 	input.computed.reconfiguration_to_end_fv_ratio >= 1
@@ -102,8 +112,54 @@ triggered_finance_criteria contains "25-2(e)_SPECIALIZED_NO_ALTERNATIVE_USE" if 
 	_crit_e_specialized_no_alt_use
 }
 
+# ---------------------------------------------------------------------------
+# Lessor Classification + ASU 2021-05 Day-1 Selling Loss Override & 842-30-25-3
+# ---------------------------------------------------------------------------
+
+_lessor_df_eligible if {
+	_is_lessor
+	count(triggered_finance_criteria) == 0
+	not near_end_exemption_applies
+	_lessor_pv_with_3p_rvg_ratio >= _sub_all_min
+	common.is_yes(object.get(_l, "lessee_and_rvg_collectibility_probable", null))
+}
+
+_lessor_candidate_class := "SALES_TYPE_LEASE" if {
+	_is_lessor
+	count(triggered_finance_criteria) > 0
+} else := "DIRECT_FINANCING_LEASE" if {
+	_lessor_df_eligible
+} else := "OPERATING_LEASE" if {
+	_is_lessor
+}
+
+default asu_2021_05_override_applied := false
+
+asu_2021_05_override_applied if {
+	_is_lessor
+	_lessor_candidate_class in {"SALES_TYPE_LEASE", "DIRECT_FINANCING_LEASE"}
+	common.is_yes(object.get(_l, "has_predominantly_variable_payments_not_index_rate", null))
+	object.get(input.computed, "would_recognize_day1_selling_loss", false) == true
+}
+
+default lessor_deposit_liability_required := false
+
+lessor_deposit_liability_required if {
+	_is_lessor
+	_lessor_candidate_class == "SALES_TYPE_LEASE"
+	not asu_2021_05_override_applied
+	common.is_no(object.get(_l, "lessee_and_rvg_collectibility_probable", null))
+}
+
 # Three-valued raw status
-raw_status := "FINANCE_LEASE" if {
+raw_status := "OPERATING_LEASE" if {
+	_is_lessor
+	asu_2021_05_override_applied
+} else := _lessor_candidate_class if {
+	_is_lessor
+	not common.is_unclear(_cl.transfers_ownership_by_end_of_term)
+} else := "FINANCE_LEASE" if {
+	not _is_lessor
 	count(triggered_finance_criteria) > 0
 } else := "AMBIGUOUS_NEEDS_JUDGMENT" if {
 	common.is_unclear(_cl.transfers_ownership_by_end_of_term)
@@ -119,7 +175,7 @@ _rj := input.resolved_judgments.asc842_classification
 
 _has_valid_override if {
 	_rj.verified_gates_passed == true
-	_rj.verdict in {"FINANCE_LEASE", "OPERATING_LEASE"}
+	_rj.verdict in {"FINANCE_LEASE", "OPERATING_LEASE", "SALES_TYPE_LEASE", "DIRECT_FINANCING_LEASE"}
 }
 
 effective_status := _rj.verdict if {
@@ -166,6 +222,19 @@ cited_asc_pointers contains "ASC 842-10-25-2(e)" if {
 
 cited_asc_pointers contains "ASC 842-10-25-3" if {
 	near_end_exemption_applies
+}
+
+cited_asc_pointers contains "ASC 842-10-25-3" if {
+	_lessor_df_eligible
+}
+
+cited_asc_pointers contains p if {
+	asu_2021_05_override_applied
+	some p in {"ASC 842-10-25-3A", "ASU 2021-05"}
+}
+
+cited_asc_pointers contains "ASC 842-30-25-3" if {
+	lessor_deposit_liability_required
 }
 
 _gate_status := "BLOCKED" if {

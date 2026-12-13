@@ -717,7 +717,8 @@ def compile_proof(
         if (
             completeness_ledger["unresolved_blocking"] > 0
             or completeness_ledger["unaccounted_nodes"] > 0
-            or decision.get("pipeline_status") in {"PENDING_JUDGMENT", "WAVE2_OVERLAY_REQUIRED"}
+            or decision.get("pipeline_status")
+            in {"PENDING_JUDGMENT", "WAVE2_OVERLAY_REQUIRED", "AWAITING_FEDERATED_HANDOFF"}
         )
         else "PROOF_VALID_COMPLETE"
     )

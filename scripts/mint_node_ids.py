@@ -28,6 +28,7 @@ from open_gaap_rules.topology import (
     ASC842_BRANCH_SPECS,
     ASC842_HANDOFF_ORDER,
     ASC842_HANDOFF_TO_GATE,
+    ASC842_PINNED_HANDOFF_IDS,
     ASC842_REGO_MODULE_TO_GATE,
     ASC842_ROOT_ASC_POINTERS,
     ASC842_ROOT_CANONICAL_PATH,
@@ -153,8 +154,9 @@ def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, 
         module_to_gate = ASC842_REGO_MODULE_TO_GATE
         handoff_gates = list(ASC842_HANDOFF_ORDER)
         handoff_to_gate = ASC842_HANDOFF_TO_GATE
+        pinned_handoff_ids = ASC842_PINNED_HANDOFF_IDS
         default_handoff_gate_path = "asc842.step0.scope_and_id"
-        schema_paths = [paths.asc842_lease_core_schema]
+        schema_paths = [paths.asc842_lease_core_schema, paths.asc842_mod_primitives_schema]
     else:
         namespace = NAMESPACE
         index_path = paths.node_index_path
@@ -167,6 +169,7 @@ def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, 
         module_to_gate = REGO_MODULE_TO_GATE
         handoff_gates = sorted(GATE_ALLOWED_VERDICTS.keys())
         handoff_to_gate = HANDOFF_TO_GATE
+        pinned_handoff_ids = {}
         default_handoff_gate_path = "asc606.overlays.contract_modifications"
         schema_paths = [paths.contract_core_schema, paths.mod_primitives_schema]
 
@@ -211,12 +214,20 @@ def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, 
         parent_id: str | None,
         rego_package: str | None,
         bare_asc_pointers: list[str],
+        pinned_id: str | None = None,
     ) -> str:
         nonlocal display_counter
         prev = existing_nodes_by_path.get(canonical_path)
         if prev is not None:
             nid = str(prev["node_id"])
             superseded_by = list(prev.get("superseded_by", []))
+        elif pinned_id is not None:
+            nid = pinned_id
+            used_ids.add(nid)
+            num = int(nid.split(f"-{kind}")[1])
+            if num >= next_seq[kind]:
+                next_seq[kind] = num + 1
+            superseded_by = []
         else:
             nid = _allocate_id(kind, next_seq, used_ids, namespace=namespace)
             superseded_by = []
@@ -293,6 +304,7 @@ def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, 
             parent_id=parent_gate_id,
             rego_package=parent_rec["rego_package"],
             bare_asc_pointers=list(parent_rec["bare_asc_pointers"]),
+            pinned_id=pinned_handoff_ids.get(handoff_gate),
         )
 
     # Preserve any previously deprecated non-leaf nodes untouched
@@ -329,7 +341,7 @@ def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, 
 
         for json_path, prop_name, prop_dict in leaf_tuples:
             gate_path = (
-                route_asc842_leaf_to_gate_path(json_path)
+                route_asc842_leaf_to_gate_path(json_path, schema_name=sp.name)
                 if topic_norm == "asc842"
                 else route_leaf_to_gate_path(sp.name, json_path)
             )

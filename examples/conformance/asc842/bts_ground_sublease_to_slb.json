@@ -1,0 +1,128 @@
+{
+  "example_id": "EX-842-07-BTS-GROUND-SUBLEASE-TO-SLB",
+  "title": "Build-to-Suit 842-40-55-5(e) Completed at Commencement Handoff to Sale-Leaseback & Live ASC 606 Control Check",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "target_entrypoint": "federated_asc842",
+  "expected_outcome": {
+    "federated_status": "FEDERATED_PROOF_VALID_COMPLETE",
+    "pipeline_status": "RESOLVED_END_TO_END",
+    "bts_effective_status": "PHASE2_TEMPORAL_HANDOFF_TO_SALE_LEASEBACK",
+    "sale_leaseback_effective_status": "QUALIFYING_SALE_LEASEBACK",
+    "slb_prepaid_rent_adjustment_usd": 50000.0
+  },
+  "linked_asc_pointers": [
+    "ASC 842-40-55-5(e)",
+    "ASC 842-40-25-1",
+    "ASC 842-40-25-4",
+    "ASC 842-40-30-2",
+    "ASC 606-10-25-30"
+  ],
+  "shared_context": {
+    "entity": {
+      "entity_id": "ENT-PBE-LOGISTICS-07",
+      "entity_is_pbe": "YES",
+      "functional_currency": "USD",
+      "reporting_basis": "US_GAAP",
+      "industry_classification": "GENERAL",
+      "company_policy_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "transaction": {
+      "transaction_id": "TXN-842-BTS-SLB-007",
+      "transaction_date": "2026-06-01",
+      "counterparty_is_related_party": "NO",
+      "entities_under_common_control": "NO",
+      "total_consideration_usd": 1950000,
+      "contains_noncash_equity_consideration": "NO",
+      "involves_identified_physical_asset": "YES",
+      "counterparty_entity_id": "DEV-LESSOR-PARTNERS"
+    },
+    "cohorts": {
+      "asset_class_id": "CLASS-BTS-DISTRIBUTION"
+    }
+  },
+  "input": {
+    "case_id": "EX-842-07-BTS-GROUND-SUBLEASE-TO-SLB",
+    "as_of_date": "2026-06-01",
+    "reporting_framework": "US_GAAP",
+    "entity_type": "PBE",
+    "facts": {
+      "header": {
+        "lease_id": "LSE-BTS-SLB-07",
+        "entity_role": "LESSEE",
+        "commencement_date": "2026-06-01",
+        "asset_under_construction_prior_to_commencement": "YES",
+        "is_sale_leaseback_candidate": "YES",
+        "is_sublease": "NO",
+        "has_modification_or_reassessment": "NO"
+      },
+      "scope_and_id": {
+        "scope_exclusion_intangibles_or_inventory_or_minerals_or_bio": "NO",
+        "asset_explicitly_or_implicitly_specified": "YES",
+        "supplier_has_alternative_assets_in_pool": "NO",
+        "asset_located_at_lessee_premises": "NO",
+        "has_right_to_substantially_all_economic_benefits": "YES",
+        "has_right_to_direct_use": "YES"
+      },
+      "components": {
+        "has_separate_land_component": "NO",
+        "includes_noncomponent_taxes_or_insurance_15_40a": "NO"
+      },
+      "term_and_rate": {
+        "noncancelable_term_months": 120,
+        "renewal_option_months": 0,
+        "renewal_option_reasonably_certain": "NO",
+        "termination_option_reasonably_certain": "NO",
+        "purchase_option_exists": "NO",
+        "purchase_option_reasonably_certain": "NO",
+        "periodic_fixed_payment_usd": 12000,
+        "payment_timing": "ARREARS",
+        "payments_per_year": 12,
+        "elects_short_term_lease_exemption": "NO",
+        "rate_implicit_in_lease_readily_determinable": "NO",
+        "collateralized_ibr_pct": 0.06
+      },
+      "classification": {
+        "transfers_ownership_by_end_of_term": "NO",
+        "underlying_asset_fair_value_usd": 2000000,
+        "remaining_economic_life_months": 360,
+        "total_economic_life_months": 360
+      },
+      "measurement": {
+        "prepaid_lease_payments_usd": 0,
+        "lease_incentives_received_usd": 0,
+        "initial_direct_costs_usd": 0,
+        "has_common_control_leasehold_improvements": "NO"
+      },
+      "build_to_suit": {
+        "construction_phase_status": "COMPLETED_AT_COMMENCEMENT",
+        "lessor_funded_construction_spend_usd": 1950000,
+        "lessee_ground_lease_term_incl_renewals_months": 360,
+        "pre_build_land_sublease_term_incl_renewals_months": 180,
+        "improvements_economic_life_months": 360
+      },
+      "sale_leaseback": {
+        "sale_price_usd": 1950000,
+        "asset_fair_value_at_sale_usd": 2000000,
+        "asset_carrying_amount_at_sale_usd": 1950000,
+        "has_repurchase_option": "NO",
+        "is_real_estate_underlying_asset": "YES",
+        "asc606_sale_control_transfer_inputs": {
+          "sale_contract_enforceable": "YES",
+          "sale_collectibility_probable": "YES",
+          "buyer_obtains_legal_title_and_risks_rewards": "YES",
+          "buyer_acceptance_substantive_uncertain": "NO"
+        }
+      }
+    },
+    "evidence_map": [
+      {
+        "fact_id": "F-01",
+        "source_doc_id": "BTS-SLB-AGMT-07",
+        "section_or_page": "Section 4",
+        "verbatim_quote": "Lessee subleased ground-leased land for 180 months against 360-month facility life; upon completion, Developer took full legal title and leased back facility for 120 months at $12,000/month."
+      }
+    ],
+    "computed": {},
+    "resolved_judgments": {}
+  }
+}

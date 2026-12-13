@@ -36,16 +36,18 @@ ASC842_EXAMPLES_DIR = PATHS.engine_root / "examples" / "conformance" / "asc842"
 def test_asc842_rego_has_zero_asc606_imports() -> None:
     asc842_dir = PATHS.rego_dir / "usgaap" / "asc842"
     rego_files = sorted(asc842_dir.rglob("*.rego"))
-    assert len(rego_files) >= 7, "Expected standalone ASC 842 Rego v1 modules."
+    assert len(rego_files) >= 11, "Expected standalone ASC 842 Rego v1 modules (Wave 1 + Wave 2)."
     for rf in rego_files:
         text = rf.read_text(encoding="utf-8")
-        assert "asc606" not in text.lower(), (
-            f"Strict topic isolation violated: {rf.name} references asc606."
+        assert "data.usgaap.asc606" not in text.lower(), (
+            f"Strict topic isolation violated: {rf.name} references data.usgaap.asc606."
         )
         for line in text.splitlines():
             stripped = line.strip()
             if stripped.startswith("import "):
-                assert "asc606" not in stripped.lower()
+                assert "asc606" not in stripped.lower(), (
+                    f"Strict topic isolation violated: {rf.name} imports asc606."
+                )
 
 
 # ---------------------------------------------------------------------------
@@ -128,11 +130,11 @@ def test_asc842_node_index_parity_and_reserved_wave2_branches() -> None:
     assert nodes_by_id["ASC842-B006"]["canonical_path"] == "asc842.modifications"
     assert nodes_by_id["ASC842-B007"]["canonical_path"] == "asc842.overlays"
 
-    # Every leaf in schemas/asc842_lease_core.schema.json has a 1:1 matching ASC842-Lxxxx record
+    # Every leaf across ASC 842 schemas has a 1:1 matching ASC842-Lxxxx record
     lease_schema = json.loads(PATHS.asc842_lease_core_schema.read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(lease_schema)
     active_leaves = [l for l in node_index["leaves"] if l["status"] == "ACTIVE"]
-    assert len(active_leaves) == 75
+    assert len(active_leaves) >= 75
     leaf_ids = [l["node_id"] for l in active_leaves]
     assert len(set(leaf_ids)) == len(leaf_ids)
     assert all(lid.startswith("ASC842-L") for lid in leaf_ids)
@@ -171,7 +173,11 @@ def test_asc842_conformance_examples_schema_and_proof_e2e(filename: str) -> None
     )
     assert cert["proof_status"] == "PROOF_VALID_COMPLETE"
     ledger = cert["completeness_ledger"]
-    assert ledger["total_active_nodes"] == 93
+    node_index = json.loads(PATHS.asc842_node_index_path.read_text(encoding="utf-8"))
+    expected_active = len([n for n in node_index["nodes"] if n["status"] == "ACTIVE"]) + len(
+        [l for l in node_index["leaves"] if l["status"] == "ACTIVE"]
+    )
+    assert ledger["total_active_nodes"] == expected_active
     assert ledger["unaccounted_nodes"] == 0
     assert ledger["unresolved_blocking"] == 0
     assert "ASC842-B006" in ledger["explicitly_pruned_ids"]

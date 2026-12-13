@@ -207,6 +207,127 @@ def compute_initial_rou_and_liability(
     return lease_liability, rou_asset
 
 
+def compute_lessor_net_investment_and_day1_pnl(
+    pv_lease_payments: DecimalInput,
+    unguaranteed_residual_fv: DecimalInput,
+    carrying_amount: DecimalInput,
+    annual_rate_pct: DecimalInput = "0",
+    lease_term_months: int = 0,
+    lessor_initial_direct_costs: DecimalInput = "0",
+) -> dict[str, Decimal | bool]:
+    """Compute lessor net investment in the lease and Day-1 selling profit/loss (ASC 842-30-30-1, ASU 2021-05)."""
+    if isinstance(lease_term_months, bool) or not isinstance(lease_term_months, int) or lease_term_months < 0:
+        raise ValueError("lease_term_months must be a non-negative integer.")
+
+    pv_pmt = _to_cents(pv_lease_payments, "pv_lease_payments")
+    ungrv = _to_cents(unguaranteed_residual_fv, "unguaranteed_residual_fv")
+    carrying = _to_cents(carrying_amount, "carrying_amount")
+    rate = _to_decimal(annual_rate_pct, "annual_rate_pct")
+    idc = _to_cents(lessor_initial_direct_costs, "lessor_initial_direct_costs")
+
+    if pv_pmt < 0 or ungrv < 0 or carrying < 0 or rate < 0 or idc < 0:
+        raise ValueError("Lessor measurement inputs cannot be negative.")
+
+    if rate > 0 and lease_term_months > 0 and ungrv > 0:
+        monthly_rate = rate / Decimal(12)
+        pv_ungrv = (ungrv / ((ONE + monthly_rate) ** lease_term_months)).quantize(
+            CENT, rounding=ROUND_HALF_UP
+        )
+    else:
+        pv_ungrv = ungrv
+
+    net_investment = (pv_pmt + pv_ungrv).quantize(CENT, rounding=ROUND_HALF_UP)
+    day1_pnl = (net_investment - carrying - idc).quantize(CENT, rounding=ROUND_HALF_UP)
+    return {
+        "pv_unguaranteed_residual_usd": pv_ungrv,
+        "net_investment_in_lease_usd": net_investment,
+        "day1_selling_profit_loss_usd": day1_pnl,
+        "would_recognize_day1_selling_loss": day1_pnl < ZERO,
+    }
+
+
+def compute_land_lease_to_improvements_life_ratio(
+    land_lease_months: DecimalInput,
+    improvements_life_months: DecimalInput,
+) -> Decimal:
+    """Compute pre-build land lease/sublease term divided by improvements economic life (ASC 842-40-55-5(d)/(e))."""
+    land_m = _to_decimal(land_lease_months, "land_lease_months")
+    imp_m = _to_decimal(improvements_life_months, "improvements_life_months")
+    if land_m < 0:
+        raise ValueError("land_lease_months cannot be negative.")
+    if imp_m <= 0:
+        raise ValueError("improvements_life_months must be strictly positive.")
+    return (land_m / imp_m).quantize(RATE_PREC, rounding=ROUND_HALF_UP)
+
+
+def compute_bts_reconfiguration_ratio(
+    reconfig_cost_usd: DecimalInput,
+    completed_asset_fv_usd: DecimalInput,
+) -> Decimal:
+    """Compute reconfiguration cost divided by completed build-to-suit asset fair value (ASC 842-40-55-5(b))."""
+    reconfig = _to_decimal(reconfig_cost_usd, "reconfig_cost_usd")
+    fv = _to_decimal(completed_asset_fv_usd, "completed_asset_fv_usd")
+    if reconfig < 0:
+        raise ValueError("reconfig_cost_usd cannot be negative.")
+    if fv <= 0:
+        raise ValueError("completed_asset_fv_usd must be strictly positive.")
+    return (reconfig / fv).quantize(RATE_PREC, rounding=ROUND_HALF_UP)
+
+
+def compute_slb_off_market_adjustment(
+    sale_price_usd: DecimalInput,
+    asset_fv_usd: DecimalInput,
+) -> tuple[Decimal, Decimal]:
+    """Compute ASC 842-40-30-2 sale-leaseback off-market adjustments.
+
+    Returns ``(prepaid_rent_usd, additional_financing_usd)``.
+    """
+    sale_price = _to_cents(sale_price_usd, "sale_price_usd")
+    asset_fv = _to_cents(asset_fv_usd, "asset_fv_usd")
+    if sale_price < 0 or asset_fv < 0:
+        raise ValueError("sale_price_usd and asset_fv_usd cannot be negative.")
+    if sale_price < asset_fv:
+        return (asset_fv - sale_price).quantize(CENT, rounding=ROUND_HALF_UP), ZERO
+    if sale_price > asset_fv:
+        return ZERO, (sale_price - asset_fv).quantize(CENT, rounding=ROUND_HALF_UP)
+    return ZERO, ZERO
+
+
+def compute_partial_termination_gain_loss(
+    pre_rou_usd: DecimalInput,
+    pre_liab_usd: DecimalInput,
+    scope_reduction_ratio_pct: DecimalInput,
+    post_liab_usd: DecimalInput,
+    method: str = "PROPORTIONAL_REDUCTION",
+) -> tuple[Decimal, Decimal]:
+    """Compute partial lease termination ROU reduction and gain/loss (ASC 842-10-25-13).
+
+    Returns ``(rou_reduction_usd, gain_loss_usd)`` where positive ``gain_loss_usd`` is a gain.
+    """
+    if method not in {"PROPORTIONAL_REDUCTION", "REMEASUREMENT_ADJUSTMENT"}:
+        raise ValueError(f"Unsupported partial termination method '{method}'.")
+
+    pre_rou = _to_cents(pre_rou_usd, "pre_rou_usd")
+    pre_liab = _to_cents(pre_liab_usd, "pre_liab_usd")
+    ratio = _to_decimal(scope_reduction_ratio_pct, "scope_reduction_ratio_pct")
+    post_liab = _to_cents(post_liab_usd, "post_liab_usd")
+
+    if pre_rou < 0 or pre_liab < 0 or post_liab < 0:
+        raise ValueError("Balance amounts cannot be negative.")
+    if ratio < ZERO or ratio > ONE:
+        raise ValueError("scope_reduction_ratio_pct must lie in [0, 1].")
+
+    liab_reduction = (pre_liab - post_liab).quantize(CENT, rounding=ROUND_HALF_UP)
+    if method == "PROPORTIONAL_REDUCTION":
+        rou_reduction = (pre_rou * ratio).quantize(CENT, rounding=ROUND_HALF_UP)
+    else:
+        liab_ratio = (liab_reduction / pre_liab) if pre_liab > ZERO else ZERO
+        rou_reduction = (pre_rou * liab_ratio).quantize(CENT, rounding=ROUND_HALF_UP)
+
+    gain_loss = (liab_reduction - rou_reduction).quantize(CENT, rounding=ROUND_HALF_UP)
+    return rou_reduction, gain_loss
+
+
 def populate_asc842_computed_fields(
     input_payload: Mapping[str, Any],
     shared_context: Mapping[str, Any] | None = None,
@@ -517,5 +638,196 @@ def populate_asc842_computed_fields(
             },
             output=rou,
         )
+
+    # 8. Wave 2 Lessor, Build-to-Suit, Sale-Leaseback & Partial Termination Metrics
+    header = facts.get("header", {})
+    lessor = facts.get("lessor") or {}
+    bts = facts.get("build_to_suit") or {}
+    slb = facts.get("sale_leaseback") or {}
+    sublease = facts.get("sublease") or {}
+    mod = facts.get("modification") or {}
+    fed_resp = enriched.get("federated_responses") or {}
+
+    # 8a. Apply federated ASC 606 Step 4 SSP allocation if returned for Lessor 15-38
+    ssp_resp = fed_resp.get("allocate_lessor_components_ssp")
+    if isinstance(ssp_resp, Mapping) and ssp_resp.get("allocated_lease_consideration_usd") is not None:
+        alloc_l = _to_cents(
+            str(ssp_resp["allocated_lease_consideration_usd"]),
+            "allocated_lease_consideration_usd",
+        )
+        computed["allocated_lease_consideration_usd"] = float(alloc_l)
+        if ssp_resp.get("allocated_nonlease_consideration_usd") is not None:
+            alloc_nl = _to_cents(
+                str(ssp_resp["allocated_nonlease_consideration_usd"]),
+                "allocated_nonlease_consideration_usd",
+            )
+            computed["allocated_nonlease_consideration_usd"] = float(alloc_nl)
+
+    # 8b. Sublease underlying-asset ratio override (842-10-25-1)
+    if _tri_state(header.get("is_sublease")) == "YES" and isinstance(sublease, Mapping):
+        sub_fv = sublease.get("sublease_underlying_asset_fair_value_usd")
+        sub_rem = sublease.get("sublease_underlying_asset_remaining_life_months")
+        if pv_val is not None and sub_fv is not None and Decimal(str(sub_fv)) > 0:
+            sub_pv_fv = compute_pv_to_fair_value_ratio(pv_val, str(sub_fv))
+            computed["pv_to_fair_value_ratio"] = float(sub_pv_fv)
+            _add_calc(
+                node_id="ASC842-G009",
+                fn_name="compute_pv_to_fair_value_ratio",
+                inputs={"pv_lease_payments": str(pv_val), "asset_fair_value": str(sub_fv)},
+                output=sub_pv_fv,
+            )
+        if effective_term is not None and sub_rem is not None and int(sub_rem) > 0:
+            sub_term_life = compute_term_to_economic_life_ratio(effective_term, int(sub_rem))
+            computed["term_to_economic_life_ratio"] = float(sub_term_life)
+            _add_calc(
+                node_id="ASC842-G009",
+                fn_name="compute_term_to_economic_life_ratio",
+                inputs={
+                    "lease_term_months": str(effective_term),
+                    "remaining_economic_life_months": str(sub_rem),
+                },
+                output=sub_term_life,
+            )
+
+    # 8c. Lessor PV + 3rd-party RVG ratio & Net Investment / Day-1 P&L (ASU 2021-05)
+    if header.get("entity_role") == "LESSOR" and isinstance(lessor, Mapping):
+        tp_rvg_pv = lessor.get("third_party_rvg_pv_usd") or 0
+        if pv_val is not None and asset_fv is not None and Decimal(str(asset_fv)) > 0:
+            combined_pv = (
+                pv_val + _to_cents(str(tp_rvg_pv), "third_party_rvg_pv_usd")
+            ).quantize(CENT, rounding=ROUND_HALF_UP)
+            lessor_ratio = compute_pv_to_fair_value_ratio(combined_pv, str(asset_fv))
+            computed["lessor_pv_with_third_party_rvg_to_fv_ratio"] = float(lessor_ratio)
+            _add_calc(
+                node_id="ASC842-G004",
+                fn_name="compute_pv_to_fair_value_ratio",
+                inputs={"pv_lease_payments_plus_3p_rvg": str(combined_pv), "asset_fair_value": str(asset_fv)},
+                output=lessor_ratio,
+            )
+
+        carrying = lessor.get("underlying_asset_carrying_amount_usd")
+        ungrv = lessor.get("unguaranteed_residual_asset_fv_usd") or 0
+        lessor_idc = lessor.get("lessor_initial_direct_costs_usd") or 0
+        if pv_val is not None and carrying is not None:
+            ni_res = compute_lessor_net_investment_and_day1_pnl(
+                pv_lease_payments=pv_val,
+                unguaranteed_residual_fv=str(ungrv),
+                carrying_amount=str(carrying),
+                annual_rate_pct=str(selected_rate or "0"),
+                lease_term_months=int(effective_term or 0),
+                lessor_initial_direct_costs=str(lessor_idc),
+            )
+            ni_val = ni_res["net_investment_in_lease_usd"]
+            pnl_val = ni_res["day1_selling_profit_loss_usd"]
+            assert isinstance(ni_val, Decimal) and isinstance(pnl_val, Decimal)
+            computed["lessor_net_investment_in_lease_usd"] = float(ni_val)
+            computed["lessor_day1_selling_profit_loss_usd"] = float(pnl_val)
+            computed["would_recognize_day1_selling_loss"] = bool(
+                ni_res["would_recognize_day1_selling_loss"]
+            )
+            _add_calc(
+                node_id="ASC842-G004",
+                fn_name="compute_lessor_net_investment_and_day1_pnl",
+                inputs={
+                    "pv_lease_payments": str(pv_val),
+                    "unguaranteed_residual_fv": str(ungrv),
+                    "carrying_amount": str(carrying),
+                    "annual_rate_pct": str(selected_rate or "0"),
+                    "lease_term_months": str(int(effective_term or 0)),
+                    "lessor_initial_direct_costs": str(lessor_idc),
+                },
+                output=pnl_val,
+            )
+
+    # 8d. Build-to-Suit ratios (ASC 842-40-55-5(b), (d), (e))
+    if isinstance(bts, Mapping) and bts:
+        imp_life = bts.get("improvements_economic_life_months")
+        land_term = bts.get("pre_build_land_lease_term_incl_renewals_months")
+        sub_land_term = bts.get("pre_build_land_sublease_term_incl_renewals_months")
+        effective_land_term = land_term if land_term is not None else sub_land_term
+        if effective_land_term is not None and imp_life is not None and int(imp_life) > 0:
+            land_ratio = compute_land_lease_to_improvements_life_ratio(
+                int(effective_land_term), int(imp_life)
+            )
+            computed["bts_land_lease_to_improvements_life_ratio"] = float(land_ratio)
+            _add_calc(
+                node_id="ASC842-G007",
+                fn_name="compute_land_lease_to_improvements_life_ratio",
+                inputs={
+                    "land_lease_months": str(effective_land_term),
+                    "improvements_life_months": str(imp_life),
+                },
+                output=land_ratio,
+            )
+        comp_fv = bts.get("completed_asset_fair_value_usd")
+        if reconfig_cost is not None and comp_fv is not None and Decimal(str(comp_fv)) > 0:
+            bts_reconfig = compute_bts_reconfiguration_ratio(str(reconfig_cost), str(comp_fv))
+            computed["bts_reconfiguration_ratio"] = float(bts_reconfig)
+            _add_calc(
+                node_id="ASC842-G007",
+                fn_name="compute_bts_reconfiguration_ratio",
+                inputs={
+                    "reconfig_cost_usd": str(reconfig_cost),
+                    "completed_asset_fv_usd": str(comp_fv),
+                },
+                output=bts_reconfig,
+            )
+
+    # 8e. Sale-Leaseback off-market adjustments (ASC 842-40-30-2)
+    if isinstance(slb, Mapping) and slb:
+        sale_px = slb.get("sale_price_usd")
+        sale_fv = slb.get("asset_fair_value_at_sale_usd")
+        if sale_px is not None and sale_fv is not None:
+            prepaid_adj, fin_adj = compute_slb_off_market_adjustment(str(sale_px), str(sale_fv))
+            computed["slb_prepaid_rent_adjustment_usd"] = float(prepaid_adj)
+            computed["slb_additional_financing_adjustment_usd"] = float(fin_adj)
+            _add_calc(
+                node_id="ASC842-G008",
+                fn_name="compute_slb_off_market_adjustment",
+                inputs={"sale_price_usd": str(sale_px), "asset_fv_usd": str(sale_fv)},
+                output=prepaid_adj if prepaid_adj > ZERO else fin_adj,
+            )
+
+    # 8f. Partial termination gain/loss (ASC 842-10-25-13)
+    if isinstance(mod, Mapping) and mod:
+        pre_rou = mod.get("pre_mod_rou_asset_usd")
+        pre_liab = mod.get("pre_mod_lease_liability_usd")
+        red_ratio = mod.get("scope_reduction_ratio_pct")
+        post_liab = mod.get("updated_lease_payments_usd")
+        if pv_val is not None:
+            post_liab_val = pv_val
+        elif post_liab is not None:
+            post_liab_val = _to_cents(str(post_liab), "updated_lease_payments_usd")
+        else:
+            post_liab_val = None
+        if (
+            _tri_state(mod.get("reduces_lease_scope_or_term")) == "YES"
+            and pre_rou is not None
+            and pre_liab is not None
+            and red_ratio is not None
+            and post_liab_val is not None
+        ):
+            pt_method = str(mod.get("partial_termination_accounting_method") or "PROPORTIONAL_REDUCTION")
+            rou_red, pt_gl = compute_partial_termination_gain_loss(
+                pre_rou_usd=str(pre_rou),
+                pre_liab_usd=str(pre_liab),
+                scope_reduction_ratio_pct=str(red_ratio),
+                post_liab_usd=post_liab_val,
+                method=pt_method,
+            )
+            computed["partial_termination_rou_reduction_usd"] = float(rou_red)
+            computed["partial_termination_gain_loss_usd"] = float(pt_gl)
+            _add_calc(
+                node_id="ASC842-G006",
+                fn_name="compute_partial_termination_gain_loss",
+                inputs={
+                    "pre_rou_usd": str(pre_rou),
+                    "pre_liab_usd": str(pre_liab),
+                    "scope_reduction_ratio_pct": str(red_ratio),
+                    "post_liab_usd": str(post_liab_val),
+                    "method": pt_method,
+                },
+                output=pt_gl,
+            )
 
     return enriched, calc_steps
