@@ -669,6 +669,12 @@
                 ]
               },
               {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0064",
+                "comparator": "EQ",
+                "value": "UNCLEAR"
+              },
+              {
                 "op": "ALL_OF",
                 "operands": [
                   {

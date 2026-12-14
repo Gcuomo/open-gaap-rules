@@ -368,6 +368,29 @@ def _value_schema_to_json_schema(vs: Mapping[str, Any]) -> dict[str, Any]:
     return {"type": ["string", "null"] if nullable else "string"}
 
 
+def _is_leaf_globally_required(schema_doc: Mapping[str, Any], json_path: str) -> bool:
+    """Return True iff every ancestor object along ``json_path`` AND the leaf itself are required."""
+    defs = schema_doc.get("$defs", {})
+    segments = [s for s in json_path.strip("/").split("/") if s]
+    if not segments:
+        return False
+    node: Mapping[str, Any] = schema_doc
+    for seg in segments[:-1]:
+        is_arr = seg.endswith("[]")
+        key = seg[:-2] if is_arr else seg
+        if "$ref" in node:
+            node = defs.get(str(node["$ref"]).split("/")[-1], {})
+        if key not in node.get("required", []):
+            return False
+        node = node.get("properties", {}).get(key, {})
+        if is_arr:
+            node = node.get("items", {})
+        if "$ref" in node:
+            node = defs.get(str(node["$ref"]).split("/")[-1], {})
+    leaf_key = segments[-1].replace("[]", "")
+    return leaf_key in node.get("required", [])
+
+
 def _extract_leaf_value_schema(schema_doc: Mapping[str, Any], json_path: str) -> dict[str, Any]:
     defs = schema_doc.get("$defs", {})
     segments = [s for s in json_path.strip("/").split("/") if s]
@@ -714,9 +737,10 @@ def validate_proposal_bundle(
     }
     all_active_ids: set[str] = set(active_nodes.keys()) | set(active_leaves.keys())
 
-    # Build active leaf value_schema & json_path maps
+    # Build active leaf value_schema, required set & json_path maps
     leaf_value_schemas: dict[str, dict[str, Any]] = {}
     leaf_path_map: dict[str, str] = {}
+    required_leaf_ids: set[str] = set()
     for lid, leaf in active_leaves.items():
         jpath = str(leaf["json_path"])
         leaf_path_map[lid] = jpath
@@ -725,7 +749,12 @@ def validate_proposal_bundle(
         if sdoc is None:
             sdoc = json.loads((root / "schemas" / sfile).read_text(encoding="utf-8"))
             schema_docs[sfile] = sdoc
-        leaf_value_schemas[lid] = _extract_leaf_value_schema(sdoc, jpath)
+        vs = _extract_leaf_value_schema(sdoc, jpath)
+        is_req = _is_leaf_globally_required(sdoc, jpath)
+        vs["required"] = is_req
+        leaf_value_schemas[lid] = vs
+        if is_req:
+            required_leaf_ids.add(lid)
 
     # 2. Freshness check (base_engine_git_sha + base_manifest_sha256)
     freshness_warned = False
@@ -1014,7 +1043,10 @@ def validate_proposal_bundle(
             pjp = str(dn.get("parent_json_path") or "/facts").rstrip("/")
             leaf_path_map[did] = f"{pjp}/{skey}" if skey else f"/facts/{did.lower()}"
             if isinstance(dn.get("value_schema"), Mapping):
-                leaf_value_schemas[did] = dict(dn["value_schema"])
+                dvs = dict(dn["value_schema"])
+                leaf_value_schemas[did] = dvs
+                if dvs.get("required") is True:
+                    required_leaf_ids.add(did)
 
     # Parent existence + topic isolation + acyclicity for draft_nodes
     for idx, dn in enumerate(draft_nodes):
@@ -1098,16 +1130,31 @@ def validate_proposal_bundle(
             kind = str(vs["kind"])
             comp = str(expr.get("comparator", ""))
 
-            # Check #8: Tri-state UNCLEAR guard
+            # Check #8: Tri-state UNCLEAR guard (blocking error — strict parity with pytest)
             if under_not and kind == "TRI_STATE" and comp in {"EQ", "IN", "IS_TRUTHY", "IS_FALSY"}:
-                report.warnings.append(
+                report.errors.append(
                     ValidationIssue(
                         code="UNSAFE_NOT_ON_TRI_STATE",
                         path=path,
                         message=(
                             f"NOT wraps TRI_STATE leaf '{lid}' ({comp}). In three-valued logic, "
-                            "'UNCLEAR' satisfies NOT(leaf == 'YES') instead of routing to Pass-2 handoff. "
-                            "Test explicitly for 'NO' or 'UNCLEAR' instead."
+                            "'UNCLEAR' or missing values satisfy NOT(leaf == 'YES') instead of routing "
+                            "to Pass-2 handoff. Express clearance explicitly as EQ 'NO' (or "
+                            "ANY_OF([EQ 'NO', IS_NULL]) on optional leaves)."
+                        ),
+                    )
+                )
+
+            # Check #8b: Required vs. Optional IS_NULL guard (strict parity with pytest)
+            if comp == "IS_NULL" and lid in required_leaf_ids:
+                report.errors.append(
+                    ValidationIssue(
+                        code="IS_NULL_ON_REQUIRED_LEAF",
+                        path=path,
+                        message=(
+                            f"IS_NULL is forbidden on globally required leaf '{lid}'. "
+                            "Required leaves must be explicitly answered (e.g., EQ 'NO') and never "
+                            "treat null/missing as equivalent to 'NO'."
                         ),
                     )
                 )
@@ -1606,12 +1653,13 @@ def validate_proposal_bundle(
                 "TYPE_COMPARATOR_MISMATCH",
                 "TYPE_VALUE_MISMATCH",
                 "MISSING_COMPARISON_VALUE",
+                "IS_NULL_ON_REQUIRED_LEAF",
             }
         )
         else "PASS"
     )
     report.checks["tri_state_unclear_guard"] = (
-        "WARN" if "UNSAFE_NOT_ON_TRI_STATE" in warn_codes else "PASS"
+        "FAIL" if "UNSAFE_NOT_ON_TRI_STATE" in err_codes else "PASS"
     )
     report.checks["precedence_and_reachability"] = (
         "FAIL"

@@ -48,6 +48,10 @@ _term_ambiguous if {
 }
 
 _term_ambiguous if {
+	common.is_unclear(_t.purchase_option_exists)
+}
+
+_term_ambiguous if {
 	common.is_yes(_t.purchase_option_exists)
 	common.is_unclear(_t.purchase_option_reasonably_certain)
 }

@@ -92,9 +92,10 @@ def test_manifest_palette_value_schema_and_rego_module(
     Draft202012Validator(manifest_schema).validate(manifest)
     assert lint_document(manifest, source=str(manifest_path)) == []
 
-    # 100% of active leaves carry valid value_schema; 100% of active gates carry rego_module
+    # 100% of active leaves carry valid value_schema (incl. required bool); 100% of active gates carry rego_module
     leaf_count = 0
     gate_count = 0
+    leaves_by_id: dict[str, dict[str, Any]] = {}
     for node in manifest["nodes"]:
         nid = str(node["id"])
         assert nid.startswith(prefix)
@@ -102,6 +103,7 @@ def test_manifest_palette_value_schema_and_rego_module(
             continue
         if node["node_type"] == "LEAF":
             leaf_count += 1
+            leaves_by_id[nid] = node
             vs = node.get("value_schema")
             assert isinstance(vs, dict), f"Leaf {nid} missing value_schema"
             assert vs["kind"] in {
@@ -115,6 +117,7 @@ def test_manifest_palette_value_schema_and_rego_module(
                 "DATE",
             }
             assert isinstance(vs["nullable"], bool)
+            assert isinstance(vs["required"], bool), f"Leaf {nid} missing value_schema.required bool"
             if vs["kind"] == "ENUM":
                 assert len(vs.get("enum_values", [])) >= 1
         elif node["node_type"] == "GATE":
@@ -124,6 +127,11 @@ def test_manifest_palette_value_schema_and_rego_module(
 
     assert leaf_count > 0
     assert gate_count > 0
+    if topic == "asc842":
+        assert leaves_by_id["ASC842-L0064"]["value_schema"]["required"] is True
+        assert leaves_by_id["ASC842-L0065"]["value_schema"]["required"] is True
+        assert leaves_by_id["ASC842-L0091"]["value_schema"]["required"] is False
+        assert leaves_by_id["ASC842-L0106"]["value_schema"]["required"] is False
 
     # Top-level palette_catalog populated and topic-scoped
     pal = manifest["palette_catalog"]
@@ -471,7 +479,8 @@ def test_scenario_8_invalid_tier_b_unreachable_after_else_and_failing_scenario()
     assert any(e.code == "SCENARIO_TEST_FAILED" for e in r_fail_sc.errors)
 
 
-def test_scenario_9_tier_b_unsafe_not_over_tri_state_emits_warning() -> None:
+def test_scenario_9_tier_b_unsafe_not_over_tri_state_is_blocking_error(tmp_path: Path) -> None:
+    # 9a: Direct NOT(tri_state == "NO") is blocked as a hard error
     bundle = _valid_tier_b_bundle()
     bundle["tier_b_changes"]["gate_logic_edits"][0]["outcomes"][0]["when"] = {
         "op": "NOT",
@@ -482,15 +491,139 @@ def test_scenario_9_tier_b_unsafe_not_over_tri_state_emits_warning() -> None:
             "value": "NO",
         },
     }
-    # Update scenario 2 because NOT(UNCLEAR == NO) now matches outcome 1 (demonstrating the trap!)
     bundle["tier_b_changes"]["scenario_tests"][1]["expected_outcome_id"] = "bts_escrow_control"
     bundle["tier_b_changes"]["scenario_tests"][1]["expected_verdict_code"] = (
         "LESSEE_CONTROLS_UNDER_CONSTRUCTION"
     )
     report = validate_proposal_bundle(bundle, REPO_ROOT)
+    assert not report.valid
+    assert report.checks["tri_state_unclear_guard"] == "FAIL"
+    assert any(e.code == "UNSAFE_NOT_ON_TRI_STATE" for e in report.errors)
+
+    # 9b: Nested NOT(ALL_OF([L0064 == "YES", L0065 == "YES"])) also blocked, and CLI exits non-zero
+    b_nested = _valid_tier_b_bundle()
+    b_nested["tier_b_changes"]["gate_logic_edits"][0]["outcomes"][0]["when"] = {
+        "op": "NOT",
+        "operand": {
+            "op": "ALL_OF",
+            "operands": [
+                {"op": "LEAF", "leaf_id": "DRAFT-L1", "comparator": "EQ", "value": "YES"},
+                {"op": "LEAF", "leaf_id": "ASC842-L0091", "comparator": "EQ", "value": "YES"},
+            ],
+        },
+    }
+    r_nested = validate_proposal_bundle(b_nested, REPO_ROOT)
+    assert not r_nested.valid
+    assert any(e.code == "UNSAFE_NOT_ON_TRI_STATE" for e in r_nested.errors)
+
+    b_path = tmp_path / "unsafe_not.json"
+    b_path.write_text(json.dumps(bundle), encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts" / "validate_proposal_bundle.py"), "--bundle", str(b_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode != 0
+
+
+def test_scenario_11_tier_b_rejects_is_null_on_required_leaf() -> None:
+    # 11a: Active globally required leaf ASC842-L0065 rejects IS_NULL
+    bundle = _base_bundle("TIER_B_STRUCTURAL", topic="asc842")
+    bundle["tier_b_changes"] = {
+        "gate_logic_edits": [
+            {
+                "gate_id": "ASC842-G003",
+                "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+                "outcomes": [
+                    {
+                        "outcome_id": "bad_req_null",
+                        "label": "Invalid null check on required purchase option leaf",
+                        "verdict_code": "SHORT_TERM_EXEMPT",
+                        "when": {
+                            "op": "ANY_OF",
+                            "operands": [
+                                {"op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "NO"},
+                                {"op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "IS_NULL"},
+                            ],
+                        },
+                    },
+                    {
+                        "outcome_id": "fallback",
+                        "label": "Fallback",
+                        "verdict_code": "TERM_AND_RATE_DETERMINED",
+                        "when": {"op": "ELSE"},
+                    },
+                ],
+            }
+        ],
+        "scenario_tests": [
+            {
+                "scenario_id": "sc_null_req",
+                "description": "Omitted required leaf should not be allowed via IS_NULL.",
+                "gate_id": "ASC842-G003",
+                "leaf_values": {},
+                "expected_outcome_id": "bad_req_null",
+                "expected_verdict_code": "SHORT_TERM_EXEMPT",
+            }
+        ],
+    }
+    report = validate_proposal_bundle(bundle, REPO_ROOT)
+    assert not report.valid
+    assert report.checks["type_and_comparator_safety"] == "FAIL"
+    assert any(e.code == "IS_NULL_ON_REQUIRED_LEAF" for e in report.errors)
+
+    # 11b: Draft leaf explicitly marked value_schema.required = True also rejects IS_NULL
+    b_draft = _valid_tier_b_bundle()
+    b_draft["tier_b_changes"]["draft_nodes"][0]["value_schema"]["required"] = True
+    b_draft["tier_b_changes"]["gate_logic_edits"][0]["outcomes"][0]["when"] = {
+        "op": "LEAF",
+        "leaf_id": "DRAFT-L1",
+        "comparator": "IS_NULL",
+    }
+    r_draft = validate_proposal_bundle(b_draft, REPO_ROOT)
+    assert not r_draft.valid
+    assert any(e.code == "IS_NULL_ON_REQUIRED_LEAF" for e in r_draft.errors)
+
+
+def test_scenario_12_tier_b_permits_no_or_is_null_on_optional_leaf_and_transpiles() -> None:
+    bundle = _valid_tier_b_bundle()
+    # ASC842-L0091 (is_momentary_flash_title_only) is optional (required: false)
+    bundle["tier_b_changes"]["gate_logic_edits"][0]["outcomes"][0]["when"] = {
+        "op": "ALL_OF",
+        "operands": [
+            {"op": "LEAF", "leaf_id": "DRAFT-L1", "comparator": "EQ", "value": "YES"},
+            {
+                "op": "ANY_OF",
+                "operands": [
+                    {"op": "LEAF", "leaf_id": "ASC842-L0091", "comparator": "EQ", "value": "NO"},
+                    {"op": "LEAF", "leaf_id": "ASC842-L0091", "comparator": "IS_NULL"},
+                ],
+            },
+        ],
+    }
+    # Add scenario omitting optional ASC842-L0091 completely -> IS_NULL evaluates True!
+    bundle["tier_b_changes"]["scenario_tests"].append(
+        {
+            "scenario_id": "sc_optional_omitted",
+            "description": "Omitted optional flash-title flag evaluates as equivalent to NO via IS_NULL.",
+            "gate_id": "ASC842-G007",
+            "leaf_values": {
+                "DRAFT-L1": "YES",
+            },
+            "expected_outcome_id": "bts_escrow_control",
+            "expected_verdict_code": "LESSEE_CONTROLS_UNDER_CONSTRUCTION",
+        }
+    )
+
+    report = validate_proposal_bundle(bundle, REPO_ROOT)
     assert report.valid, report.errors
-    assert report.checks["tri_state_unclear_guard"] == "WARN"
-    assert any(w.code == "UNSAFE_NOT_ON_TRI_STATE" for w in report.warnings)
+    assert len(report.scenario_results) == 4
+    assert all(s.passed for s in report.scenario_results)
+    assert (
+        'object.get(input.facts.build_to_suit, "is_momentary_flash_title_only", null) == null'
+        in report.rego_preview
+    )
 
 
 def test_scenario_10_tier_b_llm_fsm_byte_ceiling_enforced() -> None:

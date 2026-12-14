@@ -216,10 +216,38 @@ def _extract_schema_type_and_enum(
     return vtype, (list(enum_vals) if isinstance(enum_vals, list) else None)
 
 
+def _is_leaf_globally_required(
+    schema_doc: Mapping[str, Any],
+    json_path: str,
+) -> bool:
+    """Return True iff every ancestor object along ``json_path`` AND the leaf itself are required."""
+    defs = schema_doc.get("$defs", {})
+    segments = [seg for seg in json_path.strip("/").split("/") if seg]
+    if not segments:
+        return False
+    node: Mapping[str, Any] = schema_doc
+    for seg in segments[:-1]:
+        is_array = seg.endswith("[]")
+        key = seg[:-2] if is_array else seg
+        if "$ref" in node:
+            node = defs.get(str(node["$ref"]).split("/")[-1], {})
+        if key not in node.get("required", []):
+            return False
+        node = node.get("properties", {}).get(key, {})
+        if is_array:
+            node = node.get("items", {})
+        if "$ref" in node:
+            node = defs.get(str(node["$ref"]).split("/")[-1], {})
+    leaf_key = segments[-1].replace("[]", "")
+    return leaf_key in node.get("required", [])
+
+
 def _derive_value_schema(
     prop_name: str,
     vtype: str | None,
     enum_vals: list[Any] | None,
+    *,
+    required: bool = False,
 ) -> dict[str, Any]:
     """Derive canonical ``value_schema`` metadata from JSON Schema type/enum and naming."""
     raw = (vtype or "string").lower()
@@ -231,6 +259,7 @@ def _derive_value_schema(
         return {
             "kind": "TRI_STATE",
             "nullable": nullable,
+            "required": required,
             "enum_values": ["YES", "NO", "UNCLEAR"],
         }
     if clean_enums:
@@ -238,32 +267,34 @@ def _derive_value_schema(
             return {
                 "kind": "TRI_STATE",
                 "nullable": nullable,
+                "required": required,
                 "enum_values": ["YES", "NO", "UNCLEAR"],
             }
         return {
             "kind": "ENUM",
             "nullable": nullable,
+            "required": required,
             "enum_values": clean_enums,
         }
     if base == "boolean":
-        return {"kind": "BOOLEAN", "nullable": nullable}
+        return {"kind": "BOOLEAN", "nullable": nullable, "required": required}
     if base == "integer":
-        return {"kind": "INTEGER", "nullable": nullable}
+        return {"kind": "INTEGER", "nullable": nullable, "required": required}
     if base == "number":
         lname = prop_name.lower()
         if any(k in lname for k in ("_pct", "_ratio", "_rate", "_multiplier")):
-            return {"kind": "DECIMAL_PCT", "nullable": nullable}
-        return {"kind": "DECIMAL_USD", "nullable": nullable}
+            return {"kind": "DECIMAL_PCT", "nullable": nullable, "required": required}
+        return {"kind": "DECIMAL_USD", "nullable": nullable, "required": required}
     if base == "object":
         lname = prop_name.lower()
         if any(k in lname for k in ("_pct", "_ratio", "_rate")):
-            return {"kind": "DECIMAL_PCT", "nullable": nullable}
+            return {"kind": "DECIMAL_PCT", "nullable": nullable, "required": required}
         if any(k in lname for k in ("_usd", "allocations")):
-            return {"kind": "DECIMAL_USD", "nullable": nullable}
-        return {"kind": "STRING", "nullable": nullable}
+            return {"kind": "DECIMAL_USD", "nullable": nullable, "required": required}
+        return {"kind": "STRING", "nullable": nullable, "required": required}
     if base == "string" and (prop_name.lower().endswith("_date") or prop_name.lower() == "as_of_date"):
-        return {"kind": "DATE", "nullable": nullable}
-    return {"kind": "STRING", "nullable": nullable}
+        return {"kind": "DATE", "nullable": nullable, "required": required}
+    return {"kind": "STRING", "nullable": nullable, "required": required}
 
 
 def _format_policy_display_value(key: str, val: Any) -> tuple[str, str]:
@@ -692,7 +723,10 @@ def build_tree_manifest(*, topic: str = "asc606") -> dict[str, Any]:
         vtype, enum_vals = _extract_schema_type_and_enum(
             schema_docs[schema_file], json_path
         )
-        value_schema = _derive_value_schema(schema_leaf.property_name, vtype, enum_vals)
+        is_req = _is_leaf_globally_required(schema_docs[schema_file], json_path)
+        value_schema = _derive_value_schema(
+            schema_leaf.property_name, vtype, enum_vals, required=is_req
+        )
         display_label, predicate_label, desc_obj = _desc_fields(nid)
         leaf_payload: dict[str, Any] = {
             "id": nid,

@@ -244,6 +244,27 @@ test_short_term_lease_requires_explicit_no_not_null_purchase_option if {
 	v.violation_code == "INELIGIBLE_SHORT_TERM_LEASE_EXEMPTION"
 }
 
+test_purchase_option_exists_unclear_blocks_short_term_exempt if {
+	inp := object.union(_base_operating_lease, {
+		"facts": object.union(_base_operating_lease.facts, {
+			"term_and_rate": object.union(_base_operating_lease.facts.term_and_rate, {
+				"noncancelable_term_months": 12,
+				"elects_short_term_lease_exemption": "YES",
+				"purchase_option_exists": "UNCLEAR",
+				"purchase_option_reasonably_certain": "NO",
+			}),
+		}),
+		"computed": object.union(_base_operating_lease.computed, {
+			"effective_lease_term_months": 12,
+		}),
+	})
+	d := pipeline.decision with input as inp
+	d.stage_statuses.step2_term_and_rate == "AMBIGUOUS_NEEDS_JUDGMENT"
+	d.lease_classification != "SHORT_TERM_EXEMPT"
+	some h in d.active_judgment_handoffs
+	h.node_id == "ASC842-H003"
+}
+
 test_no_lease_when_supplier_substitution_is_substantive if {
 	inp := object.union(_base_operating_lease, {
 		"facts": object.union(_base_operating_lease.facts, {

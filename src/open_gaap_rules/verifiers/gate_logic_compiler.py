@@ -93,13 +93,19 @@ def _leaf_ref(
 
 def _compile_comparison(lhs: str, comparator: str, rhs_val: Any, rhs_is_expr: bool = False) -> str:
     if comparator == "EXISTS":
+        if "." in lhs:
+            parent, _, key = lhs.rpartition(".")
+            return f'object.get({parent}, "{key}", null) != null'
         return f"{lhs} != null"
     if comparator == "IS_NULL":
+        if "." in lhs:
+            parent, _, key = lhs.rpartition(".")
+            return f'object.get({parent}, "{key}", null) == null'
         return f"not {lhs}"
     if comparator == "IS_TRUTHY":
-        return f'({lhs} == "YES" or {lhs} == true)'
+        return f'{lhs} in {{"YES", true}}'
     if comparator == "IS_FALSY":
-        return f'({lhs} == "NO" or {lhs} == false)'
+        return f'{lhs} in {{"NO", false}}'
     if comparator == "IN":
         rhs = str(rhs_val) if rhs_is_expr else _rego_literal(rhs_val)
         return f"{lhs} in {rhs}"

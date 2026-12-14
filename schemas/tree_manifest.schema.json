@@ -366,7 +366,7 @@
     "value_schema": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "nullable"],
+      "required": ["kind", "nullable", "required"],
       "properties": {
         "kind": {
           "type": "string",
@@ -382,6 +382,7 @@
           ]
         },
         "nullable": { "type": "boolean" },
+        "required": { "type": "boolean" },
         "enum_values": {
           "type": "array",
           "minItems": 1,
