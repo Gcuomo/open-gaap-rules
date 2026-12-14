@@ -8,10 +8,10 @@ An **Apache-2.0, IP-clean multi-topic neuro-symbolic rules engine** for U.S. GAA
 
 | Topic Engine | Active Nodes | Active Leaves | Rego Gates | Advisory KB Cards | Gate `contagion_specs` | Isolated WASM Bundle |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Topic #1: `ASC 606` + `ASC 340-40`** | **320** | **259** | 29 (`ASC606-G001`..`G029`) | **5** (`ASC606-*`) | **3** (`G012`, `G014`, `G021`) | `dist/asc606-bundle/` |
-| **Topic #2: `ASC 842` Leases (Lessee, Lessor & Overlays)** | **200** | **174** | 9 (`ASC842-G001`..`G009`) | **6** (`ASC842-*`) | **4** (`G002` ×2, `G003` ×2) | `dist/asc842-bundle/` |
+| **Topic #1: `ASC 606` + `ASC 340-40`** | **298** | **237** | 29 (`ASC606-G001`..`G029`) | **5** (`ASC606-*`) | **3** (`G012`, `G014`, `G021`) | `dist/asc606-bundle/` |
+| **Topic #2: `ASC 842` Leases (Lessee, Lessor & Overlays)** | **180** | **154** | 9 (`ASC842-G001`..`G009`) | **6** (`ASC842-*`) | **4** (`G002` ×2, `G003` ×2) | `dist/asc842-bundle/` |
 | **Meta Precedence Router** | — | — | `usgaap.meta.precedence` | — | — | `dist/meta-router-bundle/` |
-| **Total Public Engine** | **520** | **433** | **38** | **11** | **7** | **3 Isolated WASM Modules** |
+| **Total Public Engine** | **478** | **391** | **38** | **11** | **7** | **3 Isolated WASM Modules** |
 
 ## Bidirectional `ASC 842` ↔ `ASC 606` Federated Handoff Ports
 

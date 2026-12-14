@@ -186,11 +186,41 @@ def _compare_single(
     raise ValueError(f"Unsupported comparator: {comparator}")
 
 
+def _resolve_leaf_values(
+    payload: Mapping[str, Any],
+    raw_paths: str | list[str],
+    *,
+    current_item: Mapping[str, Any] | None = None,
+    item_collection_path: str | None = None,
+) -> list[tuple[bool, Any]]:
+    """Resolve a canonical leaf across its primary json_path and optional alias_paths."""
+    paths = [raw_paths] if isinstance(raw_paths, str) else list(raw_paths)
+    if current_item is not None and item_collection_path:
+        prefix = item_collection_path + "[]/"
+        preferred = [p for p in paths if p.startswith(prefix)]
+        if preferred:
+            paths = preferred + [p for p in paths if p not in preferred]
+
+    first_res: list[tuple[bool, Any]] = []
+    for idx, jpath in enumerate(paths):
+        res = _resolve_json_pointer_values(
+            payload,
+            jpath,
+            current_item=current_item,
+            item_collection_path=item_collection_path,
+        )
+        if idx == 0:
+            first_res = res
+        if any(ex for ex, _ in res):
+            return res
+    return first_res
+
+
 def _eval_condition(
     expr: Mapping[str, Any],
     payload: Mapping[str, Any],
     *,
-    leaf_paths_by_id: Mapping[str, str],
+    leaf_paths_by_id: Mapping[str, str | list[str]],
     policy: Mapping[str, Any],
     shared_context: Mapping[str, Any],
     current_item: Mapping[str, Any] | None = None,
@@ -243,21 +273,21 @@ def _eval_condition(
 
     if op == "LEAF":
         leaf_id = str(expr["leaf_id"])
-        jpath = leaf_paths_by_id[leaf_id]
+        jpaths = leaf_paths_by_id[leaf_id]
         quant = expr.get("quantifier", "CURRENT_ITEM" if current_item is not None else "ANY")
         use_item = current_item if quant == "CURRENT_ITEM" else None
-        resolved = _resolve_json_pointer_values(
+        resolved = _resolve_leaf_values(
             payload,
-            jpath,
+            jpaths,
             current_item=use_item,
             item_collection_path=item_collection_path if quant == "CURRENT_ITEM" else None,
         )
         comp = str(expr["comparator"])
         if "compare_leaf_id" in expr:
-            rhs_path = leaf_paths_by_id[str(expr["compare_leaf_id"])]
-            rhs_resolved = _resolve_json_pointer_values(
+            rhs_paths = leaf_paths_by_id[str(expr["compare_leaf_id"])]
+            rhs_resolved = _resolve_leaf_values(
                 payload,
-                rhs_path,
+                rhs_paths,
                 current_item=use_item,
                 item_collection_path=item_collection_path if quant == "CURRENT_ITEM" else None,
             )
@@ -294,7 +324,7 @@ def _eval_condition(
         scale = _to_decimal(expr["scale_factor"]) if "scale_factor" in expr else None
 
         if "leaf_id" in expr:
-            vals = _resolve_json_pointer_values(
+            vals = _resolve_leaf_values(
                 payload,
                 leaf_paths_by_id[str(expr["leaf_id"])],
                 current_item=use_item,
@@ -312,13 +342,13 @@ def _eval_condition(
                         d = d * scale
                     nums.append(d)
         else:
-            num_vals = _resolve_json_pointer_values(
+            num_vals = _resolve_leaf_values(
                 payload,
                 leaf_paths_by_id[str(expr["ratio_numerator_leaf_id"])],
                 current_item=use_item,
                 item_collection_path=col_path,
             )
-            den_vals = _resolve_json_pointer_values(
+            den_vals = _resolve_leaf_values(
                 payload,
                 leaf_paths_by_id[str(expr["ratio_denominator_leaf_id"])],
                 current_item=use_item,
@@ -380,7 +410,7 @@ def evaluate_gate_logic(
     gate_spec: Mapping[str, Any],
     payload: Mapping[str, Any],
     *,
-    leaf_paths_by_id: Mapping[str, str],
+    leaf_paths_by_id: Mapping[str, str | list[str]],
     policy: Mapping[str, Any],
     shared_context: Mapping[str, Any] | None = None,
     item_override: Mapping[str, Any] | None = None,
@@ -649,8 +679,9 @@ def verify_conformance_parity(
     policy = art["policy"]
     runner = opa_runner or OPARunner()
 
-    leaf_paths_by_id = {
-        str(l["node_id"]): str(l["json_path"])
+    leaf_paths_by_id: dict[str, list[str]] = {
+        str(l["node_id"]): [str(l["json_path"])]
+        + [str(a["json_path"]) for a in l.get("alias_paths", [])]
         for l in node_index["leaves"]
         if l["status"] == "ACTIVE"
     }

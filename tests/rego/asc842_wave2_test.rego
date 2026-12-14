@@ -171,8 +171,10 @@ test_lessor_sales_type_nonprobable_collectibility_deposit_liability if {
 test_lessor_15_38_and_15_42a_emit_typed_outbound_handoff_envelopes if {
 	ssp_inp := object.union(_base_lessor_lease, {
 		"facts": object.union(_base_lessor_lease.facts, {
-			"lessor": object.union(_base_lessor_lease.facts.lessor, {
+			"components": object.union(_base_lessor_lease.facts.components, {
 				"total_contract_consideration_usd": 500000,
+			}),
+			"lessor": object.union(_base_lessor_lease.facts.lessor, {
 				"lessor_component_ssp_schedule": [
 					{"component_id": "EQ-1", "component_type": "LEASE", "standalone_selling_price_usd": 450000},
 					{"component_id": "MNT-1", "component_type": "NON_LEASE_ASC606", "standalone_selling_price_usd": 150000},

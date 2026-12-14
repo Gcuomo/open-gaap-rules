@@ -796,8 +796,8 @@
       "source_rego_sha256": "3a3913a7c8ca76320a9274c4810eeded0aa8df4bc7e0945d677604e908e0bd47"
     },
     "ASC606-L0028": {
-      "display_label": "Item Identifier",
-      "predicate_label": "item identifier",
+      "display_label": "SSP Observation Item Identifier",
+      "predicate_label": "standalone selling price observation item identifier",
       "what_it_is": "Objective verifiable input attribute recording item identifier sourced from contract document.",
       "why_it_matters": "Directly evaluated by the allocation gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
       "goal": "Capture accurate item identifier values with clear evidence grounding so the allocation gate evaluates deterministically.",
@@ -1471,8 +1471,8 @@
       "source_rego_sha256": "955b29f971096bf8cac935a438b37c6bd5232de87bad8d76ed1de58eb2ddd8fe"
     },
     "ASC606-L0101": {
-      "display_label": "Description Rule",
-      "predicate_label": "description",
+      "display_label": "Variable Consideration Description",
+      "predicate_label": "variable consideration item description",
       "what_it_is": "Objective verifiable input attribute recording description sourced from contract document.",
       "why_it_matters": "Supplies structured evidence and audit context to the price gate and downstream decimal calculations.",
       "goal": "Capture accurate description values with clear evidence grounding so the price gate evaluates deterministically.",
@@ -1579,8 +1579,8 @@
       "source_rego_sha256": "2f0172c10256b3e2df5bcee2d26518dc485a7de2efecb7c76cd0c4f5902d6673"
     },
     "ASC606-L0113": {
-      "display_label": "Description Rule",
-      "predicate_label": "description",
+      "display_label": "Promised Item Description",
+      "predicate_label": "promised item description",
       "what_it_is": "Objective verifiable input attribute recording description sourced from contract document.",
       "why_it_matters": "Supplies structured evidence and audit context to the obligations gate and downstream decimal calculations.",
       "goal": "Capture accurate description values with clear evidence grounding so the obligations gate evaluates deterministically.",
@@ -1714,8 +1714,8 @@
       "source_rego_sha256": "2f0172c10256b3e2df5bcee2d26518dc485a7de2efecb7c76cd0c4f5902d6673"
     },
     "ASC606-L0128": {
-      "display_label": "Item Identifier",
-      "predicate_label": "item identifier",
+      "display_label": "Promised Item Identifier",
+      "predicate_label": "promised item identifier",
       "what_it_is": "Objective verifiable input attribute recording item identifier sourced from contract document.",
       "why_it_matters": "Supplies structured evidence and audit context to the obligations gate and downstream decimal calculations.",
       "goal": "Capture accurate item identifier values with clear evidence grounding so the obligations gate evaluates deterministically.",
@@ -2451,15 +2451,6 @@
       "provenance": "REGO_DERIVED_AI_DRAFT",
       "source_rego_sha256": "f5818af426bf99124447704f239f4c202dc28b4b6275326446fd9cd050c4e498"
     },
-    "ASC606-L0209": {
-      "display_label": "Concession Frequency Percentage",
-      "predicate_label": "concession frequency percentage",
-      "what_it_is": "Exact decimal computed metric capturing concession frequency percentage derived from raw input primitives.",
-      "why_it_matters": "Supplies structured evidence and audit context to the contract modifications gate and downstream decimal calculations.",
-      "goal": "Capture accurate concession frequency percentage values with clear evidence grounding so the contract modifications gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "af62da04133f4bbbb256fa1b1a0b6685b399b502228af6e5b876a258ae2102b6"
-    },
     "ASC606-L0210": {
       "display_label": "Cumulative Contract Value Amount",
       "predicate_label": "cumulative contract value amount",
@@ -2504,33 +2495,6 @@
       "goal": "Capture accurate standalone price variance percentage values with clear evidence grounding so the contract modifications gate evaluates deterministically.",
       "provenance": "REGO_DERIVED_AI_DRAFT",
       "source_rego_sha256": "af62da04133f4bbbb256fa1b1a0b6685b399b502228af6e5b876a258ae2102b6"
-    },
-    "ASC606-L0215": {
-      "display_label": "Approval Form",
-      "predicate_label": "approval form",
-      "what_it_is": "Objective verifiable input attribute recording approval form sourced from contract document.",
-      "why_it_matters": "Directly evaluated by the enforceability gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
-      "goal": "Capture accurate approval form values with clear evidence grounding so the enforceability gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "7b52ed92e10a42800f01f874f2de1fda4d2ed8b7ef067de7136c9615a0011300"
-    },
-    "ASC606-L0216": {
-      "display_label": "Customary Business Practice History",
-      "predicate_label": "customary business practice history",
-      "what_it_is": "Structured assessment input attribute recording customary business practice history sourced from credit and legal records.",
-      "why_it_matters": "Supplies structured evidence and audit context to the enforceability gate and downstream decimal calculations.",
-      "goal": "Capture accurate customary business practice history values with clear evidence grounding so the enforceability gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "7b52ed92e10a42800f01f874f2de1fda4d2ed8b7ef067de7136c9615a0011300"
-    },
-    "ASC606-L0217": {
-      "display_label": "Legal Enforceability Disputed",
-      "predicate_label": "legal enforceability disputed",
-      "what_it_is": "Objective verifiable input attribute recording legal enforceability disputed sourced from credit and legal records.",
-      "why_it_matters": "Directly evaluated by the enforceability gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
-      "goal": "Capture accurate legal enforceability disputed values with clear evidence grounding so the enforceability gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "7b52ed92e10a42800f01f874f2de1fda4d2ed8b7ef067de7136c9615a0011300"
     },
     "ASC606-L0218": {
       "display_label": "Parties Have Approved Price Change",
@@ -2658,66 +2622,12 @@
       "provenance": "REGO_DERIVED_AI_DRAFT",
       "source_rego_sha256": "af62da04133f4bbbb256fa1b1a0b6685b399b502228af6e5b876a258ae2102b6"
     },
-    "ASC606-L0232": {
-      "display_label": "Customer Can Go Live Independently",
-      "predicate_label": "customer can go live independently",
-      "what_it_is": "Objective verifiable input attribute recording customer can go live independently sourced from engineering and operations records.",
-      "why_it_matters": "Supplies structured evidence and audit context to the context distinctness gate and downstream decimal calculations.",
-      "goal": "Capture accurate customer can go live independently values with clear evidence grounding so the context distinctness gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "508a2332ac1f5d07521816fb35552d1bbcc1a4c8591b43b3c5b2c40f7cb38ed4"
-    },
-    "ASC606-L0233": {
-      "display_label": "Modifies Core Source Code Vs",
-      "predicate_label": "modifies core source code vs config only",
-      "what_it_is": "Objective verifiable input attribute recording modifies core source code vs config only sourced from engineering and operations records.",
-      "why_it_matters": "Supplies structured evidence and audit context to the context distinctness gate and downstream decimal calculations.",
-      "goal": "Capture accurate modifies core source code vs config only values with clear evidence grounding so the context distinctness gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "508a2332ac1f5d07521816fb35552d1bbcc1a4c8591b43b3c5b2c40f7cb38ed4"
-    },
-    "ASC606-L0234": {
-      "display_label": "Single Combined Acceptance Milestone",
-      "predicate_label": "single combined acceptance milestone",
-      "what_it_is": "Objective verifiable input attribute recording single combined acceptance milestone sourced from contract document.",
-      "why_it_matters": "Supplies structured evidence and audit context to the context distinctness gate and downstream decimal calculations.",
-      "goal": "Capture accurate single combined acceptance milestone values with clear evidence grounding so the context distinctness gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "508a2332ac1f5d07521816fb35552d1bbcc1a4c8591b43b3c5b2c40f7cb38ed4"
-    },
-    "ASC606-L0235": {
-      "display_label": "Third Party Partners Routinely Implement",
-      "predicate_label": "third party partners routinely implement",
-      "what_it_is": "Objective verifiable input attribute recording third party partners routinely implement sourced from engineering and operations records.",
-      "why_it_matters": "Supplies structured evidence and audit context to the context distinctness gate and downstream decimal calculations.",
-      "goal": "Capture accurate third party partners routinely implement values with clear evidence grounding so the context distinctness gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "508a2332ac1f5d07521816fb35552d1bbcc1a4c8591b43b3c5b2c40f7cb38ed4"
-    },
-    "ASC606-L0236": {
-      "display_label": "Customer Can Benefit Readily Available",
-      "predicate_label": "customer can benefit with readily available resources",
-      "what_it_is": "Structured assessment input attribute recording customer can benefit with readily available resources sourced from engineering and operations records.",
-      "why_it_matters": "Directly evaluated by the distinctness gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
-      "goal": "Capture accurate customer can benefit with readily available resources values with clear evidence grounding so the distinctness gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "5f1f8867b9113bd29754a81fb2926fa928fd6056c1c8d5809bb89e0d74bc12f7"
-    },
     "ASC606-L0237": {
-      "display_label": "Description Rule",
-      "predicate_label": "description",
+      "display_label": "Remaining Obligation Description",
+      "predicate_label": "remaining modified obligation description",
       "what_it_is": "Objective verifiable input attribute recording description sourced from contract document.",
       "why_it_matters": "Supplies structured evidence and audit context to the distinctness gate and downstream decimal calculations.",
       "goal": "Capture accurate description values with clear evidence grounding so the distinctness gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "5f1f8867b9113bd29754a81fb2926fa928fd6056c1c8d5809bb89e0d74bc12f7"
-    },
-    "ASC606-L0238": {
-      "display_label": "Highly Interdependent Interrelated",
-      "predicate_label": "highly interdependent or interrelated",
-      "what_it_is": "Structured assessment input attribute recording highly interdependent or interrelated sourced from engineering and operations records.",
-      "why_it_matters": "Directly evaluated by the distinctness gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
-      "goal": "Capture accurate highly interdependent or interrelated values with clear evidence grounding so the distinctness gate evaluates deterministically.",
       "provenance": "REGO_DERIVED_AI_DRAFT",
       "source_rego_sha256": "5f1f8867b9113bd29754a81fb2926fa928fd6056c1c8d5809bb89e0d74bc12f7"
     },
@@ -2738,114 +2648,6 @@
       "goal": "Capture accurate obligation identifier values with clear evidence grounding so the distinctness gate evaluates deterministically.",
       "provenance": "REGO_DERIVED_AI_DRAFT",
       "source_rego_sha256": "5f1f8867b9113bd29754a81fb2926fa928fd6056c1c8d5809bb89e0d74bc12f7"
-    },
-    "ASC606-L0241": {
-      "display_label": "Part Single Series Series",
-      "predicate_label": "part of single series under series",
-      "what_it_is": "Structured assessment input attribute recording part of single series under series sourced from contract document.",
-      "why_it_matters": "Directly evaluated by the distinctness gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
-      "goal": "Capture accurate part of single series under series values with clear evidence grounding so the distinctness gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "5f1f8867b9113bd29754a81fb2926fa928fd6056c1c8d5809bb89e0d74bc12f7"
-    },
-    "ASC606-L0242": {
-      "display_label": "Certified Third Party Integrators Exist",
-      "predicate_label": "certified third party integrators exist",
-      "what_it_is": "Objective verifiable input attribute recording certified third party integrators exist sourced from engineering and operations records.",
-      "why_it_matters": "Supplies structured evidence and audit context to the readily available gate and downstream decimal calculations.",
-      "goal": "Capture accurate certified third party integrators exist values with clear evidence grounding so the readily available gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "241394583546f0d391b424445c96c13812e52962d1ed0800a2054db1271aad95"
-    },
-    "ASC606-L0243": {
-      "display_label": "ERP Standalone SKU Invoices 24-month",
-      "predicate_label": "ERP standalone SKU invoices 24-month",
-      "what_it_is": "Objective verifiable input attribute recording ERP standalone SKU invoices 24-month sourced from ERP billing and catalog telemetry.",
-      "why_it_matters": "Supplies structured evidence and audit context to the readily available gate and downstream decimal calculations.",
-      "goal": "Capture accurate ERP standalone SKU invoices 24-month values with clear evidence grounding so the readily available gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "241394583546f0d391b424445c96c13812e52962d1ed0800a2054db1271aad95"
-    },
-    "ASC606-L0244": {
-      "display_label": "Requires Proprietary Vendor Only Component",
-      "predicate_label": "requires proprietary vendor only component",
-      "what_it_is": "Objective verifiable input attribute recording requires proprietary vendor only component sourced from engineering and operations records.",
-      "why_it_matters": "Supplies structured evidence and audit context to the readily available gate and downstream decimal calculations.",
-      "goal": "Capture accurate requires proprietary vendor only component values with clear evidence grounding so the readily available gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "241394583546f0d391b424445c96c13812e52962d1ed0800a2054db1271aad95"
-    },
-    "ASC606-L0245": {
-      "display_label": "Uses Open Standard Interfaces",
-      "predicate_label": "uses open standard interfaces",
-      "what_it_is": "Objective verifiable input attribute recording uses open standard interfaces sourced from engineering and operations records.",
-      "why_it_matters": "Supplies structured evidence and audit context to the readily available gate and downstream decimal calculations.",
-      "goal": "Capture accurate uses open standard interfaces values with clear evidence grounding so the readily available gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "241394583546f0d391b424445c96c13812e52962d1ed0800a2054db1271aad95"
-    },
-    "ASC606-L0246": {
-      "display_label": "Requires Significant Integration Service",
-      "predicate_label": "requires significant integration service",
-      "what_it_is": "Structured assessment input attribute recording requires significant integration service sourced from engineering and operations records.",
-      "why_it_matters": "Directly evaluated by the distinctness gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
-      "goal": "Capture accurate requires significant integration service values with clear evidence grounding so the distinctness gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "5f1f8867b9113bd29754a81fb2926fa928fd6056c1c8d5809bb89e0d74bc12f7"
-    },
-    "ASC606-L0247": {
-      "display_label": "Significantly Modifies Customizes Existing Items",
-      "predicate_label": "significantly modifies or customizes existing items",
-      "what_it_is": "Structured assessment input attribute recording significantly modifies or customizes existing items sourced from engineering and operations records.",
-      "why_it_matters": "Directly evaluated by the distinctness gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
-      "goal": "Capture accurate significantly modifies or customizes existing items values with clear evidence grounding so the distinctness gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "5f1f8867b9113bd29754a81fb2926fa928fd6056c1c8d5809bb89e0d74bc12f7"
-    },
-    "ASC606-L0248": {
-      "display_label": "Sold Standalone Catalog",
-      "predicate_label": "sold standalone in catalog",
-      "what_it_is": "Objective verifiable input attribute recording sold standalone in catalog sourced from ERP billing and catalog telemetry.",
-      "why_it_matters": "Directly evaluated by the distinctness gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
-      "goal": "Capture accurate sold standalone in catalog values with clear evidence grounding so the distinctness gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "5f1f8867b9113bd29754a81fb2926fa928fd6056c1c8d5809bb89e0d74bc12f7"
-    },
-    "ASC606-L0249": {
-      "display_label": "Average Concession Percentage Invoice",
-      "predicate_label": "average concession percentage of invoice",
-      "what_it_is": "Objective verifiable input attribute recording average concession percentage of invoice sourced from ERP billing and catalog telemetry.",
-      "why_it_matters": "Supplies structured evidence and audit context to the concession history gate and downstream decimal calculations.",
-      "goal": "Capture accurate average concession percentage of invoice values with clear evidence grounding so the concession history gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "a04e6590283ca34494e8046c7788b6e06c872e1fdce9937ec727c35a3b64406b"
-    },
-    "ASC606-L0250": {
-      "display_label": "Credit Memos Stem Solely Quality",
-      "predicate_label": "credit memos stem solely from quality defects",
-      "what_it_is": "Structured assessment input attribute recording credit memos stem solely from quality defects sourced from ERP billing and catalog telemetry.",
-      "why_it_matters": "Supplies structured evidence and audit context to the concession history gate and downstream decimal calculations.",
-      "goal": "Capture accurate credit memos stem solely from quality defects values with clear evidence grounding so the concession history gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "a04e6590283ca34494e8046c7788b6e06c872e1fdce9937ec727c35a3b64406b"
-    },
-    "ASC606-L0251": {
-      "display_label": "ERP Segment Credit Memo Count",
-      "predicate_label": "ERP segment credit memo count 24-month",
-      "what_it_is": "Objective verifiable input attribute recording ERP segment credit memo count 24-month sourced from ERP billing and catalog telemetry.",
-      "why_it_matters": "Supplies structured evidence and audit context to the concession history gate and downstream decimal calculations.",
-      "goal": "Capture accurate ERP segment credit memo count 24-month values with clear evidence grounding so the concession history gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "a04e6590283ca34494e8046c7788b6e06c872e1fdce9937ec727c35a3b64406b"
-    },
-    "ASC606-L0252": {
-      "display_label": "ERP Segment Invoice Count 24-month",
-      "predicate_label": "ERP segment invoice count 24-month",
-      "what_it_is": "Objective verifiable input attribute recording ERP segment invoice count 24-month sourced from ERP billing and catalog telemetry.",
-      "why_it_matters": "Supplies structured evidence and audit context to the concession history gate and downstream decimal calculations.",
-      "goal": "Capture accurate ERP segment invoice count 24-month values with clear evidence grounding so the concession history gate evaluates deterministically.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
-      "source_rego_sha256": "a04e6590283ca34494e8046c7788b6e06c872e1fdce9937ec727c35a3b64406b"
     },
     "ASC606-L0253": {
       "display_label": "Discount Rationale",

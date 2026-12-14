@@ -177,10 +177,12 @@ def test_export_asc842_tree_manifest_isolated_with_contagion_specs_and_kb(tmp_pa
     schema = json.loads((PATHS.schemas_dir / "tree_manifest.schema.json").read_text(encoding="utf-8"))
     Draft202012Validator(schema).validate(manifest)
 
-    assert manifest["summary"]["total_nodes"] == 200
-    assert manifest["summary"]["total_edges"] == 199
-    assert manifest["summary"]["total_leaves"] == 174
+    assert manifest["summary"]["total_nodes"] == 180
+    assert manifest["summary"]["total_edges"] == 179
+    assert manifest["summary"]["total_leaves"] == 154
     assert manifest["summary"]["total_knowledge_cards"] == 6
+    assert manifest["deprecated_redirects"]["ASC842-L0169"] == ["ASC842-L0134"]
+    assert manifest["deprecated_redirects"]["ASC842-L0119"] == ["ASC842-L0026"]
 
     node_ids = [n["id"] for n in manifest["nodes"]]
     assert len(node_ids) == len(set(node_ids))

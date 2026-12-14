@@ -62,7 +62,8 @@
       },
       "components": {
         "has_separate_land_component": "NO",
-        "includes_noncomponent_taxes_or_insurance_15_40a": "NO"
+        "includes_noncomponent_taxes_or_insurance_15_40a": "NO",
+        "total_contract_consideration_usd": 360000
       },
       "term_and_rate": {
         "noncancelable_term_months": 36,
@@ -96,7 +97,6 @@
         "nonlease_component_in_asc606_scope": "YES",
         "timing_and_pattern_of_transfer_match": "YES",
         "nonlease_component_is_predominant": "YES",
-        "total_contract_consideration_usd": 360000,
         "lessee_and_rvg_collectibility_probable": "YES",
         "has_predominantly_variable_payments_not_index_rate": "NO"
       }

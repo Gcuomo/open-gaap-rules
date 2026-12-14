@@ -51,7 +51,7 @@
           ],
           "x-epistemic-tier": "TIER_1_OBJECTIVE",
           "x-discovery-source": "CONTRACT_TEXT",
-          "x-node-id": "ASC842-L0156"
+          "x-node-id": "ASC842-L0029"
         },
         "modification_terms": {
           "type": "object",
@@ -67,19 +67,19 @@
               "$ref": "#/$defs/triStateOrLegacyBool",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
               "x-discovery-source": "CONTRACT_TEXT",
-              "x-node-id": "ASC842-L0159"
+              "x-node-id": "ASC842-L0124"
             },
             "price_increase_commensurate_with_standalone_price": {
               "$ref": "#/$defs/triStateOrLegacyBool",
               "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
               "x-discovery-source": "ERP_CATALOG_OR_BILLING",
-              "x-node-id": "ASC842-L0167"
+              "x-node-id": "ASC842-L0132"
             },
             "reduces_lease_scope_or_term": {
               "$ref": "#/$defs/triStateOrLegacyBool",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
               "x-discovery-source": "CONTRACT_TEXT",
-              "x-node-id": "ASC842-L0168"
+              "x-node-id": "ASC842-L0133"
             },
             "scope_reduction_ratio_pct": {
               "type": [
@@ -90,7 +90,7 @@
               "maximum": 1,
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
               "x-discovery-source": "CONTRACT_TEXT",
-              "x-node-id": "ASC842-L0170"
+              "x-node-id": "ASC842-L0135"
             },
             "partial_termination_accounting_method": {
               "type": [
@@ -104,25 +104,25 @@
               ],
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
               "x-discovery-source": "ERP_CATALOG_OR_BILLING",
-              "x-node-id": "ASC842-L0161"
+              "x-node-id": "ASC842-L0126"
             },
             "lease_term_or_option_reassessment_triggered": {
               "$ref": "#/$defs/triStateOrLegacyBool",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
               "x-discovery-source": "ERP_CATALOG_OR_BILLING",
-              "x-node-id": "ASC842-L0160"
+              "x-node-id": "ASC842-L0125"
             },
             "rvg_probable_payout_changed": {
               "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
               "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
               "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
-              "x-node-id": "ASC842-L0169"
+              "x-node-id": "ASC842-L0134"
             },
             "contingency_resolved_making_variable_fixed": {
               "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
               "x-discovery-source": "CONTRACT_TEXT",
-              "x-node-id": "ASC842-L0157"
+              "x-node-id": "ASC842-L0122"
             },
             "updated_discount_rate_pct": {
               "type": [
@@ -133,7 +133,7 @@
               "maximum": 1,
               "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
               "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
-              "x-node-id": "ASC842-L0171"
+              "x-node-id": "ASC842-L0136"
             },
             "updated_lease_payments_usd": {
               "type": [
@@ -143,7 +143,7 @@
               "minimum": 0,
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
               "x-discovery-source": "CONTRACT_TEXT",
-              "x-node-id": "ASC842-L0172"
+              "x-node-id": "ASC842-L0137"
             },
             "pre_mod_rou_asset_usd": {
               "type": [
@@ -153,7 +153,7 @@
               "minimum": 0,
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
               "x-discovery-source": "ERP_CATALOG_OR_BILLING",
-              "x-node-id": "ASC842-L0166"
+              "x-node-id": "ASC842-L0131"
             },
             "pre_mod_lease_liability_usd": {
               "type": [
@@ -163,7 +163,7 @@
               "minimum": 0,
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
               "x-discovery-source": "ERP_CATALOG_OR_BILLING",
-              "x-node-id": "ASC842-L0163"
+              "x-node-id": "ASC842-L0128"
             },
             "pre_mod_net_investment_usd": {
               "type": [
@@ -173,7 +173,7 @@
               "minimum": 0,
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
               "x-discovery-source": "ERP_CATALOG_OR_BILLING",
-              "x-node-id": "ASC842-L0165"
+              "x-node-id": "ASC842-L0130"
             },
             "pre_mod_lessor_classification": {
               "type": [
@@ -188,7 +188,7 @@
               ],
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
               "x-discovery-source": "ERP_CATALOG_OR_BILLING",
-              "x-node-id": "ASC842-L0164"
+              "x-node-id": "ASC842-L0129"
             },
             "post_mod_lessor_classification_if_new_lease": {
               "type": [
@@ -203,13 +203,13 @@
               ],
               "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
               "x-discovery-source": "ERP_CATALOG_OR_BILLING",
-              "x-node-id": "ASC842-L0162"
+              "x-node-id": "ASC842-L0127"
             },
             "direct_financing_modified_to_sales_type": {
               "$ref": "#/$defs/triStateOrLegacyBoolOrNull",
               "x-epistemic-tier": "TIER_1_OBJECTIVE",
               "x-discovery-source": "ERP_CATALOG_OR_BILLING",
-              "x-node-id": "ASC842-L0158"
+              "x-node-id": "ASC842-L0123"
             }
           }
         }
@@ -243,7 +243,7 @@
           "minimum": 0,
           "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
           "x-discovery-source": "COMPUTED_PYTHON",
-          "x-node-id": "ASC842-L0154"
+          "x-node-id": "ASC842-L0082"
         },
         "partial_termination_gain_loss_usd": {
           "type": [
@@ -252,7 +252,7 @@
           ],
           "x-epistemic-tier": "COMPUTED_DETERMINISTIC",
           "x-discovery-source": "COMPUTED_PYTHON",
-          "x-node-id": "ASC842-L0153"
+          "x-node-id": "ASC842-L0081"
         }
       }
     },

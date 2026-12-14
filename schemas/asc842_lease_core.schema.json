@@ -679,16 +679,6 @@
               "x-discovery-source": "ERP_CATALOG_OR_BILLING",
               "x-node-id": "ASC842-L0115"
             },
-            "total_contract_consideration_usd": {
-              "type": [
-                "number",
-                "null"
-              ],
-              "minimum": 0,
-              "x-epistemic-tier": "TIER_1_OBJECTIVE",
-              "x-discovery-source": "CONTRACT_TEXT",
-              "x-node-id": "ASC842-L0119"
-            },
             "lessor_component_ssp_schedule": {
               "type": "array",
               "items": {

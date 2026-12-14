@@ -66,7 +66,7 @@ _lessor_ssp_resp := object.get(_fed, "allocate_lessor_components_ssp", null)
 # Outbound HandoffEnvelope for Lessor 15-42A/15-42B Predominance
 _predominance_ctx := {
 	"nonlease_component_is_predominant": common.tri_state(object.get(_l, "nonlease_component_is_predominant", "UNCLEAR")),
-	"total_contract_consideration_usd": object.get(_l, "total_contract_consideration_usd", object.get(_c, "total_contract_consideration_usd", 0)),
+	"total_contract_consideration_usd": object.get(_c, "total_contract_consideration_usd", 0),
 	"timing_and_pattern_of_transfer_match": "YES",
 	"nonlease_component_in_asc606_scope": "YES",
 }
@@ -104,7 +104,7 @@ _lessor_needs_15_38_ssp if {
 }
 
 _ssp_ctx := {
-	"total_contract_consideration_usd": object.get(_l, "total_contract_consideration_usd", object.get(_c, "total_contract_consideration_usd", 0)),
+	"total_contract_consideration_usd": object.get(_c, "total_contract_consideration_usd", 0),
 	"lessor_component_ssp_schedule": _lessor_ssp_schedule,
 }
 

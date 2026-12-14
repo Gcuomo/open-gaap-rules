@@ -43,14 +43,17 @@ def test_100_percent_of_256_leaves_carry_unique_valid_x_node_id_and_sync_registr
 
     schema_ids = [leaf.node_id for leaf in schema_leaves]
     assert all(isinstance(nid, str) and LEAF_ID_RE.match(nid) for nid in schema_ids)
-    assert len(set(schema_ids)) == 259
+    # 237 canonical active leaves (22 mirrored mod_primitives paths alias canonical core IDs)
+    assert len(set(schema_ids)) == 237
 
-    # Bidirectional 1:1 sync with metadata/asc606_node_index.json
+    # Bidirectional sync with metadata/asc606_node_index.json (primary + alias_paths)
     active_reg_nodes = [n for n in registry["nodes"] if n["status"] == "ACTIVE"]
     active_reg_leaves = [l for l in registry["leaves"] if l["status"] == "ACTIVE"]
+    deprecated_reg_leaves = [l for l in registry["leaves"] if l["status"] == "DEPRECATED"]
     assert len(active_reg_nodes) == 61  # 1 R + 7 B + 29 G + 24 H
-    assert len(active_reg_leaves) == 259
-    assert len(active_reg_nodes) + len(active_reg_leaves) == 320
+    assert len(active_reg_leaves) == 237
+    assert len(deprecated_reg_leaves) == 22
+    assert len(active_reg_nodes) + len(active_reg_leaves) == 298
 
     non_leaf_ids = {n["node_id"] for n in active_reg_nodes}
     gate_ids = {n["node_id"] for n in active_reg_nodes if n["node_type"] == "GATE"}
@@ -61,7 +64,11 @@ def test_100_percent_of_256_leaves_carry_unique_valid_x_node_id_and_sync_registr
         else:
             assert n["parent_id"] in non_leaf_ids
 
-    reg_leaf_by_key = {(l["schema_file"], l["json_path"]): l for l in active_reg_leaves}
+    reg_leaf_by_key: dict[tuple[str, str], dict] = {}
+    for l in active_reg_leaves:
+        reg_leaf_by_key[(l["schema_file"], l["json_path"])] = l
+        for alias in l.get("alias_paths", []):
+            reg_leaf_by_key[(alias["schema_file"], alias["json_path"])] = l
     for leaf in schema_leaves:
         reg_entry = reg_leaf_by_key[(leaf.schema_name, leaf.json_path)]
         assert reg_entry["node_id"] == leaf.node_id
@@ -94,9 +101,36 @@ def test_mint_node_ids_is_idempotent_on_rerun() -> None:
     )
     assert proc.returncode == 0, proc.stderr or proc.stdout
     summary = json.loads(proc.stdout)
-    assert summary["total_active_nodes"] == 320
-    assert summary["active_leaves"] == 259
+    assert summary["total_active_nodes"] == 298
+    assert summary["active_leaves"] == 237
     assert summary["minted_new_leaves"] == 0
+
+
+def test_canonical_concept_per_leaf_zero_duplicates_across_both_topics() -> None:
+    allowed_generic = {"description", "item_id"}
+    for topic, idx_path, desc_path in (
+        ("asc606", PATHS.node_index_path, PATHS.asc606_descriptions_path),
+        ("asc842", PATHS.asc842_node_index_path, PATHS.asc842_descriptions_path),
+    ):
+        idx = json.loads(idx_path.read_text(encoding="utf-8"))
+        desc = json.loads(desc_path.read_text(encoding="utf-8"))["nodes"]
+        seen_props: dict[str, str] = {}
+        seen_labels: dict[str, str] = {}
+        for leaf in idx["leaves"]:
+            if leaf["status"] != "ACTIVE":
+                continue
+            nid = leaf["node_id"]
+            prop = leaf["json_path"].split("/")[-1]
+            if prop not in allowed_generic:
+                assert prop not in seen_props, (
+                    f"Duplicate active leaf property '{prop}' in {topic}: {seen_props[prop]} vs {nid}"
+                )
+                seen_props[prop] = nid
+            lbl = desc[nid]["display_label"]
+            assert lbl not in seen_labels, (
+                f"Duplicate active leaf display_label '{lbl}' in {topic}: {seen_labels[lbl]} vs {nid}"
+            )
+            seen_labels[lbl] = nid
 
 
 def test_contagion_spec_referential_integrity_across_leaves_policy_and_shared_context() -> None:

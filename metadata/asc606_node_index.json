@@ -1290,7 +1290,13 @@
       "x_discovery_source": "COMPUTED_PYTHON",
       "display_order": 9,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/computed/concession_frequency_pct"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0010",
@@ -1938,7 +1944,13 @@
       "x_discovery_source": "CONTRACT_TEXT",
       "display_order": 63,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/enforceability/approval_form"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0063",
@@ -1950,7 +1962,13 @@
       "x_discovery_source": "CREDIT_OR_LEGAL_FILE",
       "display_order": 64,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/enforceability/customary_business_practice_history"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0064",
@@ -1962,7 +1980,13 @@
       "x_discovery_source": "CREDIT_OR_LEGAL_FILE",
       "display_order": 65,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/enforceability/legal_enforceability_disputed"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0065",
@@ -2130,7 +2154,13 @@
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
       "display_order": 79,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/pricing/concession_history_facts/avg_concession_pct_of_invoice"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0079",
@@ -2142,7 +2172,13 @@
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
       "display_order": 80,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/pricing/concession_history_facts/credit_memos_stem_solely_from_quality_defects"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0080",
@@ -2154,7 +2190,13 @@
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
       "display_order": 81,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/pricing/concession_history_facts/erp_segment_credit_memo_count_24m"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0081",
@@ -2166,7 +2208,13 @@
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
       "display_order": 82,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/pricing/concession_history_facts/erp_segment_invoice_count_24m"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0258",
@@ -2502,7 +2550,13 @@
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
       "display_order": 110,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/modification_scope/remaining_obligations[]/context_integration_facts/customer_can_go_live_independently"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0109",
@@ -2514,7 +2568,13 @@
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
       "display_order": 111,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/modification_scope/remaining_obligations[]/context_integration_facts/modifies_core_source_code_vs_config_only"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0110",
@@ -2526,7 +2586,13 @@
       "x_discovery_source": "CONTRACT_TEXT",
       "display_order": 112,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/modification_scope/remaining_obligations[]/context_integration_facts/single_combined_acceptance_milestone"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0111",
@@ -2538,7 +2604,13 @@
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
       "display_order": 113,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/modification_scope/remaining_obligations[]/context_integration_facts/third_party_partners_routinely_implement"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0112",
@@ -2550,7 +2622,13 @@
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
       "display_order": 114,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/modification_scope/remaining_obligations[]/customer_can_benefit_with_readily_available_resources"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0113",
@@ -2574,7 +2652,13 @@
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
       "display_order": 116,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/modification_scope/remaining_obligations[]/highly_interdependent_or_interrelated"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0115",
@@ -2946,7 +3030,13 @@
       "x_discovery_source": "CONTRACT_TEXT",
       "display_order": 147,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/modification_scope/remaining_obligations[]/part_of_single_series_under_25_14b"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0146",
@@ -3378,7 +3468,13 @@
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
       "display_order": 183,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/modification_scope/remaining_obligations[]/readily_available_facts/certified_third_party_integrators_exist"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0181",
@@ -3390,7 +3486,13 @@
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
       "display_order": 184,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/modification_scope/remaining_obligations[]/readily_available_facts/erp_standalone_sku_invoices_24m"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0182",
@@ -3402,7 +3504,13 @@
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
       "display_order": 185,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/modification_scope/remaining_obligations[]/readily_available_facts/requires_proprietary_vendor_only_component"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0183",
@@ -3414,7 +3522,13 @@
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
       "display_order": 186,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/modification_scope/remaining_obligations[]/readily_available_facts/uses_open_standard_interfaces"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0184",
@@ -3426,7 +3540,13 @@
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
       "display_order": 187,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/modification_scope/remaining_obligations[]/requires_significant_integration_service"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0185",
@@ -3474,7 +3594,13 @@
       "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
       "display_order": 191,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/modification_scope/remaining_obligations[]/significantly_modifies_or_customizes_existing_items"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0189",
@@ -3486,7 +3612,13 @@
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
       "display_order": 192,
       "status": "ACTIVE",
-      "superseded_by": []
+      "superseded_by": [],
+      "alias_paths": [
+        {
+          "schema_file": "asc606_mod_primitives.schema.json",
+          "json_path": "/facts/modification_scope/remaining_obligations[]/sold_standalone_in_catalog"
+        }
+      ]
     },
     {
       "node_id": "ASC606-L0190",
@@ -3717,18 +3849,6 @@
       "superseded_by": []
     },
     {
-      "node_id": "ASC606-L0209",
-      "parent_gate_id": "ASC606-G027",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/computed/concession_frequency_pct",
-      "canonical_path": "asc606.overlays.contract_modifications.concession_frequency_pct",
-      "x_epistemic_tier": "COMPUTED_DETERMINISTIC",
-      "x_discovery_source": "COMPUTED_PYTHON",
-      "display_order": 212,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
       "node_id": "ASC606-L0210",
       "parent_gate_id": "ASC606-G027",
       "schema_file": "asc606_mod_primitives.schema.json",
@@ -3736,7 +3856,7 @@
       "canonical_path": "asc606.overlays.contract_modifications.cumulative_contract_value_usd",
       "x_epistemic_tier": "COMPUTED_DETERMINISTIC",
       "x_discovery_source": "COMPUTED_PYTHON",
-      "display_order": 213,
+      "display_order": 212,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3748,7 +3868,7 @@
       "canonical_path": "asc606.overlays.contract_modifications.estimated_catchup_impact_usd",
       "x_epistemic_tier": "COMPUTED_DETERMINISTIC",
       "x_discovery_source": "COMPUTED_PYTHON",
-      "display_order": 214,
+      "display_order": 213,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3760,7 +3880,7 @@
       "canonical_path": "asc606.overlays.contract_modifications.incremental_price_usd",
       "x_epistemic_tier": "COMPUTED_DETERMINISTIC",
       "x_discovery_source": "COMPUTED_PYTHON",
-      "display_order": 215,
+      "display_order": 214,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3772,7 +3892,7 @@
       "canonical_path": "asc606.overlays.contract_modifications.incremental_ssp_usd",
       "x_epistemic_tier": "COMPUTED_DETERMINISTIC",
       "x_discovery_source": "COMPUTED_PYTHON",
-      "display_order": 216,
+      "display_order": 215,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3784,43 +3904,7 @@
       "canonical_path": "asc606.overlays.contract_modifications.ssp_variance_pct",
       "x_epistemic_tier": "COMPUTED_DETERMINISTIC",
       "x_discovery_source": "COMPUTED_PYTHON",
-      "display_order": 217,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0215",
-      "parent_gate_id": "ASC606-G003",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/enforceability/approval_form",
-      "canonical_path": "asc606.step1.enforceability.mod_enforceability.approval_form",
-      "x_epistemic_tier": "TIER_1_OBJECTIVE",
-      "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 218,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0216",
-      "parent_gate_id": "ASC606-G003",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/enforceability/customary_business_practice_history",
-      "canonical_path": "asc606.step1.enforceability.mod_enforceability.customary_business_practice_history",
-      "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
-      "x_discovery_source": "CREDIT_OR_LEGAL_FILE",
-      "display_order": 219,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0217",
-      "parent_gate_id": "ASC606-G003",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/enforceability/legal_enforceability_disputed",
-      "canonical_path": "asc606.step1.enforceability.mod_enforceability.legal_enforceability_disputed",
-      "x_epistemic_tier": "TIER_1_OBJECTIVE",
-      "x_discovery_source": "CREDIT_OR_LEGAL_FILE",
-      "display_order": 220,
+      "display_order": 216,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3832,7 +3916,7 @@
       "canonical_path": "asc606.step1.enforceability.parties_have_approved_price_change",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 221,
+      "display_order": 217,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3844,7 +3928,7 @@
       "canonical_path": "asc606.step1.enforceability.parties_have_approved_scope_change",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 222,
+      "display_order": 218,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3856,7 +3940,7 @@
       "canonical_path": "asc606.step1.enforceability.price_determination_status",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 223,
+      "display_order": 219,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3868,7 +3952,7 @@
       "canonical_path": "asc606.overlays.existing_formula.clause_type",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 224,
+      "display_order": 220,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3880,7 +3964,7 @@
       "canonical_path": "asc606.overlays.existing_formula.exercise_adds_uncontemplated_scope_or_terms",
       "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 225,
+      "display_order": 221,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3892,7 +3976,7 @@
       "canonical_path": "asc606.overlays.existing_formula.pricing_formula_specified_in_original_contract",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 226,
+      "display_order": 222,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3904,7 +3988,7 @@
       "canonical_path": "asc606.overlays.existing_formula.requires_mutual_renegotiation",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 227,
+      "display_order": 223,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3916,7 +4000,7 @@
       "canonical_path": "asc606.overlays.existing_formula.triggered_by_existing_contract_clause",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 228,
+      "display_order": 224,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3928,7 +4012,7 @@
       "canonical_path": "asc606.overlays.existing_formula_terms.adds_new_sku_not_in_original_contract",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 229,
+      "display_order": 225,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3940,7 +4024,7 @@
       "canonical_path": "asc606.overlays.existing_formula_terms.new_unit_price_matches_original_rate_card_or_index",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 230,
+      "display_order": 226,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3952,7 +4036,7 @@
       "canonical_path": "asc606.overlays.existing_formula_terms.new_volume_within_original_min_max_tiers",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 231,
+      "display_order": 227,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3964,7 +4048,7 @@
       "canonical_path": "asc606.overlays.contract_modifications.adds_goods_or_services",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 232,
+      "display_order": 228,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3976,7 +4060,7 @@
       "canonical_path": "asc606.overlays.contract_modifications.existing_performance_obligations_partially_satisfied",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 233,
+      "display_order": 229,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -3988,67 +4072,7 @@
       "canonical_path": "asc606.overlays.contract_modifications.modifies_remaining_goods_or_services",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 234,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0232",
-      "parent_gate_id": "ASC606-G009",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/modification_scope/remaining_obligations[]/context_integration_facts/customer_can_go_live_independently",
-      "canonical_path": "asc606.step2.context_distinctness.mod_context_integration_facts.customer_can_go_live_independently",
-      "x_epistemic_tier": "TIER_1_OBJECTIVE",
-      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 235,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0233",
-      "parent_gate_id": "ASC606-G009",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/modification_scope/remaining_obligations[]/context_integration_facts/modifies_core_source_code_vs_config_only",
-      "canonical_path": "asc606.step2.context_distinctness.mod_context_integration_facts.modifies_core_source_code_vs_config_only",
-      "x_epistemic_tier": "TIER_1_OBJECTIVE",
-      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 236,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0234",
-      "parent_gate_id": "ASC606-G009",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/modification_scope/remaining_obligations[]/context_integration_facts/single_combined_acceptance_milestone",
-      "canonical_path": "asc606.step2.context_distinctness.mod_context_integration_facts.single_combined_acceptance_milestone",
-      "x_epistemic_tier": "TIER_1_OBJECTIVE",
-      "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 237,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0235",
-      "parent_gate_id": "ASC606-G009",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/modification_scope/remaining_obligations[]/context_integration_facts/third_party_partners_routinely_implement",
-      "canonical_path": "asc606.step2.context_distinctness.mod_context_integration_facts.third_party_partners_routinely_implement",
-      "x_epistemic_tier": "TIER_1_OBJECTIVE",
-      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 238,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0236",
-      "parent_gate_id": "ASC606-G006",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/modification_scope/remaining_obligations[]/customer_can_benefit_with_readily_available_resources",
-      "canonical_path": "asc606.step2.distinctness.customer_can_benefit_with_readily_available_resources",
-      "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
-      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 239,
+      "display_order": 230,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -4060,19 +4084,7 @@
       "canonical_path": "asc606.step2.distinctness.description",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 240,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0238",
-      "parent_gate_id": "ASC606-G006",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/modification_scope/remaining_obligations[]/highly_interdependent_or_interrelated",
-      "canonical_path": "asc606.step2.distinctness.highly_interdependent_or_interrelated",
-      "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
-      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 241,
+      "display_order": 231,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -4084,7 +4096,7 @@
       "canonical_path": "asc606.step2.distinctness.is_added_by_modification",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 242,
+      "display_order": 232,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -4096,151 +4108,7 @@
       "canonical_path": "asc606.step2.distinctness.obligation_id",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 243,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0241",
-      "parent_gate_id": "ASC606-G006",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/modification_scope/remaining_obligations[]/part_of_single_series_under_25_14b",
-      "canonical_path": "asc606.step2.distinctness.part_of_single_series_under_25_14b",
-      "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
-      "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 244,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0242",
-      "parent_gate_id": "ASC606-G007",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/modification_scope/remaining_obligations[]/readily_available_facts/certified_third_party_integrators_exist",
-      "canonical_path": "asc606.step2.readily_available.mod_readily_available_facts.certified_third_party_integrators_exist",
-      "x_epistemic_tier": "TIER_1_OBJECTIVE",
-      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 245,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0243",
-      "parent_gate_id": "ASC606-G007",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/modification_scope/remaining_obligations[]/readily_available_facts/erp_standalone_sku_invoices_24m",
-      "canonical_path": "asc606.step2.readily_available.mod_readily_available_facts.erp_standalone_sku_invoices_24m",
-      "x_epistemic_tier": "TIER_1_OBJECTIVE",
-      "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 246,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0244",
-      "parent_gate_id": "ASC606-G007",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/modification_scope/remaining_obligations[]/readily_available_facts/requires_proprietary_vendor_only_component",
-      "canonical_path": "asc606.step2.readily_available.mod_readily_available_facts.requires_proprietary_vendor_only_component",
-      "x_epistemic_tier": "TIER_1_OBJECTIVE",
-      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 247,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0245",
-      "parent_gate_id": "ASC606-G007",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/modification_scope/remaining_obligations[]/readily_available_facts/uses_open_standard_interfaces",
-      "canonical_path": "asc606.step2.readily_available.mod_readily_available_facts.uses_open_standard_interfaces",
-      "x_epistemic_tier": "TIER_1_OBJECTIVE",
-      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 248,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0246",
-      "parent_gate_id": "ASC606-G006",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/modification_scope/remaining_obligations[]/requires_significant_integration_service",
-      "canonical_path": "asc606.step2.distinctness.requires_significant_integration_service",
-      "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
-      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 249,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0247",
-      "parent_gate_id": "ASC606-G006",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/modification_scope/remaining_obligations[]/significantly_modifies_or_customizes_existing_items",
-      "canonical_path": "asc606.step2.distinctness.significantly_modifies_or_customizes_existing_items",
-      "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
-      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
-      "display_order": 250,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0248",
-      "parent_gate_id": "ASC606-G006",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/modification_scope/remaining_obligations[]/sold_standalone_in_catalog",
-      "canonical_path": "asc606.step2.distinctness.sold_standalone_in_catalog",
-      "x_epistemic_tier": "TIER_1_OBJECTIVE",
-      "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 251,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0249",
-      "parent_gate_id": "ASC606-G012",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/pricing/concession_history_facts/avg_concession_pct_of_invoice",
-      "canonical_path": "asc606.step3.concession_history.mod_concession_history_facts.avg_concession_pct_of_invoice",
-      "x_epistemic_tier": "TIER_1_OBJECTIVE",
-      "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 252,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0250",
-      "parent_gate_id": "ASC606-G012",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/pricing/concession_history_facts/credit_memos_stem_solely_from_quality_defects",
-      "canonical_path": "asc606.step3.concession_history.mod_concession_history_facts.credit_memos_stem_solely_from_quality_defects",
-      "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
-      "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 253,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0251",
-      "parent_gate_id": "ASC606-G012",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/pricing/concession_history_facts/erp_segment_credit_memo_count_24m",
-      "canonical_path": "asc606.step3.concession_history.mod_concession_history_facts.erp_segment_credit_memo_count_24m",
-      "x_epistemic_tier": "TIER_1_OBJECTIVE",
-      "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 254,
-      "status": "ACTIVE",
-      "superseded_by": []
-    },
-    {
-      "node_id": "ASC606-L0252",
-      "parent_gate_id": "ASC606-G012",
-      "schema_file": "asc606_mod_primitives.schema.json",
-      "json_path": "/facts/pricing/concession_history_facts/erp_segment_invoice_count_24m",
-      "canonical_path": "asc606.step3.concession_history.mod_concession_history_facts.erp_segment_invoice_count_24m",
-      "x_epistemic_tier": "TIER_1_OBJECTIVE",
-      "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 255,
+      "display_order": 233,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -4252,7 +4120,7 @@
       "canonical_path": "asc606.step3.pricing.discount_rationale",
       "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
       "x_discovery_source": "ERP_CATALOG_OR_BILLING",
-      "display_order": 256,
+      "display_order": 234,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -4264,7 +4132,7 @@
       "canonical_path": "asc606.step3.pricing.mechanism",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 257,
+      "display_order": 235,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -4276,7 +4144,7 @@
       "canonical_path": "asc606.step3.pricing.price_change_is_zero",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 258,
+      "display_order": 236,
       "status": "ACTIVE",
       "superseded_by": []
     },
@@ -4288,9 +4156,317 @@
       "canonical_path": "asc606.overlays.contract_modifications.proposed_treatment_code",
       "x_epistemic_tier": "TIER_1_OBJECTIVE",
       "x_discovery_source": "CONTRACT_TEXT",
-      "display_order": 259,
+      "display_order": 237,
       "status": "ACTIVE",
       "superseded_by": []
+    },
+    {
+      "node_id": "ASC606-L0209",
+      "parent_gate_id": "ASC606-G027",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/computed/concession_frequency_pct",
+      "canonical_path": "asc606.overlays.contract_modifications.concession_frequency_pct",
+      "x_epistemic_tier": "COMPUTED_DETERMINISTIC",
+      "x_discovery_source": "COMPUTED_PYTHON",
+      "display_order": 212,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0009"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0215",
+      "parent_gate_id": "ASC606-G003",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/enforceability/approval_form",
+      "canonical_path": "asc606.step1.enforceability.mod_enforceability.approval_form",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "CONTRACT_TEXT",
+      "display_order": 218,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0062"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0216",
+      "parent_gate_id": "ASC606-G003",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/enforceability/customary_business_practice_history",
+      "canonical_path": "asc606.step1.enforceability.mod_enforceability.customary_business_practice_history",
+      "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
+      "x_discovery_source": "CREDIT_OR_LEGAL_FILE",
+      "display_order": 219,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0063"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0217",
+      "parent_gate_id": "ASC606-G003",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/enforceability/legal_enforceability_disputed",
+      "canonical_path": "asc606.step1.enforceability.mod_enforceability.legal_enforceability_disputed",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "CREDIT_OR_LEGAL_FILE",
+      "display_order": 220,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0064"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0232",
+      "parent_gate_id": "ASC606-G009",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/modification_scope/remaining_obligations[]/context_integration_facts/customer_can_go_live_independently",
+      "canonical_path": "asc606.step2.context_distinctness.mod_context_integration_facts.customer_can_go_live_independently",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
+      "display_order": 235,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0108"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0233",
+      "parent_gate_id": "ASC606-G009",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/modification_scope/remaining_obligations[]/context_integration_facts/modifies_core_source_code_vs_config_only",
+      "canonical_path": "asc606.step2.context_distinctness.mod_context_integration_facts.modifies_core_source_code_vs_config_only",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
+      "display_order": 236,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0109"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0234",
+      "parent_gate_id": "ASC606-G009",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/modification_scope/remaining_obligations[]/context_integration_facts/single_combined_acceptance_milestone",
+      "canonical_path": "asc606.step2.context_distinctness.mod_context_integration_facts.single_combined_acceptance_milestone",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "CONTRACT_TEXT",
+      "display_order": 237,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0110"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0235",
+      "parent_gate_id": "ASC606-G009",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/modification_scope/remaining_obligations[]/context_integration_facts/third_party_partners_routinely_implement",
+      "canonical_path": "asc606.step2.context_distinctness.mod_context_integration_facts.third_party_partners_routinely_implement",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
+      "display_order": 238,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0111"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0236",
+      "parent_gate_id": "ASC606-G006",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/modification_scope/remaining_obligations[]/customer_can_benefit_with_readily_available_resources",
+      "canonical_path": "asc606.step2.distinctness.customer_can_benefit_with_readily_available_resources",
+      "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
+      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
+      "display_order": 239,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0112"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0238",
+      "parent_gate_id": "ASC606-G006",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/modification_scope/remaining_obligations[]/highly_interdependent_or_interrelated",
+      "canonical_path": "asc606.step2.distinctness.highly_interdependent_or_interrelated",
+      "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
+      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
+      "display_order": 241,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0114"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0241",
+      "parent_gate_id": "ASC606-G006",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/modification_scope/remaining_obligations[]/part_of_single_series_under_25_14b",
+      "canonical_path": "asc606.step2.distinctness.part_of_single_series_under_25_14b",
+      "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
+      "x_discovery_source": "CONTRACT_TEXT",
+      "display_order": 244,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0145"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0242",
+      "parent_gate_id": "ASC606-G007",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/modification_scope/remaining_obligations[]/readily_available_facts/certified_third_party_integrators_exist",
+      "canonical_path": "asc606.step2.readily_available.mod_readily_available_facts.certified_third_party_integrators_exist",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
+      "display_order": 245,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0180"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0243",
+      "parent_gate_id": "ASC606-G007",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/modification_scope/remaining_obligations[]/readily_available_facts/erp_standalone_sku_invoices_24m",
+      "canonical_path": "asc606.step2.readily_available.mod_readily_available_facts.erp_standalone_sku_invoices_24m",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "ERP_CATALOG_OR_BILLING",
+      "display_order": 246,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0181"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0244",
+      "parent_gate_id": "ASC606-G007",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/modification_scope/remaining_obligations[]/readily_available_facts/requires_proprietary_vendor_only_component",
+      "canonical_path": "asc606.step2.readily_available.mod_readily_available_facts.requires_proprietary_vendor_only_component",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
+      "display_order": 247,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0182"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0245",
+      "parent_gate_id": "ASC606-G007",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/modification_scope/remaining_obligations[]/readily_available_facts/uses_open_standard_interfaces",
+      "canonical_path": "asc606.step2.readily_available.mod_readily_available_facts.uses_open_standard_interfaces",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
+      "display_order": 248,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0183"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0246",
+      "parent_gate_id": "ASC606-G006",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/modification_scope/remaining_obligations[]/requires_significant_integration_service",
+      "canonical_path": "asc606.step2.distinctness.requires_significant_integration_service",
+      "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
+      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
+      "display_order": 249,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0184"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0247",
+      "parent_gate_id": "ASC606-G006",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/modification_scope/remaining_obligations[]/significantly_modifies_or_customizes_existing_items",
+      "canonical_path": "asc606.step2.distinctness.significantly_modifies_or_customizes_existing_items",
+      "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
+      "x_discovery_source": "ENGINEERING_OR_OPS_INQUIRY",
+      "display_order": 250,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0188"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0248",
+      "parent_gate_id": "ASC606-G006",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/modification_scope/remaining_obligations[]/sold_standalone_in_catalog",
+      "canonical_path": "asc606.step2.distinctness.sold_standalone_in_catalog",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "ERP_CATALOG_OR_BILLING",
+      "display_order": 251,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0189"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0249",
+      "parent_gate_id": "ASC606-G012",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/pricing/concession_history_facts/avg_concession_pct_of_invoice",
+      "canonical_path": "asc606.step3.concession_history.mod_concession_history_facts.avg_concession_pct_of_invoice",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "ERP_CATALOG_OR_BILLING",
+      "display_order": 252,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0078"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0250",
+      "parent_gate_id": "ASC606-G012",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/pricing/concession_history_facts/credit_memos_stem_solely_from_quality_defects",
+      "canonical_path": "asc606.step3.concession_history.mod_concession_history_facts.credit_memos_stem_solely_from_quality_defects",
+      "x_epistemic_tier": "TIER_2_QUASI_SUBJECTIVE",
+      "x_discovery_source": "ERP_CATALOG_OR_BILLING",
+      "display_order": 253,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0079"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0251",
+      "parent_gate_id": "ASC606-G012",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/pricing/concession_history_facts/erp_segment_credit_memo_count_24m",
+      "canonical_path": "asc606.step3.concession_history.mod_concession_history_facts.erp_segment_credit_memo_count_24m",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "ERP_CATALOG_OR_BILLING",
+      "display_order": 254,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0080"
+      ]
+    },
+    {
+      "node_id": "ASC606-L0252",
+      "parent_gate_id": "ASC606-G012",
+      "schema_file": "asc606_mod_primitives.schema.json",
+      "json_path": "/facts/pricing/concession_history_facts/erp_segment_invoice_count_24m",
+      "canonical_path": "asc606.step3.concession_history.mod_concession_history_facts.erp_segment_invoice_count_24m",
+      "x_epistemic_tier": "TIER_1_OBJECTIVE",
+      "x_discovery_source": "ERP_CATALOG_OR_BILLING",
+      "display_order": 255,
+      "status": "DEPRECATED",
+      "superseded_by": [
+        "ASC606-L0081"
+      ]
     }
   ]
 }

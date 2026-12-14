@@ -40,8 +40,8 @@ Every accounting standard lives in an isolated namespace with permanent, never-r
                                │  HandoffEnvelope    │
              ┌─────────────────▼──┐  (cycle-guarded) ┌▼─────────────────┐
              │  rego/usgaap/asc606│◄────────────────►│  rego/usgaap/    │
-             │  320 nodes / 259 L │   federation/    │  asc842/         │
-             │  dist/asc606-bundle│   orchestrator   │  200 nodes/174 L │
+             │  298 nodes / 237 L │   federation/    │  asc842/         │
+             │  dist/asc606-bundle│   orchestrator   │  180 nodes/154 L │
              └────────────────────┘                  │  dist/asc842-    │
                                                      │  bundle/         │
                                                      └──────────────────┘
@@ -66,6 +66,11 @@ Every accounting standard lives in an isolated namespace with permanent, never-r
 
 ### Immutable Node Indices (`metadata/*_node_index.json`)
 - Validated against `schemas/node_index.schema.json`; every active schema leaf carries a matching `x-node-id`, `x-epistemic-tier`, and `x-discovery-source`.
+- **Canonical Concept-Per-Leaf Invariant (`alias_paths` & Anti-Duplication Guard):**
+  - Within a topic namespace, each distinct accounting primitive MUST have **exactly one** `ACTIVE` canonical leaf `node_id` anchored in its primary schema (`asc606_contract_core.schema.json` or `asc842_lease_core.schema.json`). Never define the same semantic fact at two paths inside the same core schema.
+  - When a standalone overlay schema (`asc606_mod_primitives.schema.json` or `asc842_mod_primitives.schema.json`) re-exposes an existing primitive so callers can validate overlay payloads without bloating the core schema, the overlay property MUST reuse the canonical `x-node-id` (with identical `x-epistemic-tier` and `x-discovery-source`) rather than minting a duplicate `Lxxxx` ID.
+  - `scripts/mint_node_ids.py` automatically aggregates secondary overlay bindings onto the canonical leaf's `alias_paths[]` array (`alias_schema_paths[]` in `tree_manifest.json`), preserves any previously minted duplicate IDs as `status: "DEPRECATED"` with `superseded_by` redirects (never deleting or reusing IDs), and **fails fast** if two `ACTIVE` leaves share a property name (outside the explicitly whitelisted generic array metadata keys `description` and `item_id`).
+  - Active leaf `display_label`s in `metadata/*_descriptions.json` must also remain unique within each topic (enforced by automated tests) so tree explorers never surface ambiguous or seemingly duplicated inputs.
 - **Gate-Level `contagion_specs`:** Portfolio-level cohort cliffs are declared solely on `GATE` nodes as a standardized `contagion_specs` array (each entry carries `authority_pointer`, `mechanism`, `cohort_key_path`, `action_delta_leaf_id`, optional trailing numerator/denominator leaf IDs, `policy_threshold_key`, `rolling_window_months`, and `escape_hatch_leaf_ids`):
   - **ASC 606 (3 cliffs):** `ASC606-G012` (`ASC 606-10-32-6`), `ASC606-G014` (`ASC 606-10-32-32`), `ASC606-G021` (`ASC 606-10-55-85`) — all `ROLLING_RATIO_CLIFF`.
   - **ASC 842 (4 asset-class cliffs on `shared_context.cohorts.asset_class_id`):**
@@ -85,8 +90,8 @@ Every accounting standard lives in an isolated namespace with permanent, never-r
    - `compile_proof()` and `compile_federated_proof()` emit canonical SHA-256 `ProofCertificate` artifacts (`schemas/proof_certificate.schema.json`) with complete derivation DAGs and zero unaccounted nodes.
    - `verify_proof()` and `verify_federated_proof()` independently replay OPA + `Decimal` math to detect any input, policy, or cross-graph handoff tampering.
 2. **Three Strictly Isolated WASM Bundles (`dist/`, gitignored):**
-   - `dist/asc606-bundle/`: `policy.wasm` (`data/` + `rego/usgaap/asc606/`), clean `data.json`, `tree_manifest.json` (`320` `ASC606-*` nodes, `319` edges, `5` KB cards, `0` `ASC842-*` IDs), and SHA-256 `bundle_meta.json`.
-   - `dist/asc842-bundle/`: `policy.wasm` (`data/` + `rego/usgaap/asc842/`, entrypoints `usgaap/asc842/pipeline/decision` and `usgaap/asc842/pipeline/proof_trace`), clean `data.json`, `tree_manifest.json` (`200` `ASC842-*` nodes, `199` edges, `6` KB cards, `0` `ASC606-*` IDs), and SHA-256 `bundle_meta.json`.
+   - `dist/asc606-bundle/`: `policy.wasm` (`data/` + `rego/usgaap/asc606/`), clean `data.json`, `tree_manifest.json` (`298` `ASC606-*` active nodes, `297` edges, `237` canonical leaves, `22` deprecated redirects, `5` KB cards, `0` `ASC842-*` IDs), and SHA-256 `bundle_meta.json`.
+   - `dist/asc842-bundle/`: `policy.wasm` (`data/` + `rego/usgaap/asc842/`, entrypoints `usgaap/asc842/pipeline/decision` and `usgaap/asc842/pipeline/proof_trace`), clean `data.json`, `tree_manifest.json` (`180` `ASC842-*` active nodes, `179` edges, `154` canonical leaves, `20` deprecated redirects, `6` KB cards, `0` `ASC606-*` IDs), and SHA-256 `bundle_meta.json`.
    - `dist/meta-router-bundle/`: Lightweight `policy.wasm` (`rego/usgaap/meta/precedence.rego` only, empty `data.json`, and `bundle_meta.json`).
 
 ---

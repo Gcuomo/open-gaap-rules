@@ -61,8 +61,8 @@ def test_gate_logic_live_rego_parity_across_all_conformance_examples(
 @pytest.mark.parametrize(
     ("topic", "expected_active_nodes", "expected_gates"),
     [
-        ("asc606", 320, 29),
-        ("asc842", 200, 9),
+        ("asc606", 298, 29),
+        ("asc842", 180, 9),
     ],
 )
 def test_pointer_blind_descriptions_active_node_parity_and_zero_ip_violations(
@@ -100,8 +100,8 @@ def test_pointer_blind_descriptions_active_node_parity_and_zero_ip_violations(
 @pytest.mark.parametrize(
     ("topic", "expected_nodes", "expected_gates"),
     [
-        ("asc606", 320, 29),
-        ("asc842", 200, 9),
+        ("asc606", 298, 29),
+        ("asc842", 180, 9),
     ],
 )
 def test_tree_manifest_embeds_descriptions_and_gate_decision_logic(

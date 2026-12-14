@@ -641,10 +641,19 @@ def build_tree_manifest(*, topic: str = "asc606") -> dict[str, Any]:
     active_leaves = [
         rec for rec in node_index.get("leaves", []) if rec.get("status") == "ACTIVE"
     ]
-    if len(active_leaves) != len(schema_leaves):
+    indexed_schema_keys = {
+        (str(rec["schema_file"]), str(rec["json_path"])) for rec in active_leaves
+    } | {
+        (str(alias["schema_file"]), str(alias["json_path"]))
+        for rec in active_leaves
+        for alias in rec.get("alias_paths", [])
+    }
+    if indexed_schema_keys != set(schema_leaf_by_key.keys()):
+        missing_in_index = sorted(set(schema_leaf_by_key.keys()) - indexed_schema_keys)
+        extra_in_index = sorted(indexed_schema_keys - set(schema_leaf_by_key.keys()))
         raise ValueError(
-            f"Node index leaf count ({len(active_leaves)}) does not match schema leaf count "
-            f"({len(schema_leaves)}) for topic '{cfg['topic']}'. "
+            f"Node index schema-path parity mismatch for topic '{cfg['topic']}': "
+            f"missing_in_index={missing_in_index[:5]}, extra_in_index={extra_in_index[:5]}. "
             f"Re-run scripts/mint_node_ids.py --topic {cfg['topic']}."
         )
 
@@ -667,36 +676,49 @@ def build_tree_manifest(*, topic: str = "asc606") -> dict[str, Any]:
                 f"schema has {schema_leaf.node_id!r}, registry has {nid!r}."
             )
 
+        alias_schema_paths: list[str] = []
+        for alias in rec.get("alias_paths", []):
+            asf = str(alias["schema_file"])
+            ajp = str(alias["json_path"])
+            alias_leaf = schema_leaf_by_key.get((asf, ajp))
+            if alias_leaf is None or alias_leaf.node_id != nid:
+                raise ValueError(
+                    f"Mismatched alias x-node-id on {asf}#{ajp}: "
+                    f"expected {nid!r}, got {getattr(alias_leaf, 'node_id', None)!r}."
+                )
+            alias_schema_paths.append(f"{asf}#{ajp}")
+
         gate_node = node_by_id[parent_gate_id]
         vtype, enum_vals = _extract_schema_type_and_enum(
             schema_docs[schema_file], json_path
         )
         value_schema = _derive_value_schema(schema_leaf.property_name, vtype, enum_vals)
         display_label, predicate_label, desc_obj = _desc_fields(nid)
-        _add_node(
-            {
-                "id": nid,
-                "canonical_path": str(rec["canonical_path"]),
-                "node_type": "LEAF",
-                "label": human_label(schema_leaf.property_name),
-                "display_label": display_label,
-                "predicate_label": predicate_label,
-                "description": desc_obj,
-                "display_order": int(rec["display_order"]),
-                "status": str(rec["status"]),
-                "superseded_by": list(rec.get("superseded_by", [])),
-                "rego_package": gate_node["rego_package"],
-                "bare_asc_pointers": list(gate_node["bare_asc_pointers"]),
-                "x_epistemic_tier": str(rec["x_epistemic_tier"]),
-                "x_discovery_source": str(rec["x_discovery_source"]),
-                "json_schema_path": f"{schema_file}#{json_path}",
-                "value_type": vtype or schema_leaf.value_kind,
-                "enum_values": enum_vals,
-                "value_schema": value_schema,
-                "policy_threshold_keys": list(gate_node["policy_threshold_keys"]),
-                "linked_example_ids": list(gate_node["linked_example_ids"]),
-            }
-        )
+        leaf_payload: dict[str, Any] = {
+            "id": nid,
+            "canonical_path": str(rec["canonical_path"]),
+            "node_type": "LEAF",
+            "label": human_label(schema_leaf.property_name),
+            "display_label": display_label,
+            "predicate_label": predicate_label,
+            "description": desc_obj,
+            "display_order": int(rec["display_order"]),
+            "status": str(rec["status"]),
+            "superseded_by": list(rec.get("superseded_by", [])),
+            "rego_package": gate_node["rego_package"],
+            "bare_asc_pointers": list(gate_node["bare_asc_pointers"]),
+            "x_epistemic_tier": str(rec["x_epistemic_tier"]),
+            "x_discovery_source": str(rec["x_discovery_source"]),
+            "json_schema_path": f"{schema_file}#{json_path}",
+            "value_type": vtype or schema_leaf.value_kind,
+            "enum_values": enum_vals,
+            "value_schema": value_schema,
+            "policy_threshold_keys": list(gate_node["policy_threshold_keys"]),
+            "linked_example_ids": list(gate_node["linked_example_ids"]),
+        }
+        if alias_schema_paths:
+            leaf_payload["alias_schema_paths"] = alias_schema_paths
+        _add_node(leaf_payload)
         edges.append(
             {
                 "source": parent_gate_id,

@@ -54,6 +54,9 @@ from open_gaap_rules.verifiers.irac_verifier import GATE_ALLOWED_VERDICTS
 NODE_INDEX_SCHEMA_VERSION = "1.0.0"
 NAMESPACE = "ASC606"
 
+# Generic array-item structural keys legitimately reused in distinct object collections
+ALLOWED_SHARED_GENERIC_KEYS: frozenset[str] = frozenset({"description", "item_id"})
+
 
 def _format_id(kind: str, seq: int, namespace: str = NAMESPACE) -> str:
     width = 4 if kind == "L" else 3
@@ -319,6 +322,7 @@ def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, 
     # ------------------------------------------------------------------
     schema_docs: dict[Path, dict[str, Any]] = {}
     new_leaves: list[dict[str, Any]] = []
+    active_leaves_by_id: dict[str, dict[str, Any]] = {}
     active_leaf_ids: set[str] = set()
     used_leaf_paths: set[str] = set(id_by_canonical_path.keys())
     leaf_display_counter = 1
@@ -340,6 +344,33 @@ def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, 
         leaf_tuples.sort(key=lambda item: item[0])
 
         for json_path, prop_name, prop_dict in leaf_tuples:
+            tier = prop_dict.get("x-epistemic-tier")
+            source = prop_dict.get("x-discovery-source")
+            if not tier or not source:
+                raise ValueError(
+                    f"Leaf {sp.name}#{json_path} is missing x-epistemic-tier or x-discovery-source."
+                )
+
+            existing_schema_id = prop_dict.get("x-node-id")
+            if isinstance(existing_schema_id, str) and existing_schema_id.strip():
+                candidate_id = existing_schema_id.strip()
+                if candidate_id in active_leaves_by_id:
+                    # Secondary overlay alias bound to an existing canonical leaf ID
+                    canonical_rec = active_leaves_by_id[candidate_id]
+                    if (
+                        canonical_rec["x_epistemic_tier"] != tier
+                        or canonical_rec["x_discovery_source"] != source
+                    ):
+                        raise ValueError(
+                            f"Alias leaf {sp.name}#{json_path} for {candidate_id} has mismatched "
+                            f"epistemic tier/discovery source ({tier}/{source} vs "
+                            f"{canonical_rec['x_epistemic_tier']}/{canonical_rec['x_discovery_source']})."
+                        )
+                    canonical_rec.setdefault("alias_paths", []).append(
+                        {"schema_file": sp.name, "json_path": json_path}
+                    )
+                    continue
+
             gate_path = (
                 route_asc842_leaf_to_gate_path(json_path, schema_name=sp.name)
                 if topic_norm == "asc842"
@@ -355,7 +386,6 @@ def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, 
             )
             used_leaf_paths.add(canonical_path)
 
-            existing_schema_id = prop_dict.get("x-node-id")
             existing_reg_rec = existing_leaves_by_key.get((sp.name, json_path))
 
             if isinstance(existing_schema_id, str) and existing_schema_id.strip():
@@ -379,36 +409,45 @@ def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, 
                 prop_dict["x-node-id"] = leaf_id
                 minted_new_leaves += 1
 
-            # Keep x-node-id positioned cleanly right alongside x-epistemic-tier / x-discovery-source
-            tier = prop_dict.get("x-epistemic-tier")
-            source = prop_dict.get("x-discovery-source")
-            if not tier or not source:
-                raise ValueError(
-                    f"Leaf {sp.name}#{json_path} is missing x-epistemic-tier or x-discovery-source."
-                )
-
-            new_leaves.append(
-                {
-                    "node_id": leaf_id,
-                    "parent_gate_id": parent_gate_id,
-                    "schema_file": sp.name,
-                    "json_path": json_path,
-                    "canonical_path": canonical_path,
-                    "x_epistemic_tier": tier,
-                    "x_discovery_source": source,
-                    "display_order": leaf_display_counter,
-                    "status": "ACTIVE",
-                    "superseded_by": superseded_by,
-                }
-            )
+            rec = {
+                "node_id": leaf_id,
+                "parent_gate_id": parent_gate_id,
+                "schema_file": sp.name,
+                "json_path": json_path,
+                "canonical_path": canonical_path,
+                "x_epistemic_tier": tier,
+                "x_discovery_source": source,
+                "display_order": leaf_display_counter,
+                "status": "ACTIVE",
+                "superseded_by": superseded_by,
+            }
+            new_leaves.append(rec)
+            active_leaves_by_id[leaf_id] = rec
             leaf_display_counter += 1
             active_leaf_ids.add(leaf_id)
+
+    # Anti-duplication guard: enforce one canonical ACTIVE leaf per semantic fact
+    seen_prop_names: dict[str, dict[str, Any]] = {}
+    for rec in new_leaves:
+        prop_name = str(rec["json_path"]).split("/")[-1]
+        if prop_name in ALLOWED_SHARED_GENERIC_KEYS:
+            continue
+        if prop_name in seen_prop_names:
+            other = seen_prop_names[prop_name]
+            raise ValueError(
+                f"Duplicate active leaf property '{prop_name}' in {namespace}: "
+                f"{other['node_id']} ({other['schema_file']}#{other['json_path']}) and "
+                f"{rec['node_id']} ({rec['schema_file']}#{rec['json_path']}). "
+                "Reuse the canonical x-node-id via alias_paths or remove the duplicate schema field."
+            )
+        seen_prop_names[prop_name] = rec
 
     # Preserve any previously deprecated leaf records untouched
     for prev_id, prev_rec in existing_leaves_by_id.items():
         if prev_id not in active_leaf_ids:
             preserved = dict(prev_rec)
             preserved["status"] = "DEPRECATED"
+            preserved.pop("alias_paths", None)
             new_leaves.append(preserved)
 
     registry = {

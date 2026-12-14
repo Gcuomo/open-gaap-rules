@@ -7,25 +7,42 @@
       "gate_id": "ASC842-G001",
       "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
       "scope": "CONTRACT",
-      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "applicable_entrypoints": [
+        "asc842_pipeline",
+        "federated_asc842"
+      ],
       "pass2_override": {
         "handoff_id": "ASC842-H001",
         "judgment_slot": "asc842_scope_id",
-        "valid_verdicts": ["CONTAINS_LEASE", "NO_LEASE", "OUT_OF_SCOPE"]
+        "valid_verdicts": [
+          "CONTAINS_LEASE",
+          "NO_LEASE",
+          "OUT_OF_SCOPE"
+        ]
       },
       "branches": [
         {
           "branch_id": "g001_scope_excluded",
           "label": "Excluded non-lease asset class",
           "verdict": "OUT_OF_SCOPE",
-          "when": { "op": "LEAF", "leaf_id": "ASC842-L0047", "comparator": "EQ", "value": "YES" }
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC842-L0047",
+            "comparator": "EQ",
+            "value": "YES"
+          }
         },
         {
           "branch_id": "g001_scope_exclusion_unclear",
           "label": "Scope exclusion unclear",
           "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
           "emitted_handoff_id": "ASC842-H001",
-          "when": { "op": "LEAF", "leaf_id": "ASC842-L0047", "comparator": "EQ", "value": "UNCLEAR" }
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC842-L0047",
+            "comparator": "EQ",
+            "value": "UNCLEAR"
+          }
         },
         {
           "branch_id": "g001_common_control_no_written_terms",
@@ -34,10 +51,30 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "SHARED_CONTEXT", "path": "shared_context.entity.entity_is_pbe", "comparator": "EQ", "value": "NO" },
-              { "op": "SHARED_CONTEXT", "path": "shared_context.transaction.entities_under_common_control", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0042", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0049", "comparator": "EQ", "value": "NO" }
+              {
+                "op": "SHARED_CONTEXT",
+                "path": "shared_context.entity.entity_is_pbe",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "SHARED_CONTEXT",
+                "path": "shared_context.transaction.entities_under_common_control",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0042",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0049",
+                "comparator": "EQ",
+                "value": "NO"
+              }
             ]
           }
         },
@@ -49,10 +86,30 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "SHARED_CONTEXT", "path": "shared_context.entity.entity_is_pbe", "comparator": "EQ", "value": "NO" },
-              { "op": "SHARED_CONTEXT", "path": "shared_context.transaction.entities_under_common_control", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0042", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0049", "comparator": "EQ", "value": "UNCLEAR" }
+              {
+                "op": "SHARED_CONTEXT",
+                "path": "shared_context.entity.entity_is_pbe",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "SHARED_CONTEXT",
+                "path": "shared_context.transaction.entities_under_common_control",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0042",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0049",
+                "comparator": "EQ",
+                "value": "UNCLEAR"
+              }
             ]
           }
         },
@@ -60,7 +117,12 @@
           "branch_id": "g001_no_identified_asset",
           "label": "Asset not explicitly or implicitly specified",
           "verdict": "NO_LEASE",
-          "when": { "op": "LEAF", "leaf_id": "ASC842-L0040", "comparator": "EQ", "value": "NO" }
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC842-L0040",
+            "comparator": "EQ",
+            "value": "NO"
+          }
         },
         {
           "branch_id": "g001_substantive_substitution",
@@ -69,10 +131,28 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0048", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0043", "comparator": "EXISTS" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0044", "comparator": "EXISTS" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0043", "comparator": "GT", "compare_leaf_id": "ASC842-L0044" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0048",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0043",
+                "comparator": "EXISTS"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0044",
+                "comparator": "EXISTS"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0043",
+                "comparator": "GT",
+                "compare_leaf_id": "ASC842-L0044"
+              }
             ]
           }
         },
@@ -80,13 +160,23 @@
           "branch_id": "g001_no_economic_benefits",
           "label": "Customer lacks right to substantially all economic benefits",
           "verdict": "NO_LEASE",
-          "when": { "op": "LEAF", "leaf_id": "ASC842-L0046", "comparator": "EQ", "value": "NO" }
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC842-L0046",
+            "comparator": "EQ",
+            "value": "NO"
+          }
         },
         {
           "branch_id": "g001_no_direct_use",
           "label": "Customer lacks right to direct use",
           "verdict": "NO_LEASE",
-          "when": { "op": "LEAF", "leaf_id": "ASC842-L0045", "comparator": "EQ", "value": "NO" }
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC842-L0045",
+            "comparator": "EQ",
+            "value": "NO"
+          }
         },
         {
           "branch_id": "g001_contains_lease",
@@ -95,33 +185,84 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0047", "comparator": "EQ", "value": "NO" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0040", "comparator": "EQ", "value": "YES" },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0047",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0040",
+                "comparator": "EQ",
+                "value": "YES"
+              },
               {
                 "op": "ANY_OF",
                 "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0048", "comparator": "EQ", "value": "NO" },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0048",
+                    "comparator": "EQ",
+                    "value": "NO"
+                  },
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0048", "comparator": "EQ", "value": "YES" },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0043", "comparator": "EXISTS" },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0044", "comparator": "EXISTS" },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0043", "comparator": "LTE", "compare_leaf_id": "ASC842-L0044" }
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0048",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0043",
+                        "comparator": "EXISTS"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0044",
+                        "comparator": "EXISTS"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0043",
+                        "comparator": "LTE",
+                        "compare_leaf_id": "ASC842-L0044"
+                      }
                     ]
                   },
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0048", "comparator": "EQ", "value": "YES" },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0041", "comparator": "EQ", "value": "YES" },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0048",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0041",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      },
                       {
                         "op": "NOT",
                         "operand": {
                           "op": "ALL_OF",
                           "operands": [
-                            { "op": "LEAF", "leaf_id": "ASC842-L0043", "comparator": "EXISTS" },
-                            { "op": "LEAF", "leaf_id": "ASC842-L0044", "comparator": "EXISTS" }
+                            {
+                              "op": "LEAF",
+                              "leaf_id": "ASC842-L0043",
+                              "comparator": "EXISTS"
+                            },
+                            {
+                              "op": "LEAF",
+                              "leaf_id": "ASC842-L0044",
+                              "comparator": "EXISTS"
+                            }
                           ]
                         }
                       }
@@ -129,8 +270,18 @@
                   }
                 ]
               },
-              { "op": "LEAF", "leaf_id": "ASC842-L0046", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0045", "comparator": "EQ", "value": "YES" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0046",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0045",
+                "comparator": "EQ",
+                "value": "YES"
+              }
             ]
           }
         },
@@ -139,7 +290,9 @@
           "label": "Scope or lease identification facts incomplete",
           "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
           "emitted_handoff_id": "ASC842-H001",
-          "when": { "op": "ELSE" }
+          "when": {
+            "op": "ELSE"
+          }
         }
       ]
     },
@@ -147,11 +300,17 @@
       "gate_id": "ASC842-G002",
       "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
       "scope": "CONTRACT",
-      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "applicable_entrypoints": [
+        "asc842_pipeline",
+        "federated_asc842"
+      ],
       "pass2_override": {
         "handoff_id": "ASC842-H002",
         "judgment_slot": "asc842_components",
-        "valid_verdicts": ["SEPARATE_AND_ALLOCATE", "COMBINE_LEASE_AND_NONLEASE"]
+        "valid_verdicts": [
+          "SEPARATE_AND_ALLOCATE",
+          "COMBINE_LEASE_AND_NONLEASE"
+        ]
       },
       "branches": [
         {
@@ -161,12 +320,45 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0105", "comparator": "EQ", "value": "YES" },
-              { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC842-L0106", "comparator": "EQ", "value": "YES" } },
-              { "op": "LEAF", "leaf_id": "ASC842-L0114", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0118", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0115", "comparator": "EQ", "value": "YES" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "EQ",
+                "value": "LESSOR"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0105",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "NOT",
+                "operand": {
+                  "op": "LEAF",
+                  "leaf_id": "ASC842-L0106",
+                  "comparator": "EQ",
+                  "value": "YES"
+                }
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0114",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0118",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0115",
+                "comparator": "EQ",
+                "value": "YES"
+              }
             ]
           }
         },
@@ -177,12 +369,45 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0105", "comparator": "EQ", "value": "YES" },
-              { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC842-L0106", "comparator": "EQ", "value": "YES" } },
-              { "op": "LEAF", "leaf_id": "ASC842-L0114", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0118", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0115", "comparator": "EQ", "value": "NO" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "EQ",
+                "value": "LESSOR"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0105",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "NOT",
+                "operand": {
+                  "op": "LEAF",
+                  "leaf_id": "ASC842-L0106",
+                  "comparator": "EQ",
+                  "value": "YES"
+                }
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0114",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0118",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0115",
+                "comparator": "EQ",
+                "value": "NO"
+              }
             ]
           }
         },
@@ -194,11 +419,39 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0105", "comparator": "EQ", "value": "YES" },
-              { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC842-L0106", "comparator": "EQ", "value": "YES" } },
-              { "op": "LEAF", "leaf_id": "ASC842-L0114", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0118", "comparator": "EQ", "value": "YES" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "EQ",
+                "value": "LESSOR"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0105",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "NOT",
+                "operand": {
+                  "op": "LEAF",
+                  "leaf_id": "ASC842-L0106",
+                  "comparator": "EQ",
+                  "value": "YES"
+                }
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0114",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0118",
+                "comparator": "EQ",
+                "value": "YES"
+              }
             ]
           }
         },
@@ -209,9 +462,26 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0110", "comparator": "EQ", "value": "LEASE", "quantifier": "ANY" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0110", "comparator": "EQ", "value": "NON_LEASE_ASC606", "quantifier": "ANY" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "EQ",
+                "value": "LESSOR"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0110",
+                "comparator": "EQ",
+                "value": "LEASE",
+                "quantifier": "ANY"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0110",
+                "comparator": "EQ",
+                "value": "NON_LEASE_ASC606",
+                "quantifier": "ANY"
+              }
             ]
           }
         },
@@ -222,8 +492,18 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "NE", "value": "LESSOR" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0020", "comparator": "EQ", "value": "YES" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "NE",
+                "value": "LESSOR"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0020",
+                "comparator": "EQ",
+                "value": "YES"
+              }
             ]
           }
         },
@@ -235,8 +515,18 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "NE", "value": "LESSOR" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0020", "comparator": "EQ", "value": "UNCLEAR" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "NE",
+                "value": "LESSOR"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0020",
+                "comparator": "EQ",
+                "value": "UNCLEAR"
+              }
             ]
           }
         },
@@ -247,8 +537,18 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0025", "comparator": "GT", "value": 0 },
-              { "op": "LEAF", "leaf_id": "ASC842-L0023", "comparator": "GT", "value": 0 }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0025",
+                "comparator": "GT",
+                "value": 0
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0023",
+                "comparator": "GT",
+                "value": 0
+              }
             ]
           }
         },
@@ -260,8 +560,21 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0025", "comparator": "GT", "value": 0 },
-              { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC842-L0023", "comparator": "GT", "value": 0 } }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0025",
+                "comparator": "GT",
+                "value": 0
+              },
+              {
+                "op": "NOT",
+                "operand": {
+                  "op": "LEAF",
+                  "leaf_id": "ASC842-L0023",
+                  "comparator": "GT",
+                  "value": 0
+                }
+              }
             ]
           }
         },
@@ -269,7 +582,9 @@
           "branch_id": "g002_single_lease_component",
           "label": "Single lease component with no separate nonlease allocation required",
           "verdict": "SINGLE_LEASE_COMPONENT",
-          "when": { "op": "ELSE" }
+          "when": {
+            "op": "ELSE"
+          }
         }
       ]
     },
@@ -277,7 +592,10 @@
       "gate_id": "ASC842-G003",
       "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
       "scope": "CONTRACT",
-      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "applicable_entrypoints": [
+        "asc842_pipeline",
+        "federated_asc842"
+      ],
       "pass2_override": {
         "handoff_id": "ASC842-H003",
         "judgment_slot": "asc842_lease_term",
@@ -299,22 +617,51 @@
               {
                 "op": "ALL_OF",
                 "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0068", "comparator": "GT", "value": 0 },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0069", "comparator": "EQ", "value": "UNCLEAR" }
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0068",
+                    "comparator": "GT",
+                    "value": 0
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0069",
+                    "comparator": "EQ",
+                    "value": "UNCLEAR"
+                  }
                 ]
               },
               {
                 "op": "ALL_OF",
                 "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0070", "comparator": "EXISTS" },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0071", "comparator": "EQ", "value": "UNCLEAR" }
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0070",
+                    "comparator": "EXISTS"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0071",
+                    "comparator": "EQ",
+                    "value": "UNCLEAR"
+                  }
                 ]
               },
               {
                 "op": "ALL_OF",
                 "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "UNCLEAR" }
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0064",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0065",
+                    "comparator": "EQ",
+                    "value": "UNCLEAR"
+                  }
                 ]
               }
             ]
@@ -327,7 +674,12 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0052", "comparator": "EQ", "value": "YES" },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0052",
+                "comparator": "EQ",
+                "value": "YES"
+              },
               {
                 "op": "CALC_VS_POLICY",
                 "leaf_id": "ASC842-L0003",
@@ -339,8 +691,18 @@
                 "operand": {
                   "op": "ALL_OF",
                   "operands": [
-                    { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
-                    { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                    {
+                      "op": "LEAF",
+                      "leaf_id": "ASC842-L0064",
+                      "comparator": "EQ",
+                      "value": "YES"
+                    },
+                    {
+                      "op": "LEAF",
+                      "leaf_id": "ASC842-L0065",
+                      "comparator": "EQ",
+                      "value": "YES"
+                    }
                   ]
                 }
               }
@@ -360,19 +722,46 @@
                 {
                   "op": "ALL_OF",
                   "operands": [
-                    { "op": "LEAF", "leaf_id": "ASC842-L0066", "comparator": "EQ", "value": "YES" },
-                    { "op": "LEAF", "leaf_id": "ASC842-L0055", "comparator": "EXISTS" }
+                    {
+                      "op": "LEAF",
+                      "leaf_id": "ASC842-L0066",
+                      "comparator": "EQ",
+                      "value": "YES"
+                    },
+                    {
+                      "op": "LEAF",
+                      "leaf_id": "ASC842-L0055",
+                      "comparator": "EXISTS"
+                    }
                   ]
                 },
                 {
                   "op": "ALL_OF",
                   "operands": [
-                    { "op": "SHARED_CONTEXT", "path": "shared_context.entity.entity_is_pbe", "comparator": "EQ", "value": "NO" },
-                    { "op": "LEAF", "leaf_id": "ASC842-L0051", "comparator": "EQ", "value": "YES" },
-                    { "op": "LEAF", "leaf_id": "ASC842-L0073", "comparator": "EXISTS" }
+                    {
+                      "op": "SHARED_CONTEXT",
+                      "path": "shared_context.entity.entity_is_pbe",
+                      "comparator": "EQ",
+                      "value": "NO"
+                    },
+                    {
+                      "op": "LEAF",
+                      "leaf_id": "ASC842-L0051",
+                      "comparator": "EQ",
+                      "value": "YES"
+                    },
+                    {
+                      "op": "LEAF",
+                      "leaf_id": "ASC842-L0073",
+                      "comparator": "EXISTS"
+                    }
                   ]
                 },
-                { "op": "LEAF", "leaf_id": "ASC842-L0050", "comparator": "EXISTS" }
+                {
+                  "op": "LEAF",
+                  "leaf_id": "ASC842-L0050",
+                  "comparator": "EXISTS"
+                }
               ]
             }
           }
@@ -381,7 +770,9 @@
           "branch_id": "g003_term_and_rate_determined",
           "label": "Effective lease term and discount rate deterministically resolved",
           "verdict": "TERM_AND_RATE_DETERMINED",
-          "when": { "op": "ELSE" }
+          "when": {
+            "op": "ELSE"
+          }
         }
       ]
     },
@@ -389,7 +780,10 @@
       "gate_id": "ASC842-G004",
       "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
       "scope": "CONTRACT",
-      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "applicable_entrypoints": [
+        "asc842_pipeline",
+        "federated_asc842"
+      ],
       "pass2_override": {
         "handoff_id": "ASC842-H004",
         "judgment_slot": "asc842_classification",
@@ -408,18 +802,47 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0107", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0085", "comparator": "IS_TRUTHY" },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "EQ",
+                "value": "LESSOR"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0107",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0085",
+                "comparator": "IS_TRUTHY"
+              },
               {
                 "op": "ANY_OF",
                 "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0017",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0064",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0065",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      }
                     ]
                   },
                   {
@@ -458,14 +881,24 @@
                                 "comparator": "GTE",
                                 "policy_key": "asc842.substantially_all_fair_value_min_pct"
                               },
-                              { "op": "LEAF", "leaf_id": "ASC842-L0108", "comparator": "EQ", "value": "YES" }
+                              {
+                                "op": "LEAF",
+                                "leaf_id": "ASC842-L0108",
+                                "comparator": "EQ",
+                                "value": "YES"
+                              }
                             ]
                           }
                         ]
                       }
                     ]
                   },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0009", "comparator": "GTE", "value": 1 }
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0009",
+                    "comparator": "GTE",
+                    "value": 1
+                  }
                 ]
               }
             ]
@@ -478,17 +911,42 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "NE", "value": "UNCLEAR" },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "EQ",
+                "value": "LESSOR"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0017",
+                "comparator": "NE",
+                "value": "UNCLEAR"
+              },
               {
                 "op": "ANY_OF",
                 "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0017",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0064",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0065",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      }
                     ]
                   },
                   {
@@ -522,7 +980,12 @@
                       }
                     ]
                   },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0009", "comparator": "GTE", "value": 1 }
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0009",
+                    "comparator": "GTE",
+                    "value": 1
+                  }
                 ]
               }
             ]
@@ -535,8 +998,18 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "NE", "value": "UNCLEAR" },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "EQ",
+                "value": "LESSOR"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0017",
+                "comparator": "NE",
+                "value": "UNCLEAR"
+              },
               {
                 "op": "NOT",
                 "operand": {
@@ -552,7 +1025,12 @@
                 "comparator": "GTE",
                 "policy_key": "asc842.substantially_all_fair_value_min_pct"
               },
-              { "op": "LEAF", "leaf_id": "ASC842-L0108", "comparator": "EQ", "value": "YES" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0108",
+                "comparator": "EQ",
+                "value": "YES"
+              }
             ]
           }
         },
@@ -563,8 +1041,18 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "NE", "value": "UNCLEAR" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "EQ",
+                "value": "LESSOR"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0017",
+                "comparator": "NE",
+                "value": "UNCLEAR"
+              }
             ]
           }
         },
@@ -575,16 +1063,36 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "NE", "value": "LESSOR" },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "NE",
+                "value": "LESSOR"
+              },
               {
                 "op": "ANY_OF",
                 "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0017",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0064",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0065",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      }
                     ]
                   },
                   {
@@ -618,7 +1126,12 @@
                       }
                     ]
                   },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0009", "comparator": "GTE", "value": 1 }
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0009",
+                    "comparator": "GTE",
+                    "value": 1
+                  }
                 ]
               }
             ]
@@ -629,13 +1142,20 @@
           "label": "Ownership transfer clause unclear with no other finance criteria met",
           "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
           "emitted_handoff_id": "ASC842-H004",
-          "when": { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "EQ", "value": "UNCLEAR" }
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC842-L0017",
+            "comparator": "EQ",
+            "value": "UNCLEAR"
+          }
         },
         {
           "branch_id": "g004_lessee_operating",
           "label": "No finance-lease criteria triggered",
           "verdict": "OPERATING_LEASE",
-          "when": { "op": "ELSE" }
+          "when": {
+            "op": "ELSE"
+          }
         }
       ]
     },
@@ -643,7 +1163,10 @@
       "gate_id": "ASC842-G005",
       "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
       "scope": "CONTRACT",
-      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "applicable_entrypoints": [
+        "asc842_pipeline",
+        "federated_asc842"
+      ],
       "branches": [
         {
           "branch_id": "g005_lessor_deposit_liability",
@@ -652,27 +1175,61 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0108", "comparator": "EQ", "value": "NO" },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "EQ",
+                "value": "LESSOR"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0108",
+                "comparator": "EQ",
+                "value": "NO"
+              },
               {
                 "op": "NOT",
                 "operand": {
                   "op": "ALL_OF",
                   "operands": [
-                    { "op": "LEAF", "leaf_id": "ASC842-L0107", "comparator": "EQ", "value": "YES" },
-                    { "op": "LEAF", "leaf_id": "ASC842-L0085", "comparator": "IS_TRUTHY" }
+                    {
+                      "op": "LEAF",
+                      "leaf_id": "ASC842-L0107",
+                      "comparator": "EQ",
+                      "value": "YES"
+                    },
+                    {
+                      "op": "LEAF",
+                      "leaf_id": "ASC842-L0085",
+                      "comparator": "IS_TRUTHY"
+                    }
                   ]
                 }
               },
               {
                 "op": "ANY_OF",
                 "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0017",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0064",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0065",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      }
                     ]
                   },
                   {
@@ -706,7 +1263,12 @@
                       }
                     ]
                   },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0009", "comparator": "GTE", "value": 1 }
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0009",
+                    "comparator": "GTE",
+                    "value": 1
+                  }
                 ]
               }
             ]
@@ -719,26 +1281,55 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "EQ",
+                "value": "LESSOR"
+              },
               {
                 "op": "NOT",
                 "operand": {
                   "op": "ALL_OF",
                   "operands": [
-                    { "op": "LEAF", "leaf_id": "ASC842-L0107", "comparator": "EQ", "value": "YES" },
-                    { "op": "LEAF", "leaf_id": "ASC842-L0085", "comparator": "IS_TRUTHY" }
+                    {
+                      "op": "LEAF",
+                      "leaf_id": "ASC842-L0107",
+                      "comparator": "EQ",
+                      "value": "YES"
+                    },
+                    {
+                      "op": "LEAF",
+                      "leaf_id": "ASC842-L0085",
+                      "comparator": "IS_TRUTHY"
+                    }
                   ]
                 }
               },
               {
                 "op": "ANY_OF",
                 "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0017",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0064",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0065",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      }
                     ]
                   },
                   {
@@ -777,14 +1368,24 @@
                                 "comparator": "GTE",
                                 "policy_key": "asc842.substantially_all_fair_value_min_pct"
                               },
-                              { "op": "LEAF", "leaf_id": "ASC842-L0108", "comparator": "EQ", "value": "YES" }
+                              {
+                                "op": "LEAF",
+                                "leaf_id": "ASC842-L0108",
+                                "comparator": "EQ",
+                                "value": "YES"
+                              }
                             ]
                           }
                         ]
                       }
                     ]
                   },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0009", "comparator": "GTE", "value": 1 }
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0009",
+                    "comparator": "GTE",
+                    "value": 1
+                  }
                 ]
               }
             ]
@@ -794,7 +1395,12 @@
           "branch_id": "g005_lessor_operating_retained",
           "label": "Lessor retains underlying asset on balance sheet for operating lease",
           "verdict": "LESSOR_OPERATING_ASSET_RETAINED",
-          "when": { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" }
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC842-L0029",
+            "comparator": "EQ",
+            "value": "LESSOR"
+          }
         },
         {
           "branch_id": "g005_short_term_expense_only",
@@ -803,7 +1409,12 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0052", "comparator": "EQ", "value": "YES" },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0052",
+                "comparator": "EQ",
+                "value": "YES"
+              },
               {
                 "op": "CALC_VS_POLICY",
                 "leaf_id": "ASC842-L0003",
@@ -815,8 +1426,18 @@
                 "operand": {
                   "op": "ALL_OF",
                   "operands": [
-                    { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
-                    { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                    {
+                      "op": "LEAF",
+                      "leaf_id": "ASC842-L0064",
+                      "comparator": "EQ",
+                      "value": "YES"
+                    },
+                    {
+                      "op": "LEAF",
+                      "leaf_id": "ASC842-L0065",
+                      "comparator": "EQ",
+                      "value": "YES"
+                    }
                   ]
                 }
               }
@@ -827,7 +1448,9 @@
           "branch_id": "g005_initial_recognition_computed",
           "label": "Lessee initial lease liability and right-of-use asset computed",
           "verdict": "INITIAL_RECOGNITION_COMPUTED",
-          "when": { "op": "ELSE" }
+          "when": {
+            "op": "ELSE"
+          }
         }
       ]
     },
@@ -835,7 +1458,11 @@
       "gate_id": "ASC842-G006",
       "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
       "scope": "CONTRACT",
-      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842", "asc842_modifications"],
+      "applicable_entrypoints": [
+        "asc842_pipeline",
+        "federated_asc842",
+        "asc842_modifications"
+      ],
       "pass2_override": {
         "handoff_id": "ASC842-H006",
         "judgment_slot": "asc842_modifications",
@@ -854,18 +1481,16 @@
             "op": "ALL_OF",
             "operands": [
               {
-                "op": "ANY_OF",
-                "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0124", "comparator": "EQ", "value": "YES" },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0159", "comparator": "EQ", "value": "YES" }
-                ]
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0124",
+                "comparator": "EQ",
+                "value": "YES"
               },
               {
-                "op": "ANY_OF",
-                "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0132", "comparator": "EQ", "value": "YES" },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0167", "comparator": "EQ", "value": "YES" }
-                ]
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0132",
+                "comparator": "EQ",
+                "value": "YES"
               }
             ]
           }
@@ -879,18 +1504,16 @@
             "op": "ALL_OF",
             "operands": [
               {
-                "op": "ANY_OF",
-                "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0124", "comparator": "EQ", "value": "YES" },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0159", "comparator": "EQ", "value": "YES" }
-                ]
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0124",
+                "comparator": "EQ",
+                "value": "YES"
               },
               {
-                "op": "ANY_OF",
-                "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0132", "comparator": "EQ", "value": "UNCLEAR" },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0167", "comparator": "EQ", "value": "UNCLEAR" }
-                ]
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0132",
+                "comparator": "EQ",
+                "value": "UNCLEAR"
               }
             ]
           }
@@ -903,18 +1526,16 @@
             "op": "ALL_OF",
             "operands": [
               {
-                "op": "ANY_OF",
-                "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0156", "comparator": "EQ", "value": "LESSOR" }
-                ]
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "EQ",
+                "value": "LESSOR"
               },
               {
-                "op": "ANY_OF",
-                "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0123", "comparator": "EQ", "value": "YES" },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0158", "comparator": "EQ", "value": "YES" }
-                ]
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0123",
+                "comparator": "EQ",
+                "value": "YES"
               }
             ]
           }
@@ -927,28 +1548,25 @@
             "op": "ALL_OF",
             "operands": [
               {
-                "op": "ANY_OF",
-                "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0156", "comparator": "EQ", "value": "LESSOR" }
-                ]
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0029",
+                "comparator": "EQ",
+                "value": "LESSOR"
               },
               {
-                "op": "ANY_OF",
+                "op": "ALL_OF",
                 "operands": [
                   {
-                    "op": "ALL_OF",
-                    "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0129", "comparator": "EQ", "value": "OPERATING_LEASE" },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0127", "comparator": "EQ", "value": "OPERATING_LEASE" }
-                    ]
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0129",
+                    "comparator": "EQ",
+                    "value": "OPERATING_LEASE"
                   },
                   {
-                    "op": "ALL_OF",
-                    "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0164", "comparator": "EQ", "value": "OPERATING_LEASE" },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0162", "comparator": "EQ", "value": "OPERATING_LEASE" }
-                    ]
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0127",
+                    "comparator": "EQ",
+                    "value": "OPERATING_LEASE"
                   }
                 ]
               }
@@ -960,11 +1578,10 @@
           "label": "Lessor modification triggers reclassification",
           "verdict": "LESSOR_MODIFICATION_RECLASSIFY_842_30_25_9",
           "when": {
-            "op": "ANY_OF",
-            "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0029", "comparator": "EQ", "value": "LESSOR" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0156", "comparator": "EQ", "value": "LESSOR" }
-            ]
+            "op": "LEAF",
+            "leaf_id": "ASC842-L0029",
+            "comparator": "EQ",
+            "value": "LESSOR"
           }
         },
         {
@@ -972,11 +1589,10 @@
           "label": "Lessee modification reduces lease scope or term",
           "verdict": "PARTIAL_TERMINATION_GAIN_LOSS",
           "when": {
-            "op": "ANY_OF",
-            "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0133", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0168", "comparator": "EQ", "value": "YES" }
-            ]
+            "op": "LEAF",
+            "leaf_id": "ASC842-L0133",
+            "comparator": "EQ",
+            "value": "YES"
           }
         },
         {
@@ -986,12 +1602,24 @@
           "when": {
             "op": "ANY_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0125", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0160", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0134", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0169", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0122", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0157", "comparator": "EQ", "value": "YES" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0125",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0134",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0122",
+                "comparator": "EQ",
+                "value": "YES"
+              }
             ]
           }
         },
@@ -999,7 +1627,9 @@
           "branch_id": "g006_remeasure_modified",
           "label": "Remeasure modified lease on effective date",
           "verdict": "REMEASURE_MODIFIED_LEASE",
-          "when": { "op": "ELSE" }
+          "when": {
+            "op": "ELSE"
+          }
         }
       ]
     },
@@ -1007,7 +1637,10 @@
       "gate_id": "ASC842-G007",
       "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
       "scope": "CONTRACT",
-      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "applicable_entrypoints": [
+        "asc842_pipeline",
+        "federated_asc842"
+      ],
       "pass2_override": {
         "handoff_id": "ASC842-H023",
         "judgment_slot": "asc842_bts_catchall",
@@ -1027,16 +1660,36 @@
               {
                 "op": "ANY_OF",
                 "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0092", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0092",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0100", "comparator": "EQ", "value": "YES" },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0100",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      },
                       {
                         "op": "ANY_OF",
                         "operands": [
-                          { "op": "LEAF", "leaf_id": "ASC842-L0088", "comparator": "EQ", "value": "YES" },
-                          { "op": "LEAF", "leaf_id": "ASC842-L0077", "comparator": "GTE", "value": 1 }
+                          {
+                            "op": "LEAF",
+                            "leaf_id": "ASC842-L0088",
+                            "comparator": "EQ",
+                            "value": "YES"
+                          },
+                          {
+                            "op": "LEAF",
+                            "leaf_id": "ASC842-L0077",
+                            "comparator": "GTE",
+                            "value": 1
+                          }
                         ]
                       }
                     ]
@@ -1044,12 +1697,30 @@
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC842-L0091", "comparator": "EQ", "value": "YES" } },
+                      {
+                        "op": "NOT",
+                        "operand": {
+                          "op": "LEAF",
+                          "leaf_id": "ASC842-L0091",
+                          "comparator": "EQ",
+                          "value": "YES"
+                        }
+                      },
                       {
                         "op": "ANY_OF",
                         "operands": [
-                          { "op": "LEAF", "leaf_id": "ASC842-L0095", "comparator": "EQ", "value": "YES" },
-                          { "op": "LEAF", "leaf_id": "ASC842-L0096", "comparator": "EQ", "value": "YES" }
+                          {
+                            "op": "LEAF",
+                            "leaf_id": "ASC842-L0095",
+                            "comparator": "EQ",
+                            "value": "YES"
+                          },
+                          {
+                            "op": "LEAF",
+                            "leaf_id": "ASC842-L0096",
+                            "comparator": "EQ",
+                            "value": "YES"
+                          }
                         ]
                       }
                     ]
@@ -1057,8 +1728,17 @@
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0098", "comparator": "EQ", "value": "YES" },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0103", "comparator": "EXISTS" },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0098",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0103",
+                        "comparator": "EXISTS"
+                      },
                       {
                         "op": "CALC_VS_POLICY",
                         "leaf_id": "ASC842-L0076",
@@ -1070,8 +1750,17 @@
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0093", "comparator": "GT", "value": 0 },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0104", "comparator": "EXISTS" },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0093",
+                        "comparator": "GT",
+                        "value": 0
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0104",
+                        "comparator": "EXISTS"
+                      },
                       {
                         "op": "CALC_VS_POLICY",
                         "leaf_id": "ASC842-L0076",
@@ -1082,7 +1771,12 @@
                   }
                 ]
               },
-              { "op": "LEAF", "leaf_id": "ASC842-L0087", "comparator": "NE", "value": "COMPLETED_AT_COMMENCEMENT" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0087",
+                "comparator": "NE",
+                "value": "COMPLETED_AT_COMMENCEMENT"
+              }
             ]
           }
         },
@@ -1096,16 +1790,36 @@
               {
                 "op": "ANY_OF",
                 "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0092", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0092",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0100", "comparator": "EQ", "value": "YES" },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0100",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      },
                       {
                         "op": "ANY_OF",
                         "operands": [
-                          { "op": "LEAF", "leaf_id": "ASC842-L0088", "comparator": "EQ", "value": "YES" },
-                          { "op": "LEAF", "leaf_id": "ASC842-L0077", "comparator": "GTE", "value": 1 }
+                          {
+                            "op": "LEAF",
+                            "leaf_id": "ASC842-L0088",
+                            "comparator": "EQ",
+                            "value": "YES"
+                          },
+                          {
+                            "op": "LEAF",
+                            "leaf_id": "ASC842-L0077",
+                            "comparator": "GTE",
+                            "value": 1
+                          }
                         ]
                       }
                     ]
@@ -1113,12 +1827,30 @@
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC842-L0091", "comparator": "EQ", "value": "YES" } },
+                      {
+                        "op": "NOT",
+                        "operand": {
+                          "op": "LEAF",
+                          "leaf_id": "ASC842-L0091",
+                          "comparator": "EQ",
+                          "value": "YES"
+                        }
+                      },
                       {
                         "op": "ANY_OF",
                         "operands": [
-                          { "op": "LEAF", "leaf_id": "ASC842-L0095", "comparator": "EQ", "value": "YES" },
-                          { "op": "LEAF", "leaf_id": "ASC842-L0096", "comparator": "EQ", "value": "YES" }
+                          {
+                            "op": "LEAF",
+                            "leaf_id": "ASC842-L0095",
+                            "comparator": "EQ",
+                            "value": "YES"
+                          },
+                          {
+                            "op": "LEAF",
+                            "leaf_id": "ASC842-L0096",
+                            "comparator": "EQ",
+                            "value": "YES"
+                          }
                         ]
                       }
                     ]
@@ -1126,8 +1858,17 @@
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0098", "comparator": "EQ", "value": "YES" },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0103", "comparator": "EXISTS" },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0098",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0103",
+                        "comparator": "EXISTS"
+                      },
                       {
                         "op": "CALC_VS_POLICY",
                         "leaf_id": "ASC842-L0076",
@@ -1139,8 +1880,17 @@
                   {
                     "op": "ALL_OF",
                     "operands": [
-                      { "op": "LEAF", "leaf_id": "ASC842-L0093", "comparator": "GT", "value": 0 },
-                      { "op": "LEAF", "leaf_id": "ASC842-L0104", "comparator": "EXISTS" },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0093",
+                        "comparator": "GT",
+                        "value": 0
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC842-L0104",
+                        "comparator": "EXISTS"
+                      },
                       {
                         "op": "CALC_VS_POLICY",
                         "leaf_id": "ASC842-L0076",
@@ -1151,7 +1901,12 @@
                   }
                 ]
               },
-              { "op": "LEAF", "leaf_id": "ASC842-L0087", "comparator": "EQ", "value": "COMPLETED_AT_COMMENCEMENT" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0087",
+                "comparator": "EQ",
+                "value": "COMPLETED_AT_COMMENCEMENT"
+              }
             ]
           }
         },
@@ -1160,7 +1915,12 @@
           "label": "Other unusual construction control rights require judgment",
           "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
           "emitted_handoff_id": "ASC842-H023",
-          "when": { "op": "LEAF", "leaf_id": "ASC842-L0089", "comparator": "EQ", "value": "YES" }
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC842-L0089",
+            "comparator": "EQ",
+            "value": "YES"
+          }
         },
         {
           "branch_id": "g007_non_control_leasehold_improvement",
@@ -1169,8 +1929,18 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0094", "comparator": "GT", "value": 0 },
-              { "op": "LEAF", "leaf_id": "ASC842-L0097", "comparator": "EQ", "value": "YES" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0094",
+                "comparator": "GT",
+                "value": 0
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0097",
+                "comparator": "EQ",
+                "value": "YES"
+              }
             ]
           }
         },
@@ -1181,8 +1951,18 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0094", "comparator": "GT", "value": 0 },
-              { "op": "LEAF", "leaf_id": "ASC842-L0097", "comparator": "EQ", "value": "NO" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0094",
+                "comparator": "GT",
+                "value": 0
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0097",
+                "comparator": "EQ",
+                "value": "NO"
+              }
             ]
           }
         },
@@ -1191,13 +1971,20 @@
           "label": "Lessee incurred construction costs with unclear improvement ownership",
           "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
           "emitted_handoff_id": "ASC842-H024",
-          "when": { "op": "LEAF", "leaf_id": "ASC842-L0094", "comparator": "GT", "value": 0 }
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC842-L0094",
+            "comparator": "GT",
+            "value": 0
+          }
         },
         {
           "branch_id": "g007_non_control_standard_lease",
           "label": "No construction control and no lessee-funded construction costs",
           "verdict": "NON_CONTROL_STANDARD_LEASE_ON_COMMENCEMENT",
-          "when": { "op": "ELSE" }
+          "when": {
+            "op": "ELSE"
+          }
         }
       ]
     },
@@ -1205,11 +1992,17 @@
       "gate_id": "ASC842-G008",
       "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
       "scope": "CONTRACT",
-      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "applicable_entrypoints": [
+        "asc842_pipeline",
+        "federated_asc842"
+      ],
       "pass2_override": {
         "handoff_id": "ASC842-H007",
         "judgment_slot": "asc842_slb_control",
-        "valid_verdicts": ["QUALIFYING_SALE_LEASEBACK", "FAILED_SALE_FINANCING"]
+        "valid_verdicts": [
+          "QUALIFYING_SALE_LEASEBACK",
+          "FAILED_SALE_FINANCING"
+        ]
       },
       "branches": [
         {
@@ -1219,12 +2012,27 @@
           "when": {
             "op": "ANY_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0017", "comparator": "EQ", "value": "YES" },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0017",
+                "comparator": "EQ",
+                "value": "YES"
+              },
               {
                 "op": "ALL_OF",
                 "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0064", "comparator": "EQ", "value": "YES" },
-                  { "op": "LEAF", "leaf_id": "ASC842-L0065", "comparator": "EQ", "value": "YES" }
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0064",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0065",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  }
                 ]
               },
               {
@@ -1258,19 +2066,47 @@
                   }
                 ]
               },
-              { "op": "LEAF", "leaf_id": "ASC842-L0009", "comparator": "GTE", "value": 1 },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0009",
+                "comparator": "GTE",
+                "value": 1
+              },
               {
                 "op": "ALL_OF",
                 "operands": [
-                  { "op": "LEAF", "leaf_id": "ASC842-L0145", "comparator": "EQ", "value": "YES" },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC842-L0145",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
                   {
                     "op": "NOT",
                     "operand": {
                       "op": "ALL_OF",
                       "operands": [
-                        { "op": "LEAF", "leaf_id": "ASC842-L0147", "comparator": "EQ", "value": "YES" },
-                        { "op": "LEAF", "leaf_id": "ASC842-L0138", "comparator": "EQ", "value": "YES" },
-                        { "op": "NOT", "operand": { "op": "LEAF", "leaf_id": "ASC842-L0146", "comparator": "EQ", "value": "YES" } }
+                        {
+                          "op": "LEAF",
+                          "leaf_id": "ASC842-L0147",
+                          "comparator": "EQ",
+                          "value": "YES"
+                        },
+                        {
+                          "op": "LEAF",
+                          "leaf_id": "ASC842-L0138",
+                          "comparator": "EQ",
+                          "value": "YES"
+                        },
+                        {
+                          "op": "NOT",
+                          "operand": {
+                            "op": "LEAF",
+                            "leaf_id": "ASC842-L0146",
+                            "comparator": "EQ",
+                            "value": "YES"
+                          }
+                        }
                       ]
                     }
                   }
@@ -1286,10 +2122,30 @@
           "when": {
             "op": "ALL_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0142", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0141", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0140", "comparator": "EQ", "value": "YES" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0139", "comparator": "EQ", "value": "NO" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0142",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0141",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0140",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0139",
+                "comparator": "EQ",
+                "value": "NO"
+              }
             ]
           }
         },
@@ -1300,9 +2156,24 @@
           "when": {
             "op": "ANY_OF",
             "operands": [
-              { "op": "LEAF", "leaf_id": "ASC842-L0142", "comparator": "EQ", "value": "NO" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0141", "comparator": "EQ", "value": "NO" },
-              { "op": "LEAF", "leaf_id": "ASC842-L0140", "comparator": "EQ", "value": "NO" }
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0142",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0141",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC842-L0140",
+                "comparator": "EQ",
+                "value": "NO"
+              }
             ]
           }
         },
@@ -1311,7 +2182,9 @@
           "label": "Sale control transfer requires judgment",
           "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
           "emitted_handoff_id": "ASC842-H007",
-          "when": { "op": "ELSE" }
+          "when": {
+            "op": "ELSE"
+          }
         }
       ]
     },
@@ -1319,19 +2192,29 @@
       "gate_id": "ASC842-G009",
       "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
       "scope": "CONTRACT",
-      "applicable_entrypoints": ["asc842_pipeline", "federated_asc842"],
+      "applicable_entrypoints": [
+        "asc842_pipeline",
+        "federated_asc842"
+      ],
       "branches": [
         {
           "branch_id": "g009_head_lease_extinguished",
           "label": "Original head lease extinguished and derecognized",
           "verdict": "HEAD_LEASE_EXTINGUISHED_DERECOGNIZE",
-          "when": { "op": "LEAF", "leaf_id": "ASC842-L0149", "comparator": "EQ", "value": "YES" }
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC842-L0149",
+            "comparator": "EQ",
+            "value": "YES"
+          }
         },
         {
           "branch_id": "g009_separate_sublease",
           "label": "Head lease retained and sublease classified against underlying asset",
           "verdict": "SEPARATE_SUBLEASE_CLASSIFIED_ON_UNDERLYING_ASSET",
-          "when": { "op": "ELSE" }
+          "when": {
+            "op": "ELSE"
+          }
         }
       ]
     }
