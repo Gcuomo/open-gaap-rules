@@ -33,6 +33,7 @@ class EnginePaths:
     node_index_schema: Path
     gate_logic_schema: Path
     node_descriptions_schema: Path
+    proposal_bundle_schema: Path
     knowledge_card_schema: Path
     proof_certificate_schema: Path
     shared_context_schema: Path
@@ -122,6 +123,7 @@ def get_engine_paths() -> EnginePaths:
         node_index_schema=schemas / "node_index.schema.json",
         gate_logic_schema=schemas / "gate_logic.schema.json",
         node_descriptions_schema=schemas / "node_descriptions.schema.json",
+        proposal_bundle_schema=schemas / "proposal_bundle.schema.json",
         knowledge_card_schema=schemas / "knowledge_card.schema.json",
         proof_certificate_schema=schemas / "proof_certificate.schema.json",
         shared_context_schema=schemas / "shared_context.schema.json",

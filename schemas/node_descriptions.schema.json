@@ -53,7 +53,12 @@
         },
         "provenance": {
           "type": "string",
-          "enum": ["REGO_DERIVED_AI_DRAFT", "HUMAN_CPA_REVIEWED"]
+          "enum": [
+            "REGO_DERIVED_AI_DRAFT",
+            "HUMAN_CPA_REVIEWED",
+            "CPA_REVIEWED",
+            "ORIGINAL_CPA_AUTHORED"
+          ]
         },
         "source_rego_sha256": {
           "oneOf": [

@@ -823,3 +823,111 @@ def verify_conformance_parity(
         return results
 
     raise ValueError(f"Unsupported topic: {topic}")
+
+
+def _deep_merge_overrides(base: dict[str, Any], overrides: Mapping[str, Any]) -> dict[str, Any]:
+    """Merge nested or dotted-key overrides into a deep copy of ``base``."""
+    out = copy.deepcopy(base)
+    for raw_key, val in overrides.items():
+        key = str(raw_key)
+        if key.startswith("shared_context."):
+            key = key[len("shared_context.") :]
+        if "." in key:
+            parts = key.split(".")
+            cur = out
+            for seg in parts[:-1]:
+                nxt = cur.get(seg)
+                if not isinstance(nxt, dict):
+                    nxt = {}
+                    cur[seg] = nxt
+                cur = nxt
+            cur[parts[-1]] = copy.deepcopy(val)
+        elif isinstance(val, Mapping) and isinstance(out.get(key), dict):
+            out[key] = _deep_merge_overrides(out[key], val)
+        else:
+            out[key] = copy.deepcopy(val)
+    return out
+
+
+class _DirectLeafPathMap(Mapping[str, str]):
+    """Synthetic leaf_id -> /__leaf__/<leaf_id> mapping for draft scenario evaluation."""
+
+    def __init__(self, leaf_ids: set[str]) -> None:
+        self._ids = leaf_ids
+
+    def __getitem__(self, key: str) -> str:
+        return f"/__leaf__/{key}"
+
+    def __iter__(self):
+        return iter(self._ids)
+
+    def __len__(self) -> int:
+        return len(self._ids)
+
+
+def evaluate_draft_gate_outcome(
+    gate_edit: Mapping[str, Any],
+    *,
+    leaf_values: Mapping[str, Any],
+    policy: Mapping[str, Any],
+    shared_context: Mapping[str, Any] | None = None,
+    policy_overrides: Mapping[str, Any] | None = None,
+    shared_context_overrides: Mapping[str, Any] | None = None,
+) -> tuple[str | None, str | None]:
+    """Evaluate a Tier B ``gate_logic_edit`` against leaf-keyed scenario inputs.
+
+    Returns ``(matched_outcome_id, matched_verdict_code)`` using the exact same
+    ``Decimal`` and tri-state ``_eval_condition`` engine used for OPA parity checks.
+    """
+    eff_policy = (
+        _deep_merge_overrides(dict(policy), policy_overrides)
+        if policy_overrides
+        else dict(policy)
+    )
+    eff_sc = (
+        _deep_merge_overrides(dict(shared_context or {}), shared_context_overrides)
+        if shared_context_overrides
+        else dict(shared_context or {})
+    )
+    payload: dict[str, Any] = {
+        "__leaf__": dict(leaf_values),
+        "shared_context": eff_sc,
+    }
+    leaf_path_map = _DirectLeafPathMap(set(leaf_values.keys()))
+
+    if "precondition" in gate_edit and gate_edit["precondition"] is not None:
+        pre_ok = _eval_condition(
+            gate_edit["precondition"],
+            payload,
+            leaf_paths_by_id=leaf_path_map,
+            policy=eff_policy,
+            shared_context=eff_sc,
+        )
+        if not pre_ok:
+            return "NOT_APPLICABLE", str(gate_edit.get("not_applicable_verdict", "PRUNED"))
+
+    eval_mode = str(gate_edit["evaluation_mode"])
+    matched_outcomes: list[tuple[str, str]] = []
+    for outcome in gate_edit["outcomes"]:
+        if _eval_condition(
+            outcome["when"],
+            payload,
+            leaf_paths_by_id=leaf_path_map,
+            policy=eff_policy,
+            shared_context=eff_sc,
+        ):
+            oid = str(outcome["outcome_id"])
+            verdict = str(outcome["verdict_code"])
+            if eval_mode == "FIRST_MATCH_PRECEDENCE":
+                return oid, verdict
+            matched_outcomes.append((oid, verdict))
+
+    if eval_mode == "ALL_APPLICABLE":
+        if not matched_outcomes:
+            return None, None
+        return (
+            ",".join(o for o, _ in matched_outcomes),
+            ",".join(v for _, v in matched_outcomes),
+        )
+    return None, None
+

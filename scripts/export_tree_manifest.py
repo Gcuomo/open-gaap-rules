@@ -35,8 +35,144 @@ from open_gaap_rules.verifiers.evidence_checklist import (
 )
 from open_gaap_rules.verifiers.irac_verifier import GATE_ALLOWED_VERDICTS
 
-MANIFEST_SCHEMA_VERSION = "2.1.0"
+MANIFEST_SCHEMA_VERSION = "2.2.0"
 SUPPORTED_TOPICS: tuple[str, ...] = ("asc606", "asc842")
+
+# Canonical calculator metadata mapping: computed field name -> (source_calculator, input_leaf_ids)
+ASC606_COMPUTED_META: dict[str, tuple[str, tuple[str, ...]]] = {
+    "alternative_use_rework_ratios": ("asc606_math.compute_rework_cost_ratio", ("ASC606-L0132", "ASC606-L0129")),
+    "commission_rate_spread_pct": ("asc606_math.compute_commission_rate_spread", ("ASC606-L0044", "ASC606-L0047")),
+    "computed_bundle_discount_usd": ("asc606_math.compute_discount_subset_allocation", ("ASC606-L0089", "ASC606-L0029")),
+    "computed_constrained_vc_usd": ("asc606_math.compute_variable_consideration", ("ASC606-L0104", "ASC606-L0100")),
+    "computed_ssp_allocations": ("asc606_math.compute_relative_ssp_allocation", ("ASC606-L0089", "ASC606-L0029")),
+    "computed_total_ssp_usd": ("asc606_math.compute_relative_ssp_allocation", ("ASC606-L0029",)),
+    "computed_transaction_price_usd": ("asc606_math.compute_variable_consideration", ("ASC606-L0089", "ASC606-L0091")),
+    "computed_variable_consideration_usd": ("asc606_math.compute_variable_consideration", ("ASC606-L0104",)),
+    "concession_frequency_pct": ("asc606_math.compute_concession_frequency_pct", ("ASC606-L0080", "ASC606-L0081")),
+    "incremental_option_discount_pct": ("asc606_math.compute_incremental_option_discount", ("ASC606-L0193", "ASC606-L0194")),
+    "incremental_option_discount_pct_by_item": ("asc606_math.compute_incremental_option_discount", ("ASC606-L0193", "ASC606-L0194")),
+    "ssp_corridor_coverage_pct": ("asc606_math.compute_ssp_corridor_coverage", ("ASC606-L0034", "ASC606-L0033")),
+    "ssp_min_max_ratio": ("asc606_math.compute_ssp_min_max_ratio", ("ASC606-L0031", "ASC606-L0032")),
+    "subset_discount_variance_pct": ("asc606_math.compute_discount_variance_pct", ("ASC606-L0020", "ASC606-L0021")),
+    "estimated_catchup_impact_usd": ("asc606_math.compute_modification_catch_up", ("ASC606-L0210", "ASC606-L0212")),
+}
+
+ASC842_COMPUTED_META: dict[str, tuple[str, tuple[str, ...]]] = {
+    "allocated_lease_consideration_usd": ("asc842_math.compute_relative_standalone_allocation", ("ASC842-L0026", "ASC842-L0023", "ASC842-L0025")),
+    "allocated_nonlease_consideration_usd": ("asc842_math.compute_relative_standalone_allocation", ("ASC842-L0026", "ASC842-L0023", "ASC842-L0025")),
+    "bts_land_lease_to_improvements_life_ratio": ("asc842_math.compute_land_lease_to_improvements_life_ratio", ("ASC842-L0103", "ASC842-L0104", "ASC842-L0090")),
+    "bts_reconfiguration_ratio": ("asc842_math.compute_bts_reconfiguration_ratio", ("ASC842-L0014", "ASC842-L0086")),
+    "effective_lease_term_months": ("asc842_math.populate_asc842_computed_fields", ("ASC842-L0058", "ASC842-L0068", "ASC842-L0069", "ASC842-L0070", "ASC842-L0071")),
+    "initial_lease_liability_usd": ("asc842_math.compute_initial_rou_and_liability", ("ASC842-L0007",)),
+    "initial_rou_asset_usd": ("asc842_math.compute_initial_rou_and_liability", ("ASC842-L0007", "ASC842-L0038", "ASC842-L0035", "ASC842-L0036")),
+    "lessor_day1_selling_profit_loss_usd": ("asc842_math.compute_lessor_net_investment_and_day1_pnl", ("ASC842-L0007", "ASC842-L0121", "ASC842-L0120")),
+    "lessor_net_investment_in_lease_usd": ("asc842_math.compute_lessor_net_investment_and_day1_pnl", ("ASC842-L0007", "ASC842-L0121", "ASC842-L0011")),
+    "lessor_pv_with_third_party_rvg_to_fv_ratio": ("asc842_math.compute_pv_to_fair_value_ratio", ("ASC842-L0007", "ASC842-L0117", "ASC842-L0018")),
+    "option_compulsion_cost_ratio": ("asc842_math.populate_asc842_computed_fields", ("ASC842-L0053", "ASC842-L0072", "ASC842-L0074")),
+    "partial_termination_gain_loss_usd": ("asc842_math.compute_partial_termination_gain_loss", ("ASC842-L0131", "ASC842-L0128", "ASC842-L0135")),
+    "partial_termination_rou_reduction_usd": ("asc842_math.compute_partial_termination_gain_loss", ("ASC842-L0131", "ASC842-L0135")),
+    "pv_lease_payments_usd": ("asc842_math.compute_pv_lease_payments", ("ASC842-L0061", "ASC842-L0059", "ASC842-L0060", "ASC842-L0003", "ASC842-L0011")),
+    "pv_to_fair_value_ratio": ("asc842_math.compute_pv_to_fair_value_ratio", ("ASC842-L0007", "ASC842-L0018")),
+    "reconfiguration_to_end_fv_ratio": ("asc842_math.populate_asc842_computed_fields", ("ASC842-L0014", "ASC842-L0013")),
+    "remaining_life_at_commencement_ratio": ("asc842_math.compute_remaining_life_at_commencement_ratio", ("ASC842-L0015", "ASC842-L0016")),
+    "selected_discount_rate_pct": ("asc842_math.populate_asc842_computed_fields", ("ASC842-L0066", "ASC842-L0055", "ASC842-L0051", "ASC842-L0073", "ASC842-L0050")),
+    "slb_additional_financing_adjustment_usd": ("asc842_math.compute_slb_off_market_adjustment", ("ASC842-L0148", "ASC842-L0144")),
+    "slb_prepaid_rent_adjustment_usd": ("asc842_math.compute_slb_off_market_adjustment", ("ASC842-L0148", "ASC842-L0144")),
+    "term_to_economic_life_ratio": ("asc842_math.compute_term_to_economic_life_ratio", ("ASC842-L0003", "ASC842-L0015")),
+    "would_recognize_day1_selling_loss": ("asc842_math.compute_lessor_net_investment_and_day1_pnl", ("ASC842-L0007", "ASC842-L0121", "ASC842-L0120")),
+}
+
+# Declared cross-topic ports aligned with rego/usgaap/meta/precedence.rego
+TOPIC_HANDOFF_PORTS: dict[str, tuple[dict[str, str], ...]] = {
+    "asc606": (
+        {
+            "port_id": "lease_scope.decision",
+            "target_topic": "ASC_842",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 606-10-15-2(a)",
+            "label": "Carve Out Embedded Lease Component to Lease Engine",
+        },
+        {
+            "port_id": "insurance_scope.decision",
+            "target_topic": "ASC_944",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 606-10-15-2(b)",
+            "label": "Carve Out Insurance Contract Component",
+        },
+        {
+            "port_id": "guarantee_scope.decision",
+            "target_topic": "ASC_460",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 606-10-15-2(d)",
+            "label": "Carve Out Financial Guarantee Component",
+        },
+        {
+            "port_id": "cecl_impairment.decision",
+            "target_topic": "ASC_326",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 606-10-45-4",
+            "label": "Hand Off Unconditional Receivable to Credit Loss Engine",
+        },
+        {
+            "port_id": "subsequent_measurement.decision",
+            "target_topic": "ASC_815",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASU 2025-07",
+            "label": "Hand Off Post-Vesting Noncash Equity Consideration",
+        },
+        {
+            "port_id": "step4_allocation.decision",
+            "target_topic": "ASC_842",
+            "direction": "INBOUND",
+            "authority_pointer": "ASC 842-10-15-38",
+            "label": "Receive Lessor Bundled SSP Allocation Delegation",
+        },
+        {
+            "port_id": "route_combined_operating_predominance",
+            "target_topic": "ASC_842",
+            "direction": "INBOUND",
+            "authority_pointer": "ASC 842-10-15-42B",
+            "label": "Receive Predominant Nonlease Combined Unit",
+        },
+        {
+            "port_id": "evaluate_sale_leaseback_control",
+            "target_topic": "ASC_842",
+            "direction": "INBOUND",
+            "authority_pointer": "ASC 842-40-25-1",
+            "label": "Evaluate Sale-Leaseback Control Transfer",
+        },
+    ),
+    "asc842": (
+        {
+            "port_id": "allocate_lessor_components_ssp",
+            "target_topic": "ASC_606",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 842-10-15-38",
+            "label": "Delegate Lessor Component SSP Allocation to Revenue Engine",
+        },
+        {
+            "port_id": "route_combined_operating_predominance",
+            "target_topic": "ASC_606",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 842-10-15-42A",
+            "label": "Route Combined Operating Unit by Predominance",
+        },
+        {
+            "port_id": "evaluate_sale_leaseback_control",
+            "target_topic": "ASC_606",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 842-40-25-1",
+            "label": "Delegate Sale-Leaseback Transfer-of-Control Test",
+        },
+        {
+            "port_id": "lease_scope.decision",
+            "target_topic": "ASC_606",
+            "direction": "INBOUND",
+            "authority_pointer": "ASC 842-10-15-3",
+            "label": "Receive Carved-Out Embedded Lease from Revenue Engine",
+        },
+    ),
+}
 
 
 def _extract_schema_type_and_enum(
@@ -78,6 +214,187 @@ def _extract_schema_type_and_enum(
 
     enum_vals = node.get("enum")
     return vtype, (list(enum_vals) if isinstance(enum_vals, list) else None)
+
+
+def _derive_value_schema(
+    prop_name: str,
+    vtype: str | None,
+    enum_vals: list[Any] | None,
+) -> dict[str, Any]:
+    """Derive canonical ``value_schema`` metadata from JSON Schema type/enum and naming."""
+    raw = (vtype or "string").lower()
+    nullable = "null" in raw.split("|")
+    base = next((part for part in raw.split("|") if part != "null"), "string")
+    clean_enums = [e for e in (enum_vals or []) if e is not None]
+
+    if base == "tri_state":
+        return {
+            "kind": "TRI_STATE",
+            "nullable": nullable,
+            "enum_values": ["YES", "NO", "UNCLEAR"],
+        }
+    if clean_enums:
+        if set(clean_enums) == {"YES", "NO", "UNCLEAR"}:
+            return {
+                "kind": "TRI_STATE",
+                "nullable": nullable,
+                "enum_values": ["YES", "NO", "UNCLEAR"],
+            }
+        return {
+            "kind": "ENUM",
+            "nullable": nullable,
+            "enum_values": clean_enums,
+        }
+    if base == "boolean":
+        return {"kind": "BOOLEAN", "nullable": nullable}
+    if base == "integer":
+        return {"kind": "INTEGER", "nullable": nullable}
+    if base == "number":
+        lname = prop_name.lower()
+        if any(k in lname for k in ("_pct", "_ratio", "_rate", "_multiplier")):
+            return {"kind": "DECIMAL_PCT", "nullable": nullable}
+        return {"kind": "DECIMAL_USD", "nullable": nullable}
+    if base == "object":
+        lname = prop_name.lower()
+        if any(k in lname for k in ("_pct", "_ratio", "_rate")):
+            return {"kind": "DECIMAL_PCT", "nullable": nullable}
+        if any(k in lname for k in ("_usd", "allocations")):
+            return {"kind": "DECIMAL_USD", "nullable": nullable}
+        return {"kind": "STRING", "nullable": nullable}
+    if base == "string" and (prop_name.lower().endswith("_date") or prop_name.lower() == "as_of_date"):
+        return {"kind": "DATE", "nullable": nullable}
+    return {"kind": "STRING", "nullable": nullable}
+
+
+def _format_policy_display_value(key: str, val: Any) -> tuple[str, str]:
+    if isinstance(val, bool):
+        return "BOOLEAN", ("Enabled" if val else "Disabled")
+    if val is None:
+        return "NULLABLE_STRING", "None"
+    if isinstance(val, str):
+        # Exact Decimal strings in asc842 policy (e.g., "0.75")
+        try:
+            fval = float(val)
+            if "pct" in key or "ratio" in key:
+                pct = fval * 100.0 if fval <= 1.0 else fval
+                disp = f"{pct:g}%"
+                return "DECIMAL_PCT", disp
+            return "DECIMAL_USD", f"{fval:g}"
+        except ValueError:
+            return "STRING", val
+    if isinstance(val, int):
+        if "months" in key:
+            return "INTEGER", f"{val} months"
+        if "usd" in key:
+            return "DECIMAL_USD", f"${val:,}"
+        return "INTEGER", str(val)
+    if isinstance(val, float):
+        if "pct" in key or "ratio" in key:
+            # Disambiguate 0..1 decimals (0.05 -> 5%) vs percentage points (15.0 -> 15%)
+            if val <= 1.0 and not key.endswith(("ssp_corridor_pct", "ssp_tolerance_band_pct", "selling_cost_adjustment_max_pct", "substantive_termination_penalty_min_pct")):
+                pct = val * 100.0
+            else:
+                pct = val
+            return "DECIMAL_PCT", f"{pct:g}%"
+        if "usd" in key:
+            return "DECIMAL_USD", f"${val:,.2f}"
+        if "multiplier" in key:
+            return "DECIMAL_PCT", f"{val:g}x"
+        return "DECIMAL_PCT", f"{val:g}"
+    return "STRING", str(val)
+
+
+def _build_palette_catalog(
+    *,
+    topic: str,
+    paths: Any,
+    active_leaves: list[dict[str, Any]],
+) -> dict[str, Any]:
+    # 1. Topic-scoped policy_keys from data/company_policy.json
+    policy_doc = json.loads(paths.company_policy.read_text(encoding="utf-8"))["company_policy"]
+    allowed_roots = ("asc606", "asc340_40") if topic == "asc606" else ("asc842",)
+    policy_keys: list[dict[str, Any]] = []
+
+    def _walk_policy(node: Any, prefix: str) -> None:
+        if isinstance(node, dict):
+            for k in sorted(node.keys()):
+                _walk_policy(node[k], f"{prefix}.{k}" if prefix else k)
+        else:
+            vtype, display = _format_policy_display_value(prefix, node)
+            policy_keys.append(
+                {
+                    "key": prefix,
+                    "label": human_label(prefix.split(".")[-1]),
+                    "value_type": vtype,
+                    "default_value": node,
+                    "display_value": display,
+                }
+            )
+
+    for root_key in allowed_roots:
+        if root_key in policy_doc:
+            _walk_policy(policy_doc[root_key], root_key)
+
+    # 2. Active shared_context_paths from schemas/shared_context.schema.json
+    sc_schema = json.loads(paths.shared_context_schema.read_text(encoding="utf-8"))
+    shared_context_paths: list[dict[str, Any]] = []
+    for section in ("entity", "transaction", "cohorts"):
+        sec_props = sc_schema.get("properties", {}).get(section, {}).get("properties", {})
+        for field_name in sorted(sec_props.keys()):
+            fdef = sec_props[field_name]
+            raw_t = fdef.get("type")
+            vtype_str = "|".join(raw_t) if isinstance(raw_t, list) else (str(raw_t) if raw_t else "string")
+            shared_context_paths.append(
+                {
+                    "path": f"shared_context.{section}.{field_name}",
+                    "label": human_label(field_name),
+                    "value_schema": _derive_value_schema(field_name, vtype_str, fdef.get("enum")),
+                }
+            )
+
+    # 3. Topic-scoped computed_metrics
+    comp_meta = ASC606_COMPUTED_META if topic == "asc606" else ASC842_COMPUTED_META
+    active_leaf_ids = {str(l["node_id"]) for l in active_leaves}
+    seen_calcs: set[str] = set()
+    computed_metrics: list[dict[str, Any]] = []
+    for leaf in active_leaves:
+        jp = str(leaf["json_path"])
+        if not jp.startswith("/computed/"):
+            continue
+        calc_name = jp.split("/")[-1]
+        if calc_name in seen_calcs:
+            continue
+        seen_calcs.add(calc_name)
+        src_calc, raw_inputs = comp_meta.get(
+            calc_name,
+            (f"{topic}_math.computed_metric", ()),
+        )
+        valid_inputs = [lid for lid in raw_inputs if lid in active_leaf_ids]
+        vtype_kind = "BOOLEAN" if calc_name.startswith("would_") else (
+            "DECIMAL_PCT"
+            if any(k in calc_name for k in ("_pct", "_ratio", "_rate"))
+            else ("INTEGER" if calc_name.endswith("_months") else "DECIMAL_USD")
+        )
+        computed_metrics.append(
+            {
+                "calc": calc_name,
+                "label": human_label(calc_name),
+                "value_type": vtype_kind,
+                "source_calculator": src_calc,
+                "input_leaf_ids": valid_inputs,
+            }
+        )
+    computed_metrics.sort(key=lambda item: item["calc"])
+
+    # 4. Topic-scoped handoff_ports declared in rego/usgaap/meta/precedence.rego
+    handoff_ports = [dict(p) for p in TOPIC_HANDOFF_PORTS.get(topic, ())]
+
+    return {
+        "policy_keys": policy_keys,
+        "shared_context_paths": shared_context_paths,
+        "computed_metrics": computed_metrics,
+        "handoff_ports": handoff_ports,
+    }
 
 
 def _load_conformance_examples(examples_dir: Path) -> list[dict[str, Any]]:
@@ -294,6 +611,11 @@ def build_tree_manifest(*, topic: str = "asc606") -> dict[str, Any]:
                 raise ValueError(
                     f"Missing gate_logic entry for active GATE '{nid}' in {gate_logic_path}."
                 )
+            rego_pkg = rec.get("rego_package")
+            if not isinstance(rego_pkg, str) or not rego_pkg.strip():
+                raise ValueError(f"Active GATE '{nid}' is missing rego_package.")
+            rego_rel = (Path("rego") / Path(*rego_pkg.split("."))).with_suffix(".rego")
+            node_payload["rego_module"] = rego_rel.as_posix()
             node_payload["decision_logic"] = gate_logic_by_id[nid]
         _add_node(node_payload)
 
@@ -349,6 +671,7 @@ def build_tree_manifest(*, topic: str = "asc606") -> dict[str, Any]:
         vtype, enum_vals = _extract_schema_type_and_enum(
             schema_docs[schema_file], json_path
         )
+        value_schema = _derive_value_schema(schema_leaf.property_name, vtype, enum_vals)
         display_label, predicate_label, desc_obj = _desc_fields(nid)
         _add_node(
             {
@@ -369,6 +692,7 @@ def build_tree_manifest(*, topic: str = "asc606") -> dict[str, Any]:
                 "json_schema_path": f"{schema_file}#{json_path}",
                 "value_type": vtype or schema_leaf.value_kind,
                 "enum_values": enum_vals,
+                "value_schema": value_schema,
                 "policy_threshold_keys": list(gate_node["policy_threshold_keys"]),
                 "linked_example_ids": list(gate_node["linked_example_ids"]),
             }
@@ -416,6 +740,12 @@ def build_tree_manifest(*, topic: str = "asc606") -> dict[str, Any]:
         nt = str(n["node_type"])
         by_node_type[nt] = by_node_type.get(nt, 0) + 1
 
+    palette_catalog = _build_palette_catalog(
+        topic=cfg["topic"],
+        paths=paths,
+        active_leaves=active_leaves,
+    )
+
     manifest: dict[str, Any] = {
         "schema_version": MANIFEST_SCHEMA_VERSION,
         "ip_provenance": "ORIGINAL_CPA_AUTHORED",
@@ -435,6 +765,7 @@ def build_tree_manifest(*, topic: str = "asc606") -> dict[str, Any]:
         "edges": edges,
         "knowledge_cards": knowledge_cards,
         "knowledge_by_node": knowledge_by_node,
+        "palette_catalog": palette_catalog,
     }
 
     schema_path = paths.schemas_dir / "tree_manifest.schema.json"

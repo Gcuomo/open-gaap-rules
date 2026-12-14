@@ -88,3 +88,17 @@ Every accounting standard lives in an isolated namespace with permanent, never-r
    - `dist/asc606-bundle/`: `policy.wasm` (`data/` + `rego/usgaap/asc606/`), clean `data.json`, `tree_manifest.json` (`320` `ASC606-*` nodes, `319` edges, `5` KB cards, `0` `ASC842-*` IDs), and SHA-256 `bundle_meta.json`.
    - `dist/asc842-bundle/`: `policy.wasm` (`data/` + `rego/usgaap/asc842/`, entrypoints `usgaap/asc842/pipeline/decision` and `usgaap/asc842/pipeline/proof_trace`), clean `data.json`, `tree_manifest.json` (`200` `ASC842-*` nodes, `199` edges, `6` KB cards, `0` `ASC606-*` IDs), and SHA-256 `bundle_meta.json`.
    - `dist/meta-router-bundle/`: Lightweight `policy.wasm` (`rego/usgaap/meta/precedence.rego` only, empty `data.json`, and `bundle_meta.json`).
+
+---
+
+## 5. Community Proposal Contract (`ProposalBundle` v1.0.0) & Two-Stage Moderation CI
+
+1. **Manifest Palette Enrichment (`scripts/export_tree_manifest.py`):**
+   - Each topic manifest (`dist/<topic>-bundle/tree_manifest.json`) exports per-`LEAF` `value_schema` metadata, per-`GATE` `rego_module` paths, declarative `decision_logic` ASTs, pointer-blind `description` blocks, and a topic-scoped `palette_catalog` (`policy_keys`, `shared_context_paths`, `computed_metrics`, `handoff_ports`) so external explorer/authoring UIs remain strictly read-only consumers without touching `schemas/`, `rego/`, or `data/`.
+2. **Strict Two-Tier Contract (`schemas/proposal_bundle.schema.json`):**
+   - **`TIER_A_TEXT_PATCH`** (`tier_a_patches[]`): Strictly limited to pointer-blind node description edits (`EDIT_DESCRIPTION_FIELD`) and clean-room Knowledge Card edits/additions (`EDIT_KNOWLEDGE_CARD_FIELD`, `ADD_KNOWLEDGE_CARD`).
+   - **`TIER_B_STRUCTURAL`** (`tier_b_changes`): Staged structural changes supporting ephemeral `DRAFT-(B|G|H|L)[0-9]{1,3}` IDs, `gate_logic_edits[]` (requiring `scenario_tests[]`), `contagion_spec_edits[]`, `lifecycle_edits[]`, and `escalation_requests[]`.
+   - `tier_a_patches` and `tier_b_changes` are strictly mutually exclusive (`additionalProperties: false`).
+3. **Two-Stage Validation & Moderation CI (`.github/workflows/proposal-moderation.yml`):**
+   - **Stage 2 Validator (`src/open_gaap_rules/verifiers/proposal_validator.py`, CLI `scripts/validate_proposal_bundle.py`):** Enforces Draft 2020-12 schema conformance, base SHA/manifest freshness, clean-room IP lint & pointer-blind prose guards, strict topic isolation, ephemeral `DRAFT-*` graph/key integrity, type/comparator safety, tri-state `UNCLEAR` negation warnings, precedence reachability, mandatory `scenario_tests[]` execution through the `Decimal` AST evaluator (`gate_logic_parity.py`), 30,000-byte LLM FSM core schema projection ceiling, dry-run sequential ID minting, and deterministic AST-to-Rego v1 candidate previews (`gate_logic_compiler.py`).
+   - **Maintainer-Gated Tier A Apply:** Adding `mod-approved-tier-a` on a validated `proposal:tier-a` issue runs `--apply-tier-a`, enforces strict file-scope limits (`metadata/*_descriptions.json` or `knowledge/general/*.json` only), re-exports manifests, runs `pytest` + `ip_linter`, and opens a clean PR. Tier B proposals always require human Rego/schema review and are never auto-applied.

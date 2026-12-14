@@ -15,7 +15,8 @@
     "nodes",
     "edges",
     "knowledge_cards",
-    "knowledge_by_node"
+    "knowledge_by_node",
+    "palette_catalog"
   ],
   "$defs": {
     "immutable_node_id": {
@@ -37,7 +38,12 @@
         "goal": { "type": "string", "minLength": 10 },
         "provenance": {
           "type": "string",
-          "enum": ["REGO_DERIVED_AI_DRAFT", "HUMAN_CPA_REVIEWED"]
+          "enum": [
+            "REGO_DERIVED_AI_DRAFT",
+            "HUMAN_CPA_REVIEWED",
+            "CPA_REVIEWED",
+            "ORIGINAL_CPA_AUTHORED"
+          ]
         },
         "source_rego_sha256": {
           "oneOf": [
@@ -356,6 +362,111 @@
           }
         }
       }
+    },
+    "value_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "nullable"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "TRI_STATE",
+            "ENUM",
+            "BOOLEAN",
+            "INTEGER",
+            "DECIMAL_USD",
+            "DECIMAL_PCT",
+            "STRING",
+            "DATE"
+          ]
+        },
+        "nullable": { "type": "boolean" },
+        "enum_values": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": ["string", "number", "boolean", "null"] }
+        }
+      }
+    },
+    "palette_catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_keys",
+        "shared_context_paths",
+        "computed_metrics",
+        "handoff_ports"
+      ],
+      "properties": {
+        "policy_keys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "label", "value_type", "default_value", "display_value"],
+            "properties": {
+              "key": { "type": "string", "minLength": 1 },
+              "label": { "type": "string", "minLength": 1 },
+              "value_type": { "type": "string", "minLength": 1 },
+              "default_value": {},
+              "display_value": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "shared_context_paths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "label", "value_schema"],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^shared_context\\.(entity|transaction|cohorts)\\.[a-z0-9_]+$"
+              },
+              "label": { "type": "string", "minLength": 1 },
+              "value_schema": { "$ref": "#/$defs/value_schema" }
+            }
+          }
+        },
+        "computed_metrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["calc", "label", "value_type", "source_calculator", "input_leaf_ids"],
+            "properties": {
+              "calc": { "type": "string", "minLength": 1 },
+              "label": { "type": "string", "minLength": 1 },
+              "value_type": { "type": "string", "minLength": 1 },
+              "source_calculator": { "type": "string", "minLength": 1 },
+              "input_leaf_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(ASC\\d{3}|IFRS\\d{2})-L\\d{4}$"
+                }
+              }
+            }
+          }
+        },
+        "handoff_ports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["port_id", "target_topic", "direction", "authority_pointer", "label"],
+            "properties": {
+              "port_id": { "type": "string", "minLength": 1 },
+              "target_topic": { "type": "string", "minLength": 1 },
+              "direction": { "type": "string", "enum": ["OUTBOUND", "INBOUND"] },
+              "authority_pointer": { "type": "string", "minLength": 1 },
+              "label": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
     }
   },
   "properties": {
@@ -512,16 +623,32 @@
             "minItems": 1,
             "items": { "$ref": "#/$defs/contagion_spec" }
           },
+          "rego_module": { "type": "string", "minLength": 1 },
+          "value_schema": { "$ref": "#/$defs/value_schema" },
           "decision_logic": { "$ref": "#/$defs/gate_decision_logic" }
         },
-        "if": {
-          "properties": {
-            "node_type": { "const": "GATE" }
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "node_type": { "const": "GATE" }
+              }
+            },
+            "then": {
+              "required": ["decision_logic", "rego_module"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "node_type": { "const": "LEAF" }
+              }
+            },
+            "then": {
+              "required": ["value_schema"]
+            }
           }
-        },
-        "then": {
-          "required": ["decision_logic"]
-        }
+        ]
       }
     },
     "edges": {
@@ -570,6 +697,7 @@
         "type": "array",
         "items": { "type": "string", "minLength": 1 }
       }
-    }
+    },
+    "palette_catalog": { "$ref": "#/$defs/palette_catalog" }
   }
 }

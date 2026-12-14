@@ -1,0 +1,725 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-gaap-rules.local/schemas/proposal_bundle.schema.json",
+  "title": "Open GAAP Rules Community Proposal Bundle",
+  "description": "Strict two-tier proposal contract for clean-room Tier A text/knowledge patches and Tier B structural node, gate-logic, contagion, and lifecycle proposals.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "proposal_id",
+    "tier",
+    "topic",
+    "base_engine_git_sha",
+    "base_manifest_sha256",
+    "submitted_by",
+    "clean_room_attestation",
+    "summary",
+    "rationale",
+    "authority_pointers"
+  ],
+  "$defs": {
+    "immutable_node_id": {
+      "type": "string",
+      "pattern": "^(ASC\\d{3}|IFRS\\d{2})-(R|B|G|L|H)\\d{3,4}$"
+    },
+    "immutable_gate_id": {
+      "type": "string",
+      "pattern": "^(ASC\\d{3}|IFRS\\d{2})-G\\d{3,4}$"
+    },
+    "immutable_leaf_id": {
+      "type": "string",
+      "pattern": "^(ASC\\d{3}|IFRS\\d{2})-L\\d{4}$"
+    },
+    "draft_node_id": {
+      "type": "string",
+      "pattern": "^DRAFT-(B|G|H|L)[0-9]{1,3}$"
+    },
+    "draft_or_immutable_node_id": {
+      "type": "string",
+      "pattern": "^((ASC\\d{3}|IFRS\\d{2})-(R|B|G|L|H)\\d{3,4}|DRAFT-(B|G|H|L)[0-9]{1,3})$"
+    },
+    "draft_or_immutable_gate_id": {
+      "type": "string",
+      "pattern": "^((ASC\\d{3}|IFRS\\d{2})-G\\d{3,4}|DRAFT-G[0-9]{1,3})$"
+    },
+    "draft_or_immutable_leaf_id": {
+      "type": "string",
+      "pattern": "^((ASC\\d{3}|IFRS\\d{2})-L\\d{4}|DRAFT-L[0-9]{1,3})$"
+    },
+    "draft_or_immutable_handoff_id": {
+      "type": "string",
+      "pattern": "^((ASC\\d{3}|IFRS\\d{2})-H\\d{3,4}|DRAFT-H[0-9]{1,3})$"
+    },
+    "value_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "nullable"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "TRI_STATE",
+            "ENUM",
+            "BOOLEAN",
+            "INTEGER",
+            "DECIMAL_USD",
+            "DECIMAL_PCT",
+            "STRING",
+            "DATE"
+          ]
+        },
+        "nullable": { "type": "boolean" },
+        "enum_values": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": ["string", "number", "boolean", "null"] }
+        }
+      },
+      "if": {
+        "properties": { "kind": { "const": "ENUM" } }
+      },
+      "then": {
+        "required": ["enum_values"]
+      }
+    },
+    "comparator": {
+      "type": "string",
+      "enum": [
+        "EQ",
+        "NE",
+        "IN",
+        "NOT_IN",
+        "GT",
+        "GTE",
+        "LT",
+        "LTE",
+        "EXISTS",
+        "IS_NULL",
+        "IS_TRUTHY",
+        "IS_FALSY"
+      ]
+    },
+    "numeric_comparator": {
+      "type": "string",
+      "enum": ["EQ", "NE", "GT", "GTE", "LT", "LTE"]
+    },
+    "draft_logic_expr": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "operands"],
+          "properties": {
+            "op": { "const": "ALL_OF" },
+            "operands": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/draft_logic_expr" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "operands"],
+          "properties": {
+            "op": { "const": "ANY_OF" },
+            "operands": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/draft_logic_expr" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "operand"],
+          "properties": {
+            "op": { "const": "NOT" },
+            "operand": { "$ref": "#/$defs/draft_logic_expr" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "leaf_id", "comparator"],
+          "properties": {
+            "op": { "const": "LEAF" },
+            "leaf_id": { "$ref": "#/$defs/draft_or_immutable_leaf_id" },
+            "comparator": { "$ref": "#/$defs/comparator" },
+            "value": {},
+            "compare_leaf_id": { "$ref": "#/$defs/draft_or_immutable_leaf_id" },
+            "quantifier": {
+              "type": "string",
+              "enum": ["CURRENT_ITEM", "ANY", "ALL"]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "comparator", "policy_key"],
+          "properties": {
+            "op": { "const": "CALC_VS_POLICY" },
+            "leaf_id": { "$ref": "#/$defs/draft_or_immutable_leaf_id" },
+            "ratio_numerator_leaf_id": { "$ref": "#/$defs/draft_or_immutable_leaf_id" },
+            "ratio_denominator_leaf_id": { "$ref": "#/$defs/draft_or_immutable_leaf_id" },
+            "comparator": { "$ref": "#/$defs/numeric_comparator" },
+            "policy_key": { "type": "string", "minLength": 1 },
+            "policy_multiplier": { "type": "number" },
+            "scale_factor": { "type": "number" },
+            "use_abs": { "type": "boolean" },
+            "quantifier": {
+              "type": "string",
+              "enum": ["CURRENT_ITEM", "ANY", "ALL"]
+            }
+          },
+          "anyOf": [
+            { "required": ["leaf_id"] },
+            { "required": ["ratio_numerator_leaf_id", "ratio_denominator_leaf_id"] }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "path", "comparator"],
+          "properties": {
+            "op": { "const": "SHARED_CONTEXT" },
+            "path": {
+              "type": "string",
+              "pattern": "^shared_context\\.(entity|transaction|cohorts)\\.[a-z0-9_]+$"
+            },
+            "comparator": { "$ref": "#/$defs/comparator" },
+            "value": {}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op"],
+          "properties": {
+            "op": { "const": "ELSE" }
+          }
+        }
+      ]
+    },
+    "tier_a_patch": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["patch_type", "node_id", "field", "new_value"],
+          "properties": {
+            "patch_type": { "const": "EDIT_DESCRIPTION_FIELD" },
+            "node_id": { "$ref": "#/$defs/immutable_node_id" },
+            "field": {
+              "type": "string",
+              "enum": [
+                "display_label",
+                "predicate_label",
+                "what_it_is",
+                "why_it_matters",
+                "goal"
+              ]
+            },
+            "previous_value": { "type": ["string", "null"] },
+            "new_value": { "type": ["string", "null"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["patch_type", "kb_id", "field", "new_value"],
+          "properties": {
+            "patch_type": { "const": "EDIT_KNOWLEDGE_CARD_FIELD" },
+            "kb_id": {
+              "type": "string",
+              "pattern": "^KB-(ASC\\d{3}|IFRS\\d{2})-[A-Z]\\d{3,4}-[A-Z0-9_]+-\\d{2}$"
+            },
+            "field": {
+              "type": "string",
+              "enum": [
+                "title",
+                "entry_type",
+                "industry_scope",
+                "human_discovery_playbook",
+                "agent_prompt_hint",
+                "common_traps",
+                "status"
+              ]
+            },
+            "previous_value": {},
+            "new_value": {}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["patch_type", "node_id", "card"],
+          "properties": {
+            "patch_type": { "const": "ADD_KNOWLEDGE_CARD" },
+            "node_id": { "$ref": "#/$defs/immutable_node_id" },
+            "card": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "industry_scope",
+                "entry_type",
+                "title",
+                "human_discovery_playbook",
+                "agent_prompt_hint",
+                "common_traps",
+                "ip_provenance"
+              ],
+              "properties": {
+                "kb_id": {
+                  "type": "string",
+                  "pattern": "^KB-(ASC\\d{3}|IFRS\\d{2})-[A-Z]\\d{3,4}-[A-Z0-9_]+-\\d{2}$"
+                },
+                "industry_scope": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "GENERAL",
+                      "ENTERPRISE_SAAS",
+                      "CYBERSECURITY",
+                      "AEROSPACE_DEFENSE",
+                      "INDUSTRIAL_MANUFACTURING",
+                      "PHARMA_LIFE_SCIENCES",
+                      "MARKETPLACE_CHANNEL"
+                    ]
+                  }
+                },
+                "entry_type": {
+                  "type": "string",
+                  "enum": [
+                    "DISCOVERY_AND_INTERPRETATION",
+                    "JUDGMENT_HEURISTIC",
+                    "PRACTICE_TRAP",
+                    "SEC_STAFF_THEME"
+                  ]
+                },
+                "title": { "type": "string", "minLength": 5 },
+                "human_discovery_playbook": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": { "type": "string", "minLength": 10 }
+                },
+                "agent_prompt_hint": { "type": "string", "minLength": 15 },
+                "common_traps": {
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 5 }
+                },
+                "sec_staff_pointers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["accession_or_ref", "original_summary_note"],
+                    "properties": {
+                      "accession_or_ref": { "type": "string", "minLength": 3 },
+                      "original_summary_note": { "type": "string", "minLength": 10 }
+                    }
+                  }
+                },
+                "ip_provenance": {
+                  "type": "string",
+                  "enum": ["ORIGINAL_CPA_AUTHORED", "PUBLIC_DOMAIN_US_GOV"]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "draft_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "draft_id",
+        "kind",
+        "parent_id",
+        "display_label",
+        "what_it_is",
+        "why_it_matters",
+        "goal"
+      ],
+      "properties": {
+        "draft_id": { "$ref": "#/$defs/draft_node_id" },
+        "kind": {
+          "type": "string",
+          "enum": ["BRANCH", "GATE", "HANDOFF", "LEAF"]
+        },
+        "parent_id": { "$ref": "#/$defs/draft_or_immutable_node_id" },
+        "display_label": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "predicate_label": {
+          "oneOf": [
+            { "type": "string", "minLength": 2, "maxLength": 120 },
+            { "type": "null" }
+          ]
+        },
+        "what_it_is": { "type": "string", "minLength": 10 },
+        "why_it_matters": { "type": "string", "minLength": 10 },
+        "goal": { "type": "string", "minLength": 10 },
+        "schema_key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "target_schema_file": { "type": "string", "minLength": 1 },
+        "parent_json_path": { "type": "string", "minLength": 1 },
+        "value_schema": { "$ref": "#/$defs/value_schema" },
+        "epistemic_tier": {
+          "type": "string",
+          "enum": [
+            "TIER_1_OBJECTIVE",
+            "TIER_2_QUASI_SUBJECTIVE",
+            "COMPUTED_DETERMINISTIC"
+          ]
+        },
+        "discovery_source": {
+          "type": "string",
+          "enum": [
+            "CONTRACT_TEXT",
+            "ERP_CATALOG_OR_BILLING",
+            "CREDIT_OR_LEGAL_FILE",
+            "ENGINEERING_OR_OPS_INQUIRY",
+            "COMPUTED_PYTHON"
+          ]
+        },
+        "bare_asc_pointers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "valid_verdicts": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "if": {
+        "properties": { "kind": { "const": "LEAF" } }
+      },
+      "then": {
+        "required": [
+          "schema_key",
+          "value_schema",
+          "epistemic_tier",
+          "discovery_source",
+          "predicate_label"
+        ],
+        "properties": {
+          "predicate_label": { "type": "string", "minLength": 2, "maxLength": 120 }
+        }
+      }
+    },
+    "gate_logic_edit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate_id", "evaluation_mode", "outcomes"],
+      "properties": {
+        "gate_id": { "$ref": "#/$defs/draft_or_immutable_gate_id" },
+        "evaluation_mode": {
+          "type": "string",
+          "enum": ["FIRST_MATCH_PRECEDENCE", "ALL_APPLICABLE"]
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["CONTRACT", "PER_ITEM"]
+        },
+        "item_collection_path": { "type": "string", "minLength": 1 },
+        "precondition": { "$ref": "#/$defs/draft_logic_expr" },
+        "not_applicable_verdict": { "type": "string", "minLength": 1 },
+        "outcomes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["outcome_id", "label", "verdict_code", "when"],
+            "properties": {
+              "outcome_id": { "type": "string", "minLength": 1 },
+              "label": { "type": "string", "minLength": 2 },
+              "verdict_code": { "type": "string", "minLength": 1 },
+              "emitted_handoff_id": {
+                "oneOf": [
+                  { "$ref": "#/$defs/draft_or_immutable_handoff_id" },
+                  { "type": "null" }
+                ]
+              },
+              "when": { "$ref": "#/$defs/draft_logic_expr" }
+            }
+          }
+        }
+      }
+    },
+    "contagion_spec_edit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gate_id",
+        "authority_pointer",
+        "mechanism",
+        "cohort_key_path",
+        "action_delta_leaf_id",
+        "trailing_numerator_leaf_id",
+        "trailing_denominator_leaf_id",
+        "policy_threshold_key",
+        "rolling_window_months",
+        "escape_hatch_leaf_ids"
+      ],
+      "properties": {
+        "gate_id": { "$ref": "#/$defs/draft_or_immutable_gate_id" },
+        "authority_pointer": { "type": "string", "minLength": 1 },
+        "mechanism": {
+          "type": "string",
+          "enum": [
+            "ROLLING_RATIO_CLIFF",
+            "BINARY_PRECEDENT_CLIFF",
+            "BEHAVIORAL_COUNT_CLIFF"
+          ]
+        },
+        "cohort_key_path": {
+          "type": "string",
+          "pattern": "^shared_context\\.cohorts\\.[a-z0-9_]+$"
+        },
+        "action_delta_leaf_id": { "$ref": "#/$defs/draft_or_immutable_leaf_id" },
+        "trailing_numerator_leaf_id": {
+          "oneOf": [
+            { "$ref": "#/$defs/draft_or_immutable_leaf_id" },
+            { "type": "null" }
+          ]
+        },
+        "trailing_denominator_leaf_id": {
+          "oneOf": [
+            { "$ref": "#/$defs/draft_or_immutable_leaf_id" },
+            { "type": "null" }
+          ]
+        },
+        "policy_threshold_key": {
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "null" }
+          ]
+        },
+        "rolling_window_months": { "type": ["integer", "null"], "minimum": 1 },
+        "escape_hatch_leaf_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/draft_or_immutable_leaf_id" }
+        }
+      },
+      "if": {
+        "properties": {
+          "mechanism": {
+            "enum": ["ROLLING_RATIO_CLIFF", "BEHAVIORAL_COUNT_CLIFF"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "policy_threshold_key": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "lifecycle_edit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node_id", "action", "superseded_by", "reason"],
+      "properties": {
+        "node_id": { "$ref": "#/$defs/immutable_node_id" },
+        "action": {
+          "type": "string",
+          "enum": ["DEPRECATE", "SUPERSEDE"]
+        },
+        "superseded_by": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/draft_or_immutable_node_id" }
+        },
+        "reason": { "type": "string", "minLength": 10 }
+      }
+    },
+    "escalation_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_type", "proposed_identifier", "justification"],
+      "properties": {
+        "request_type": {
+          "type": "string",
+          "enum": [
+            "NEW_HANDOFF_PORT",
+            "NEW_POLICY_KEY",
+            "NEW_CALCULATOR_METRIC",
+            "NEW_SHARED_CONTEXT_FIELD"
+          ]
+        },
+        "target_topic": { "type": ["string", "null"] },
+        "proposed_identifier": { "type": "string", "minLength": 2 },
+        "justification": { "type": "string", "minLength": 10 }
+      }
+    },
+    "scenario_test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "description",
+        "gate_id",
+        "leaf_values",
+        "expected_outcome_id",
+        "expected_verdict_code"
+      ],
+      "properties": {
+        "scenario_id": { "type": "string", "minLength": 2 },
+        "description": { "type": "string", "minLength": 5 },
+        "gate_id": { "$ref": "#/$defs/draft_or_immutable_gate_id" },
+        "leaf_values": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/draft_or_immutable_leaf_id" },
+          "additionalProperties": {}
+        },
+        "shared_context_overrides": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "policy_overrides": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "expected_outcome_id": { "type": "string", "minLength": 1 },
+        "expected_verdict_code": { "type": "string", "minLength": 1 }
+      }
+    },
+    "tier_b_changes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "draft_nodes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/draft_node" }
+        },
+        "gate_logic_edits": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/gate_logic_edit" }
+        },
+        "contagion_spec_edits": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/contagion_spec_edit" }
+        },
+        "lifecycle_edits": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/lifecycle_edit" }
+        },
+        "escalation_requests": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/escalation_request" }
+        },
+        "scenario_tests": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/scenario_test" }
+        }
+      },
+      "anyOf": [
+        { "required": ["draft_nodes"] },
+        { "required": ["gate_logic_edits"] },
+        { "required": ["contagion_spec_edits"] },
+        { "required": ["lifecycle_edits"] },
+        { "required": ["escalation_requests"] }
+      ],
+      "if": {
+        "required": ["gate_logic_edits"],
+        "properties": {
+          "gate_logic_edits": { "minItems": 1 }
+        }
+      },
+      "then": {
+        "required": ["scenario_tests"],
+        "properties": {
+          "scenario_tests": { "minItems": 1 }
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "proposal_id": {
+      "type": "string",
+      "pattern": "^prop-[a-z0-9]{8,24}$"
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["TIER_A_TEXT_PATCH", "TIER_B_STRUCTURAL"]
+    },
+    "topic": {
+      "type": "string",
+      "enum": ["asc606", "asc842"]
+    },
+    "base_engine_git_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{7,40}$"
+    },
+    "base_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "submitted_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["github_handle"],
+      "properties": {
+        "github_handle": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "display_credit": { "type": ["string", "null"], "maxLength": 120 }
+      }
+    },
+    "clean_room_attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "original_work_confirmed",
+        "no_copyrighted_prose_confirmed"
+      ],
+      "properties": {
+        "original_work_confirmed": { "const": true },
+        "no_copyrighted_prose_confirmed": { "const": true }
+      }
+    },
+    "summary": { "type": "string", "minLength": 5, "maxLength": 240 },
+    "rationale": { "type": "string", "minLength": 10 },
+    "authority_pointers": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 3 }
+    },
+    "stage1_validation_report": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "tier_a_patches": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/tier_a_patch" }
+    },
+    "tier_b_changes": { "$ref": "#/$defs/tier_b_changes" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "tier": { "const": "TIER_A_TEXT_PATCH" } }
+      },
+      "then": {
+        "required": ["tier_a_patches"],
+        "not": { "required": ["tier_b_changes"] }
+      }
+    },
+    {
+      "if": {
+        "properties": { "tier": { "const": "TIER_B_STRUCTURAL" } }
+      },
+      "then": {
+        "required": ["tier_b_changes"],
+        "not": { "required": ["tier_a_patches"] }
+      }
+    }
+  ]
+}
