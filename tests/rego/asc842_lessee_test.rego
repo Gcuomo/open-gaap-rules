@@ -224,6 +224,26 @@ test_short_term_lease_expedient_prunes_classification if {
 	pt.gates["ASC842-G004"].status == "EXPLICITLY_PRUNED"
 }
 
+test_short_term_lease_requires_explicit_no_not_null_purchase_option if {
+	inp := object.union(_base_operating_lease, {
+		"facts": object.union(_base_operating_lease.facts, {
+			"term_and_rate": object.union(_base_operating_lease.facts.term_and_rate, {
+				"noncancelable_term_months": 12,
+				"elects_short_term_lease_exemption": "YES",
+				"purchase_option_exists": null,
+				"purchase_option_reasonably_certain": null,
+			}),
+		}),
+		"computed": object.union(_base_operating_lease.computed, {
+			"effective_lease_term_months": 12,
+		}),
+	})
+	d := pipeline.decision with input as inp
+	d.lease_classification != "SHORT_TERM_EXEMPT"
+	some v in d.policy_violations
+	v.violation_code == "INELIGIBLE_SHORT_TERM_LEASE_EXEMPTION"
+}
+
 test_no_lease_when_supplier_substitution_is_substantive if {
 	inp := object.union(_base_operating_lease, {
 		"facts": object.union(_base_operating_lease.facts, {

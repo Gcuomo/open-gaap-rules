@@ -74,15 +74,19 @@ effective_lease_term_months := _t.noncancelable_term_months + _t.renewal_option_
 } else := null
 
 # Short-term lease practical expedient (ASC 842-20-25-2)
-_purchase_option_rc if {
-	common.is_yes(_t.purchase_option_exists)
-	common.is_yes(_t.purchase_option_reasonably_certain)
+# Required leaves: null/omitted purchase option fields must NOT equate to "NO".
+_no_reasonably_certain_purchase_option if {
+	common.is_no(object.get(_t, "purchase_option_exists", null))
+}
+
+_no_reasonably_certain_purchase_option if {
+	common.is_no(object.get(_t, "purchase_option_reasonably_certain", null))
 }
 
 _short_term_eligible if {
 	is_number(effective_lease_term_months)
 	effective_lease_term_months <= _short_term_max
-	not _purchase_option_rc
+	_no_reasonably_certain_purchase_option
 }
 
 short_term_exempt_applied if {

@@ -3222,34 +3222,47 @@
                 "comparator": "IS_TRUTHY"
               },
               {
-                "op": "NOT",
-                "operand": {
-                  "op": "ANY_OF",
-                  "operands": [
-                    {
-                      "op": "CALC_VS_POLICY",
-                      "leaf_id": "ASC606-L0002",
-                      "comparator": "LTE",
-                      "policy_key": "asc340_40.commensurate_max_spread_pct"
-                    },
-                    {
-                      "op": "ALL_OF",
-                      "operands": [
-                        {
-                          "op": "LEAF",
-                          "leaf_id": "ASC606-L0002",
-                          "comparator": "IS_NULL"
-                        },
-                        {
-                          "op": "LEAF",
-                          "leaf_id": "ASC606-L0046",
-                          "comparator": "EQ",
-                          "value": "YES"
-                        }
-                      ]
-                    }
-                  ]
-                }
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "CALC_VS_POLICY",
+                    "leaf_id": "ASC606-L0002",
+                    "comparator": "GT",
+                    "policy_key": "asc340_40.commensurate_max_spread_pct"
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC606-L0002",
+                        "comparator": "IS_NULL"
+                      },
+                      {
+                        "op": "ANY_OF",
+                        "operands": [
+                          {
+                            "op": "LEAF",
+                            "leaf_id": "ASC606-L0046",
+                            "comparator": "EQ",
+                            "value": "NO"
+                          },
+                          {
+                            "op": "LEAF",
+                            "leaf_id": "ASC606-L0046",
+                            "comparator": "EQ",
+                            "value": "UNCLEAR"
+                          },
+                          {
+                            "op": "LEAF",
+                            "leaf_id": "ASC606-L0046",
+                            "comparator": "IS_NULL"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }

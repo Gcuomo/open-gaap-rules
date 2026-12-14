@@ -148,3 +148,77 @@ def test_strict_engine_isolation_zero_metadata_in_core_schemas_or_opa_data() -> 
         doc = json.loads(data_file.read_text(encoding="utf-8"))
         for forbidden in ("gate_logic", "descriptions", "decision_logic"):
             assert forbidden not in doc
+
+
+def _is_leaf_required_in_schema(schema_doc: dict, json_path: str) -> bool:
+    """Return True iff every ancestor object along ``json_path`` AND the leaf itself are required."""
+    defs = schema_doc.get("$defs", {})
+    segments = [s for s in json_path.strip("/").split("/") if s]
+    node = schema_doc
+    for seg in segments[:-1]:
+        is_arr = seg.endswith("[]")
+        key = seg[:-2] if is_arr else seg
+        if "$ref" in node:
+            node = defs.get(str(node["$ref"]).split("/")[-1], {})
+        if key not in node.get("required", []):
+            return False
+        node = node.get("properties", {}).get(key, {})
+        if is_arr:
+            node = node.get("items", {})
+        if "$ref" in node:
+            node = defs.get(str(node["$ref"]).split("/")[-1], {})
+    leaf_key = segments[-1].replace("[]", "")
+    return leaf_key in node.get("required", [])
+
+
+@pytest.mark.parametrize("topic", ["asc606", "asc842"])
+def test_zero_not_eq_yes_and_no_is_null_on_required_leaves(topic: str) -> None:
+    idx_path = PATHS.asc842_node_index_path if topic == "asc842" else PATHS.node_index_path
+    gl_path = PATHS.asc842_gate_logic_path if topic == "asc842" else PATHS.asc606_gate_logic_path
+    idx = json.loads(idx_path.read_text(encoding="utf-8"))
+    gl = json.loads(gl_path.read_text(encoding="utf-8"))
+
+    schema_cache: dict[str, dict] = {}
+    required_leaf_ids: set[str] = set()
+    for leaf in idx["leaves"]:
+        if leaf["status"] != "ACTIVE":
+            continue
+        sf = leaf["schema_file"]
+        if sf not in schema_cache:
+            schema_cache[sf] = json.loads((PATHS.schemas_dir / sf).read_text(encoding="utf-8"))
+        if _is_leaf_required_in_schema(schema_cache[sf], leaf["json_path"]):
+            required_leaf_ids.add(leaf["node_id"])
+
+    def _walk(expr: dict, gate_id: str, branch_id: str, under_not: bool = False) -> None:
+        op = expr.get("op")
+        if op == "NOT":
+            _walk(expr["operand"], gate_id, branch_id, under_not=True)
+        elif op in {"ALL_OF", "ANY_OF"}:
+            for sub in expr.get("operands", []):
+                _walk(sub, gate_id, branch_id, under_not=under_not)
+        elif op == "LEAF":
+            lid = expr["leaf_id"]
+            comp = expr["comparator"]
+            if under_not and comp == "EQ" and expr.get("value") == "YES":
+                raise AssertionError(
+                    f"{topic} {gate_id}/{branch_id}: forbidden NOT({lid} == 'YES') form; use explicit 'NO'."
+                )
+            if comp == "IS_NULL" and lid in required_leaf_ids:
+                raise AssertionError(
+                    f"{topic} {gate_id}/{branch_id}: forbidden IS_NULL on required leaf {lid}."
+                )
+
+    for gid, gspec in gl["gates"].items():
+        if "precondition" in gspec:
+            _walk(gspec["precondition"], gid, "precondition")
+        for br in gspec["branches"]:
+            _walk(br["when"], gid, br["branch_id"])
+
+    if topic == "asc842":
+        # Verify schema itself refuses null or missing purchase_option_exists / purchase_option_reasonably_certain
+        core_schema = schema_cache["asc842_lease_core.schema.json"]
+        tr_props = core_schema["properties"]["facts"]["properties"]["term_and_rate"]
+        assert "purchase_option_exists" in tr_props["required"]
+        assert "purchase_option_reasonably_certain" in tr_props["required"]
+        assert tr_props["properties"]["purchase_option_exists"]["$ref"] == "#/$defs/triStateOrLegacyBool"
+        assert tr_props["properties"]["purchase_option_reasonably_certain"]["$ref"] == "#/$defs/triStateOrLegacyBool"
