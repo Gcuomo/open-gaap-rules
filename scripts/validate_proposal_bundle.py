@@ -103,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         if args.markdown_out is not None:
             args.markdown_out.parent.mkdir(parents=True, exist_ok=True)
-            args.markdown_out.write_text(err_md, encoding="utf-8")
+            args.markdown_out.write_text(err_md, encoding="utf-8", newline="\n")
         print(f"[FAIL] {exc}", file=sys.stderr)
         return 1
 
@@ -115,11 +115,12 @@ def main(argv: list[str] | None = None) -> int:
         args.json_out.write_text(
             json.dumps(report.to_dict(), indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
+            newline="\n",
         )
 
     if args.markdown_out is not None:
         args.markdown_out.parent.mkdir(parents=True, exist_ok=True)
-        args.markdown_out.write_text(md_text, encoding="utf-8")
+        args.markdown_out.write_text(md_text, encoding="utf-8", newline="\n")
 
     print(md_text)
 

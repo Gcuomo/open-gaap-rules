@@ -2,15 +2,15 @@
   "schema_version": "2.2.0",
   "bundle_scope": "usgaap.asc842",
   "engine_version": "0.1.0",
-  "engine_git_sha": "f7729c9984a13edaa0aeb17e99d4a2a396f62fa0",
+  "engine_git_sha": "750a867201f6c9d9c915a4e54a7c65e2993364ef",
   "opa_version": "1.23.1",
   "entrypoints": [
     "usgaap/asc842/pipeline/decision",
     "usgaap/asc842/pipeline/proof_trace"
   ],
   "wasm_bytes": 289416,
-  "manifest_sha256": "2c369ac63c0d8139aa38def29c8bd2ec72d3f1a2d76cb219f205f7e5f52c00c3",
+  "manifest_sha256": "c4d7da338d5109f460ba5c8b4d6d2c6fc0b77fb479749f2c7c5c2c14c342f223",
   "wasm_sha256": "608da530c4f9b09e49baf433a7383d6fe9209928120f66de9825147f95b35a50",
   "data_sha256": "39dbd2c59463d42d9d312c1e1855f3261c8b59ae2fc886bfc2d49e6034e86a71",
-  "built_at_utc": "2026-12-14T20:23:21.651478+00:00"
+  "built_at_utc": "2026-12-15T17:26:33.833674+00:00"
 }

@@ -845,7 +845,7 @@ def export_tree_manifest(
     )
     out.parent.mkdir(parents=True, exist_ok=True)
     manifest = build_tree_manifest(topic=cfg["topic"])
-    out.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    out.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     return out
 
 

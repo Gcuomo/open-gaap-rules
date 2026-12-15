@@ -1,0 +1,3 @@
+# Pin tracked dist bundle JSON artifacts to LF across Windows/macOS/Linux
+# so manifest_sha256 in bundle_meta.json matches identically on every OS.
+dist/*-bundle/*.json text eol=lf

@@ -1765,7 +1765,9 @@ def apply_tier_a_proposal(
         touched.append(rel)
         if not dry_run:
             desc_path.write_text(
-                json.dumps(desc_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+                json.dumps(desc_doc, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+                newline="\n",
             )
 
     for kb_path, card in sorted(pending_kb_writes.items()):
@@ -1778,7 +1780,9 @@ def apply_tier_a_proposal(
         if not dry_run:
             kb_path.parent.mkdir(parents=True, exist_ok=True)
             kb_path.write_text(
-                json.dumps(card, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+                json.dumps(card, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+                newline="\n",
             )
 
     return touched

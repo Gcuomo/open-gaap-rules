@@ -150,7 +150,7 @@ def _compile_and_extract_wasm(
         if not extracted_wasm:
             raise RuntimeError("OPA WASM archive did not contain policy.wasm.")
         if not extracted_data:
-            data_path.write_text("{}", encoding="utf-8")
+            data_path.write_text("{}", encoding="utf-8", newline="\n")
 
     if rel_bundle_in_root is not None and local_bundle_path.exists():
         (out_dir / "bundle.tar.gz").write_bytes(local_bundle_path.read_bytes())
@@ -205,7 +205,9 @@ def build_wasm_bundle(
         "data_sha256": _sha256_file(data_path),
         "built_at_utc": datetime.now(timezone.utc).isoformat(),
     }
-    (out_dir / "bundle_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    (out_dir / "bundle_meta.json").write_text(
+        json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     return meta
 
 
@@ -252,7 +254,9 @@ def build_asc842_wasm_bundle(
         "data_sha256": _sha256_file(data_path),
         "built_at_utc": datetime.now(timezone.utc).isoformat(),
     }
-    (out_dir / "bundle_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    (out_dir / "bundle_meta.json").write_text(
+        json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     return meta
 
 
@@ -292,7 +296,9 @@ def build_meta_router_wasm_bundle(
         "data_sha256": _sha256_file(data_path),
         "built_at_utc": datetime.now(timezone.utc).isoformat(),
     }
-    (out_dir / "bundle_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    (out_dir / "bundle_meta.json").write_text(
+        json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     return meta
 
 
