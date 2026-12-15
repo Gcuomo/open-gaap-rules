@@ -6,10 +6,10 @@
     "ASC606-R001": {
       "display_label": "Revenue Recognition Engine",
       "predicate_label": null,
-      "what_it_is": "Top-level deterministic rules engine orchestrating revenue contract evaluation, overlays, and proof tracing.",
+      "what_it_is": "Top-level deterministic rules engine orchestrating revenue contract evaluation, overlays, and proof tracing. Open Source logic rules.",
       "why_it_matters": "Coordinates sequential short-circuiting so downstream stages execute only when upstream criteria are satisfied.",
       "goal": "Produce a reproducible, audit-ready revenue treatment conclusion with complete node accountability.",
-      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "provenance": "CPA_REVIEWED",
       "source_rego_sha256": "6c8f64bef91ea3281d742061d1d5612c15263fe136ba0be19cd6ac59af75c077"
     },
     "ASC606-B001": {
