@@ -1,0 +1,143 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-engine:
+    name: OPA, Pytest, IP Lint & Manifest Freshness
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout open-gaap-rules
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up OPA CLI
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: "1.23.1"
+
+      - name: Install engine dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Check OPA Rego v1 syntax & run OPA unit tests
+        run: |
+          opa check --strict rego/ tests/rego/
+          opa test data/ rego/ tests/rego/ -v
+
+      - name: Verify committed dist manifest digests match bundle_meta.json
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import shutil
+          import sys
+          from pathlib import Path
+
+          snap_root = Path("/tmp/committed-dist")
+          if snap_root.exists():
+              shutil.rmtree(snap_root)
+
+          for b in ("asc606-bundle", "asc842-bundle", "meta-router-bundle"):
+              src_dir = Path("dist") / b
+              dst_dir = snap_root / b
+              dst_dir.mkdir(parents=True, exist_ok=True)
+              meta_p = src_dir / "bundle_meta.json"
+              if not meta_p.exists():
+                  print(f"[FAIL] Missing tracked {meta_p}", file=sys.stderr)
+                  sys.exit(1)
+              shutil.copy2(meta_p, dst_dir / "bundle_meta.json")
+              meta = json.loads(meta_p.read_text(encoding="utf-8"))
+              man_p = src_dir / "tree_manifest.json"
+              if man_p.exists():
+                  shutil.copy2(man_p, dst_dir / "tree_manifest.json")
+                  actual = hashlib.sha256(man_p.read_bytes()).hexdigest()
+                  if meta.get("manifest_sha256") != actual:
+                      print(
+                          f"[FAIL] Committed {man_p} sha256 ({actual}) != "
+                          f"bundle_meta.json manifest_sha256 ({meta.get('manifest_sha256')})",
+                          file=sys.stderr,
+                      )
+                      sys.exit(1)
+          print("Committed dist/*-bundle JSON digests verified.")
+          PY
+
+      - name: Rebuild manifests and isolated WASM bundles
+        run: |
+          python scripts/export_tree_manifest.py --all
+          python scripts/build_wasm_bundle.py
+
+      - name: Run Python test suite
+        run: pytest tests/python/ -v
+
+      - name: Run clean-room IP provenance linter
+        run: |
+          python -m open_gaap_rules.verifiers.ip_linter \
+            data/ examples/ metadata/ knowledge/ \
+            dist/asc606-bundle/tree_manifest.json \
+            dist/asc842-bundle/tree_manifest.json
+
+      - name: Verify tracked dist manifests & bundle_meta are fresh
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          snap_root = Path("/tmp/committed-dist")
+          stale = []
+
+          for b in ("asc606-bundle", "asc842-bundle", "meta-router-bundle"):
+              # 1. Compare tree_manifest.json semantics (ignoring wall-clock generated_at_utc)
+              man_p = Path("dist") / b / "tree_manifest.json"
+              snap_man_p = snap_root / b / "tree_manifest.json"
+              if man_p.exists():
+                  fresh_man = json.loads(man_p.read_text(encoding="utf-8"))
+                  comm_man = json.loads(snap_man_p.read_text(encoding="utf-8"))
+                  fresh_sem = {k: v for k, v in fresh_man.items() if k != "generated_at_utc"}
+                  comm_sem = {k: v for k, v in comm_man.items() if k != "generated_at_utc"}
+                  if fresh_sem != comm_sem:
+                      stale.append(f"{man_p} content differs from committed manifest")
+
+              # 2. Compare bundle_meta.json deterministic fields (ignoring wall-clock & git SHA)
+              meta_p = Path("dist") / b / "bundle_meta.json"
+              snap_meta_p = snap_root / b / "bundle_meta.json"
+              fresh_meta = json.loads(meta_p.read_text(encoding="utf-8"))
+              comm_meta = json.loads(snap_meta_p.read_text(encoding="utf-8"))
+              volatile = {"built_at_utc", "engine_git_sha", "manifest_sha256"}
+              fresh_det = {k: v for k, v in fresh_meta.items() if k not in volatile}
+              comm_det = {k: v for k, v in comm_meta.items() if k not in volatile}
+              if fresh_det != comm_det:
+                  stale.append(f"{meta_p} deterministic metadata differs: {comm_det} != {fresh_det}")
+
+          if stale:
+              for msg in stale:
+                  print(f"[FAIL] Stale tracked bundle artifact: {msg}", file=sys.stderr)
+              print(
+                  "Re-run `python scripts/export_tree_manifest.py --all && python scripts/build_wasm_bundle.py` "
+                  "and commit the updated dist/*-bundle/{tree_manifest,bundle_meta}.json files.",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+
+          # Restore timestamp-only changes so git diff --exit-code verifies zero unexpected drift
+          subprocess.run(
+              ["git", "checkout", "--", "dist/asc606-bundle/tree_manifest.json", "dist/asc606-bundle/bundle_meta.json",
+               "dist/asc842-bundle/tree_manifest.json", "dist/asc842-bundle/bundle_meta.json",
+               "dist/meta-router-bundle/bundle_meta.json"],
+              check=True,
+          )
+          PY
+          git diff --exit-code dist/*-bundle/tree_manifest.json dist/*-bundle/bundle_meta.json

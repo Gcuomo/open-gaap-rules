@@ -1,0 +1,43 @@
+name: Notify Web Deploy
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "dist/*-bundle/tree_manifest.json"
+      - "dist/*-bundle/bundle_meta.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch-web-sync:
+    name: Dispatch rules_manifest_updated to gaap-tree-web
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger gaap-tree-web repository_dispatch
+        env:
+          WEB_DEPLOY_DISPATCH_TOKEN: ${{ secrets.WEB_DEPLOY_DISPATCH_TOKEN }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          RULES_SHA: ${{ github.sha }}
+        run: |
+          if [ -z "${WEB_DEPLOY_DISPATCH_TOKEN}" ]; then
+            echo "::notice::WEB_DEPLOY_DISPATCH_TOKEN secret is not configured; skipping repository_dispatch to ${REPO_OWNER}/gaap-tree-web."
+            exit 0
+          fi
+
+          HTTP_CODE=$(curl -sS -o /tmp/dispatch_resp.txt -w "%{http_code}" \
+            -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${WEB_DEPLOY_DISPATCH_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${REPO_OWNER}/gaap-tree-web/dispatches" \
+            -d "{\"event_type\":\"rules_manifest_updated\",\"client_payload\":{\"rules_sha\":\"${RULES_SHA}\"}}")
+
+          if [ "${HTTP_CODE}" != "204" ]; then
+            echo "::error::repository_dispatch to ${REPO_OWNER}/gaap-tree-web failed with HTTP ${HTTP_CODE}: $(cat /tmp/dispatch_resp.txt)"
+            exit 1
+          fi
+
+          echo "Dispatched rules_manifest_updated (rules_sha=${RULES_SHA}) to ${REPO_OWNER}/gaap-tree-web."

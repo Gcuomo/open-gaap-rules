@@ -4,8 +4,12 @@
 venv/
 env/
 
-# Build & release artifacts
-dist/
+# Build & release artifacts (track JSON manifests/metadata for web sync; ignore WASM & runtime data)
+dist/*
+!dist/*-bundle/
+dist/*-bundle/*
+!dist/*-bundle/tree_manifest.json
+!dist/*-bundle/bundle_meta.json
 build/
 *.egg-info/
 *.tar.gz

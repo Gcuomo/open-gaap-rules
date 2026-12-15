@@ -1,0 +1,17 @@
+{
+  "schema_version": "2.2.0",
+  "bundle_scope": "usgaap.asc606",
+  "engine_version": "0.1.0",
+  "engine_git_sha": "f7729c9984a13edaa0aeb17e99d4a2a396f62fa0",
+  "opa_version": "1.23.1",
+  "entrypoints": [
+    "usgaap/asc606/pipeline/decision",
+    "usgaap/asc606/pipeline/proof_trace",
+    "usgaap/asc606/overlays/contract_modifications/decision"
+  ],
+  "wasm_bytes": 461930,
+  "manifest_sha256": "26638cdaa3722dde68016d64c5f39700320a692597d02e74fa22d2d0e5278620",
+  "wasm_sha256": "a901486a7ce7a620ea2b82a1aa4fec92147f7f9c611c99eb09ef6e7fa1af2316",
+  "data_sha256": "39dbd2c59463d42d9d312c1e1855f3261c8b59ae2fc886bfc2d49e6034e86a71",
+  "built_at_utc": "2026-12-14T20:23:20.809125+00:00"
+}

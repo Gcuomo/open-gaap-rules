@@ -12,13 +12,14 @@ on:
 
 permissions:
   contents: read
-  issues: write
-  pull-requests: write
 
 jobs:
   validate-proposal:
     name: Stage 2 Proposal Validation
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     if: >-
       github.event_name == 'workflow_dispatch' ||
       contains(github.event.issue.labels.*.name, 'proposal:tier-a') ||
@@ -27,10 +28,10 @@ jobs:
       - name: Checkout open-gaap-rules
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
+      - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.13"
 
       - name: Install engine dependencies
         run: |
@@ -52,9 +53,6 @@ jobs:
             });
             fs.writeFileSync("issue_body.md", issue.body || "", "utf8");
             core.exportVariable("TARGET_ISSUE_NUMBER", String(issueNumber));
-
-      - name: Export fresh manifests for SHA comparison
-        run: python scripts/export_tree_manifest.py --all
 
       - name: Run Stage 2 ProposalBundle validator
         id: validate
@@ -134,10 +132,15 @@ jobs:
       - name: Checkout open-gaap-rules
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
+      - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.13"
+
+      - name: Set up OPA CLI
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: "1.23.1"
 
       - name: Install engine dependencies
         run: |
@@ -187,27 +190,77 @@ jobs:
           print("Verified Tier A scope:", ", ".join(paths))
           PY
 
-      - name: Re-export manifests and run verification suite
+      - name: Re-export manifests, preserve wasm_sha256, and run full verification suite
         run: |
-          python scripts/export_tree_manifest.py --all
+          python - <<'PY'
+          import hashlib
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          # Snapshot pre-patch wasm_sha256 and semantic manifests for unchanged-bundle preservation
+          bundles = ("asc606-bundle", "asc842-bundle", "meta-router-bundle")
+          before_meta = {}
+          before_manifest_sem = {}
+          for b in bundles:
+              meta_p = Path("dist") / b / "bundle_meta.json"
+              if meta_p.exists():
+                  before_meta[b] = json.loads(meta_p.read_text(encoding="utf-8"))
+              man_p = Path("dist") / b / "tree_manifest.json"
+              if man_p.exists():
+                  doc = json.loads(man_p.read_text(encoding="utf-8"))
+                  doc.pop("generated_at_utc", None)
+                  before_manifest_sem[b] = doc
+
+          subprocess.run([sys.executable, "scripts/export_tree_manifest.py", "--all"], check=True)
+          subprocess.run([sys.executable, "scripts/build_wasm_bundle.py"], check=True)
+
+          for b in bundles:
+              meta_p = Path("dist") / b / "bundle_meta.json"
+              new_meta = json.loads(meta_p.read_text(encoding="utf-8"))
+              if b in before_meta and new_meta.get("wasm_sha256") != before_meta[b].get("wasm_sha256"):
+                  print(
+                      f"[FAIL] Tier A unexpectedly altered wasm_sha256 for {b}: "
+                      f"{before_meta[b].get('wasm_sha256')} -> {new_meta.get('wasm_sha256')}",
+                      file=sys.stderr,
+                  )
+                  sys.exit(1)
+              man_p = Path("dist") / b / "tree_manifest.json"
+              if man_p.exists():
+                  new_doc = json.loads(man_p.read_text(encoding="utf-8"))
+                  actual_sha = hashlib.sha256(man_p.read_bytes()).hexdigest()
+                  if new_meta.get("manifest_sha256") != actual_sha:
+                      print(f"[FAIL] manifest_sha256 mismatch in {b}/bundle_meta.json", file=sys.stderr)
+                      sys.exit(1)
+                  new_sem = dict(new_doc)
+                  new_sem.pop("generated_at_utc", None)
+                  if b in before_manifest_sem and new_sem == before_manifest_sem[b]:
+                      # Restore untouched topic bundle to avoid noisy timestamp-only diffs
+                      subprocess.run(["git", "checkout", "--", str(man_p), str(meta_p)], check=True)
+              else:
+                  # meta-router-bundle has no tree_manifest.json; keep its committed bundle_meta.json untouched
+                  subprocess.run(["git", "checkout", "--", str(meta_p)], check=True)
+          PY
+          pytest tests/python/ -q
           python -m open_gaap_rules.verifiers.ip_linter data/ examples/ metadata/ knowledge/ dist/asc606-bundle/tree_manifest.json dist/asc842-bundle/tree_manifest.json
-          pytest tests/python/test_proposal_bundle_and_palette.py tests/python/test_ip_linter.py -q
 
       - name: Open Pull Request for Tier A text/knowledge patch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           rm -f issue_body.md report.json report.md
           BRANCH="proposal/tier-a-issue-${ISSUE_NUMBER}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "${BRANCH}"
-          git add metadata/*_descriptions.json knowledge/general/
+          git add metadata/*_descriptions.json knowledge/general/ dist/*-bundle/tree_manifest.json dist/*-bundle/bundle_meta.json
           git commit -m "Apply approved Tier A proposal from issue #${ISSUE_NUMBER}"
           git push -u origin "${BRANCH}" --force
           gh pr create \
             --title "Tier A Proposal: Issue #${ISSUE_NUMBER}" \
             --body "Automated deterministic Tier A patch generated from approved issue #${ISSUE_NUMBER}. Closes #${ISSUE_NUMBER}." \
             --head "${BRANCH}" \
-            --base main
+            --base "${DEFAULT_BRANCH}"
