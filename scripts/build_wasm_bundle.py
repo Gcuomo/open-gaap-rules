@@ -145,7 +145,7 @@ def _compile_and_extract_wasm(
             elif clean_name == "data.json":
                 src = tf.extractfile(member)
                 if src is not None:
-                    data_path.write_bytes(src.read())
+                    data_path.write_bytes(src.read().replace(b"\r\n", b"\n"))
                     extracted_data = True
         if not extracted_wasm:
             raise RuntimeError("OPA WASM archive did not contain policy.wasm.")

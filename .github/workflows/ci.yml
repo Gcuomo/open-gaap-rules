@@ -70,6 +70,19 @@ jobs:
                           file=sys.stderr,
                       )
                       sys.exit(1)
+              data_p = src_dir / "data.json"
+              if not data_p.exists():
+                  print(f"[FAIL] Missing tracked {data_p}", file=sys.stderr)
+                  sys.exit(1)
+              shutil.copy2(data_p, dst_dir / "data.json")
+              actual_data = hashlib.sha256(data_p.read_bytes()).hexdigest()
+              if meta.get("data_sha256") != actual_data:
+                  print(
+                      f"[FAIL] Committed {data_p} sha256 ({actual_data}) != "
+                      f"bundle_meta.json data_sha256 ({meta.get('data_sha256')})",
+                      file=sys.stderr,
+                  )
+                  sys.exit(1)
           print("Committed dist/*-bundle JSON digests verified.")
           PY
 
@@ -86,7 +99,10 @@ jobs:
           python -m open_gaap_rules.verifiers.ip_linter \
             data/ examples/ metadata/ knowledge/ \
             dist/asc606-bundle/tree_manifest.json \
-            dist/asc842-bundle/tree_manifest.json
+            dist/asc842-bundle/tree_manifest.json \
+            dist/asc606-bundle/data.json \
+            dist/asc842-bundle/data.json \
+            dist/meta-router-bundle/data.json
 
       - name: Verify tracked dist manifests & bundle_meta are fresh
         run: |
@@ -140,4 +156,4 @@ jobs:
               check=True,
           )
           PY
-          git diff --exit-code dist/*-bundle/tree_manifest.json dist/*-bundle/bundle_meta.json
+          git diff --exit-code dist/*-bundle/tree_manifest.json dist/*-bundle/bundle_meta.json dist/*-bundle/data.json

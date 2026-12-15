@@ -229,7 +229,20 @@ def lint_document(document: Any, source: str = "<memory>") -> list[IPLintViolati
     if "ip_provenance" in document or any(k in document for k in RECORD_COLLECTION_KEYS):
         return _lint_container(document, source=source, path="$")
 
-    # OPA data namespace wrapper (e.g., {"company_policy": {...}} or {"asc_active_registry": {...}})
+    # OPA data namespace wrapper(s) (single-file {"company_policy": {...}} or combined bundle data.json)
+    if len(document) == 0 and Path(source).name == "data.json":
+        return []
+    if len(document) >= 1 and all(
+        isinstance(inner, dict)
+        and ("ip_provenance" in inner or any(k in inner for k in RECORD_COLLECTION_KEYS))
+        for inner in document.values()
+    ):
+        violations = []
+        for wrapper_key, inner in sorted(document.items()):
+            violations.extend(
+                _lint_container(inner, source=source, path=f"$.{wrapper_key}")
+            )
+        return violations
     if len(document) == 1:
         (wrapper_key, inner), = document.items()
         if isinstance(inner, dict):

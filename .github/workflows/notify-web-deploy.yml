@@ -6,6 +6,7 @@ on:
     paths:
       - "dist/*-bundle/tree_manifest.json"
       - "dist/*-bundle/bundle_meta.json"
+      - "dist/*-bundle/data.json"
   workflow_dispatch:
 
 permissions:
