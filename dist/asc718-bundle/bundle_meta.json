@@ -1,0 +1,16 @@
+{
+  "schema_version": "2.2.0",
+  "bundle_scope": "usgaap.asc718",
+  "engine_version": "0.1.0",
+  "engine_git_sha": "54e4b4b4184b8706ab5c5f2c2782846827f9a3b8",
+  "opa_version": "1.23.1",
+  "entrypoints": [
+    "usgaap/asc718/main/decision",
+    "usgaap/asc718/main/proof_trace"
+  ],
+  "wasm_bytes": 208786,
+  "manifest_sha256": "01b0482670137b2d71b583c47d908df259b76a615e254aa31384dbc6238eaae7",
+  "wasm_sha256": "18c7acc5466d30f9dce8a825d27dafac4b1fca10db5df544bf7ad8bafc981e1e",
+  "data_sha256": "39dbd2c59463d42d9d312c1e1855f3261c8b59ae2fc886bfc2d49e6034e86a71",
+  "built_at_utc": "2026-12-15T22:34:55.881333+00:00"
+}

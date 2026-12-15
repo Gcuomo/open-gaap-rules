@@ -1,0 +1,703 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-gaap-rules.local/schemas/asc718_award_core.schema.json",
+  "title": "ASC 718 Share-Based Payment Core Observable Primitives (v0.1)",
+  "description": "Clean-room observable grant, legal, governance, payroll, and exogenous valuation primitives for ASC 718 share-based payment accounting (6 branches, 10 deterministic gates) and verified Pass-2 judgment overrides.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "as_of_date",
+    "reporting_framework",
+    "entity_type",
+    "facts",
+    "evidence_map",
+    "computed",
+    "resolved_judgments"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "reporting_framework": {
+      "type": "string",
+      "const": "US_GAAP"
+    },
+    "entity_type": {
+      "type": "string",
+      "enum": [
+        "PBE",
+        "NON_PBE"
+      ]
+    },
+    "shared_context": {
+      "$ref": "shared_context.schema.json"
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "header",
+        "scope",
+        "grant_date",
+        "classification",
+        "conditions",
+        "private_entity",
+        "valuation_inputs"
+      ],
+      "properties": {
+        "header": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "award_id",
+            "award_instrument_type",
+            "exchange_for_goods_or_services",
+            "policy_effective_asu_2025_04",
+            "is_replacement_award_in_business_combination",
+            "has_tax_deduction_book_tax_difference",
+            "has_dilutive_share_impact",
+            "has_modification_event"
+          ],
+          "properties": {
+            "award_id": {
+              "type": "string",
+              "minLength": 1,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0028"
+            },
+            "award_instrument_type": {
+              "type": "string",
+              "enum": [
+                "STOCK_OPTION",
+                "RSU",
+                "RESTRICTED_STOCK",
+                "SAR",
+                "PROFITS_INTEREST",
+                "WARRANT",
+                "PHANTOM_EQUITY"
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0029"
+            },
+            "exchange_for_goods_or_services": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0030"
+            },
+            "policy_effective_asu_2025_04": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0035"
+            },
+            "is_replacement_award_in_business_combination": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0034"
+            },
+            "has_tax_deduction_book_tax_difference": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC718-L0033"
+            },
+            "has_dilutive_share_impact": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC718-L0031"
+            },
+            "has_modification_event": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0032"
+            }
+          }
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "settled_in_entity_equity_or_indexed_to_share_value",
+            "is_profits_interest_award",
+            "pi_has_substantive_exit_or_equity_distribution_rights",
+            "pi_payout_tied_solely_to_operating_metrics_or_cash_bonus",
+            "freestanding_asc480_mandatory_redemption_scope",
+            "post_vesting_freestanding_derivative_asc815_scope",
+            "counterparty_type",
+            "customer_award_for_distinct_good_or_service",
+            "counterparty_receives_equity_for_financing_or_dividend"
+          ],
+          "properties": {
+            "settled_in_entity_equity_or_indexed_to_share_value": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0056"
+            },
+            "is_profits_interest_award": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0052"
+            },
+            "pi_has_substantive_exit_or_equity_distribution_rights": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0053"
+            },
+            "pi_payout_tied_solely_to_operating_metrics_or_cash_bonus": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0054"
+            },
+            "freestanding_asc480_mandatory_redemption_scope": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0051"
+            },
+            "post_vesting_freestanding_derivative_asc815_scope": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0055"
+            },
+            "counterparty_type": {
+              "type": "string",
+              "enum": [
+                "EMPLOYEE",
+                "NONEMPLOYEE_VENDOR",
+                "CUSTOMER"
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0049"
+            },
+            "customer_award_for_distinct_good_or_service": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0050"
+            },
+            "counterparty_receives_equity_for_financing_or_dividend": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0048"
+            }
+          }
+        },
+        "grant_date": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mutual_understanding_of_key_terms",
+            "board_or_authorized_approval_obtained",
+            "remaining_approval_is_perfunctory_only",
+            "grantee_exposed_to_equity_risk_and_rewards",
+            "service_inception_precedes_grant_date"
+          ],
+          "properties": {
+            "mutual_understanding_of_key_terms": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0025"
+            },
+            "board_or_authorized_approval_obtained": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0022"
+            },
+            "remaining_approval_is_perfunctory_only": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0026"
+            },
+            "grantee_exposed_to_equity_risk_and_rewards": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0024"
+            },
+            "service_inception_precedes_grant_date": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0027"
+            },
+            "grant_date_iso": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0023"
+            }
+          }
+        },
+        "classification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subject_to_asc480_liability_classification",
+            "grantee_holds_cash_settlement_option",
+            "mandatory_cash_settlement_required",
+            "has_repurchase_put_or_call_feature",
+            "repurchase_before_six_months_mature_shares",
+            "repurchase_at_other_than_fair_value",
+            "contingent_cash_settlement_event_probable",
+            "predominantly_fixed_monetary_amount_known_at_inception",
+            "indexed_to_factor_beyond_service_perf_market",
+            "indexation_qualifies_for_currency_exception",
+            "has_net_share_tax_withholding_feature",
+            "tax_withholding_exceeds_max_statutory_rate"
+          ],
+          "properties": {
+            "subject_to_asc480_liability_classification": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0011"
+            },
+            "grantee_holds_cash_settlement_option": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0002"
+            },
+            "mandatory_cash_settlement_required": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0007"
+            },
+            "has_repurchase_put_or_call_feature": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0004"
+            },
+            "repurchase_before_six_months_mature_shares": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0010"
+            },
+            "repurchase_at_other_than_fair_value": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0009"
+            },
+            "contingent_cash_settlement_event_probable": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0001"
+            },
+            "predominantly_fixed_monetary_amount_known_at_inception": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0008"
+            },
+            "indexed_to_factor_beyond_service_perf_market": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0006"
+            },
+            "indexation_qualifies_for_currency_exception": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0005"
+            },
+            "has_net_share_tax_withholding_feature": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0003"
+            },
+            "tax_withholding_exceeds_max_statutory_rate": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC718-L0012"
+            }
+          }
+        },
+        "conditions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "has_service_condition",
+            "has_entity_ops_performance_condition",
+            "has_customer_purchase_performance_condition",
+            "has_market_condition",
+            "has_other_vesting_or_exercisability_condition",
+            "performance_condition_achievement_probable",
+            "vesting_schedule_type",
+            "elects_straight_line_attribution_for_graded_service",
+            "elects_account_for_forfeitures_as_incurred"
+          ],
+          "properties": {
+            "has_service_condition": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0019"
+            },
+            "has_entity_ops_performance_condition": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0016"
+            },
+            "has_customer_purchase_performance_condition": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0015"
+            },
+            "has_market_condition": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0017"
+            },
+            "has_other_vesting_or_exercisability_condition": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0018"
+            },
+            "performance_condition_achievement_probable": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC718-L0020"
+            },
+            "vesting_schedule_type": {
+              "type": "string",
+              "enum": [
+                "CLIFF",
+                "GRADED"
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0021"
+            },
+            "elects_straight_line_attribution_for_graded_service": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0014"
+            },
+            "elects_account_for_forfeitures_as_incurred": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0013"
+            }
+          }
+        },
+        "modifications": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mod_fair_value_unchanged",
+            "mod_vesting_conditions_unchanged",
+            "mod_classification_unchanged",
+            "pre_mod_vesting_probability",
+            "post_mod_vesting_probability",
+            "pre_mod_classification",
+            "post_mod_classification"
+          ],
+          "properties": {
+            "mod_fair_value_unchanged": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC718-L0038"
+            },
+            "mod_vesting_conditions_unchanged": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC718-L0039"
+            },
+            "mod_classification_unchanged": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0037"
+            },
+            "pre_mod_vesting_probability": {
+              "type": "string",
+              "enum": [
+                "PROBABLE",
+                "IMPROBABLE",
+                "UNCLEAR"
+              ],
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC718-L0043"
+            },
+            "post_mod_vesting_probability": {
+              "type": "string",
+              "enum": [
+                "PROBABLE",
+                "IMPROBABLE",
+                "UNCLEAR"
+              ],
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC718-L0041"
+            },
+            "pre_mod_classification": {
+              "type": "string",
+              "enum": [
+                "EQUITY",
+                "LIABILITY"
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0042"
+            },
+            "post_mod_classification": {
+              "type": "string",
+              "enum": [
+                "EQUITY",
+                "LIABILITY"
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0040"
+            },
+            "incremental_fair_value_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC718-L0036"
+            }
+          }
+        },
+        "private_entity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "elects_intrinsic_value_for_liabilities",
+            "elects_calculated_value_volatility",
+            "elects_expected_term_practical_expedient",
+            "elects_409a_reasonable_application_expedient"
+          ],
+          "properties": {
+            "elects_intrinsic_value_for_liabilities": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0047"
+            },
+            "elects_calculated_value_volatility": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0045"
+            },
+            "elects_expected_term_practical_expedient": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0046"
+            },
+            "elects_409a_reasonable_application_expedient": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC718-L0044"
+            }
+          }
+        },
+        "valuation_inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "exogenous_valuation_model_used"
+          ],
+          "properties": {
+            "exogenous_fair_value_per_unit_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC718-L0057"
+            },
+            "exogenous_intrinsic_value_per_unit_usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC718-L0058"
+            },
+            "exogenous_valuation_model_used": {
+              "type": "string",
+              "enum": [
+                "BLACK_SCHOLES",
+                "LATTICE",
+                "MONTE_CARLO",
+                "INTRINSIC_VALUE",
+                "CALCULATED_VALUE",
+                "SECTION_409A_APPRAISAL",
+                "MARKET_QUOTE",
+                "NONE"
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC718-L0059"
+            }
+          }
+        }
+      }
+    },
+    "evidence_map": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fact_id",
+          "source_doc_id",
+          "section_or_page",
+          "verbatim_quote"
+        ],
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_doc_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "section_or_page": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verbatim_quote": {
+            "type": "string",
+            "minLength": 5
+          }
+        }
+      }
+    },
+    "computed": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "resolved_judgments": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "asc718_scope_profits_interest": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        },
+        "asc718_grant_date": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        },
+        "asc718_classification": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        },
+        "asc718_vesting_conditions": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        },
+        "asc718_modifications": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "triStateOrLegacyBool": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNCLEAR"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "nullableTriStateOrLegacyBool": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNCLEAR"
+          ]
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "verifiedJudgmentSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

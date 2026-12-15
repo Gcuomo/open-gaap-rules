@@ -1,0 +1,22 @@
+{
+  "kb_id": "KB-ASC718-G009-GENERAL-01",
+  "node_id": "ASC718-G009",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS"
+  ],
+  "entry_type": "JUDGMENT_HEURISTIC",
+  "title": "KC-718-02: Type I-IV Modification & Reclassification Matrix",
+  "human_discovery_playbook": [
+    "First test the three-part modification scope exception in ASC718-G008 (unchanged fair value, unchanged vesting conditions, and unchanged classification); only proceed to the Type I-IV matrix when at least one prong changes.",
+    "Capture the pre-modification and post-modification vesting probability assessments immediately before and after the modification date as exogenous inputs (PROBABLE vs. IMPROBABLE) to map into Type I (P->P), Type II (P->I), Type III (I->P), or Type IV (I->I).",
+    "Separately track Equity-to-Liability and Liability-to-Equity classification transitions because equity-to-liability changes establish a liability floor while liability-to-equity changes reclassify the settled liability balance into equity."
+  ],
+  "agent_prompt_hint": "Check ASC718-G008's three-part unchanged test first; when modification accounting applies, map (pre_mod_vesting_probability, post_mod_vesting_probability) strictly to Type I-IV and inspect pre_mod_classification vs. post_mod_classification for reclassification.",
+  "common_traps": [
+    "Treating a Type III improbable-to-probable performance reset as an incremental-cost Type I modification instead of replacing original grant-date cost with new modification-date fair value.",
+    "Applying modification accounting to an equity restructuring anti-dilution adjustment that leaves fair value, vesting conditions, and classification unchanged."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

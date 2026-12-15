@@ -49,7 +49,7 @@ jobs:
           if snap_root.exists():
               shutil.rmtree(snap_root)
 
-          for b in ("asc606-bundle", "asc842-bundle", "meta-router-bundle"):
+          for b in ("asc606-bundle", "asc842-bundle", "asc718-bundle", "meta-router-bundle"):
               src_dir = Path("dist") / b
               dst_dir = snap_root / b
               dst_dir.mkdir(parents=True, exist_ok=True)
@@ -100,8 +100,10 @@ jobs:
             data/ examples/ metadata/ knowledge/ \
             dist/asc606-bundle/tree_manifest.json \
             dist/asc842-bundle/tree_manifest.json \
+            dist/asc718-bundle/tree_manifest.json \
             dist/asc606-bundle/data.json \
             dist/asc842-bundle/data.json \
+            dist/asc718-bundle/data.json \
             dist/meta-router-bundle/data.json
 
       - name: Verify tracked dist manifests & bundle_meta are fresh
@@ -115,7 +117,7 @@ jobs:
           snap_root = Path("/tmp/committed-dist")
           stale = []
 
-          for b in ("asc606-bundle", "asc842-bundle", "meta-router-bundle"):
+          for b in ("asc606-bundle", "asc842-bundle", "asc718-bundle", "meta-router-bundle"):
               # 1. Compare tree_manifest.json semantics (ignoring wall-clock generated_at_utc)
               man_p = Path("dist") / b / "tree_manifest.json"
               snap_man_p = snap_root / b / "tree_manifest.json"
@@ -152,6 +154,7 @@ jobs:
           subprocess.run(
               ["git", "checkout", "--", "dist/asc606-bundle/tree_manifest.json", "dist/asc606-bundle/bundle_meta.json",
                "dist/asc842-bundle/tree_manifest.json", "dist/asc842-bundle/bundle_meta.json",
+               "dist/asc718-bundle/tree_manifest.json", "dist/asc718-bundle/bundle_meta.json",
                "dist/meta-router-bundle/bundle_meta.json"],
               check=True,
           )

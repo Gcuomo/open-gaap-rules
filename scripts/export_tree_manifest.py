@@ -23,6 +23,8 @@ from open_gaap_rules.knowledge.loader import KnowledgeBaseLoader
 from open_gaap_rules.paths import get_engine_paths, get_engine_version
 from open_gaap_rules.topics import active_topic_ids, get_topic
 from open_gaap_rules.topology import (
+    ASC718_GATE_ALLOWED_VERDICTS,
+    ASC718_GATE_SPECS,
     ASC842_GATE_ALLOWED_VERDICTS,
     ASC842_REGO_MODULE_TO_GATE,
     REGO_MODULE_TO_GATE,
@@ -39,9 +41,10 @@ from open_gaap_rules.verifiers.irac_verifier import GATE_ALLOWED_VERDICTS
 MANIFEST_SCHEMA_VERSION = "2.2.0"
 SUPPORTED_TOPICS: tuple[str, ...] = active_topic_ids()
 
-_TOPIC_TOPOLOGY_HOOKS: dict[str, tuple[Mapping[str, Any], Mapping[str, Any]]] = {
+_TOPIC_TOPOLOGY_HOOKS: dict[str, tuple[Mapping[str, Any] | tuple[tuple[str, str, str, str], ...], Mapping[str, Any]]] = {
     "asc606": (REGO_MODULE_TO_GATE, GATE_ALLOWED_VERDICTS),
     "asc842": (ASC842_REGO_MODULE_TO_GATE, ASC842_GATE_ALLOWED_VERDICTS),
+    "asc718": (ASC718_GATE_SPECS, ASC718_GATE_ALLOWED_VERDICTS),
 }
 
 # Canonical calculator metadata mapping: computed field name -> (source_calculator, input_leaf_ids)
@@ -176,6 +179,29 @@ TOPIC_HANDOFF_PORTS: dict[str, tuple[dict[str, str], ...]] = {
             "direction": "INBOUND",
             "authority_pointer": "ASC 842-10-15-3",
             "label": "Receive Carved-Out Embedded Lease from Revenue Engine",
+        },
+    ),
+    "asc718": (
+        {
+            "port_id": "customer_consideration_reduction.decision",
+            "target_topic": "ASC_606",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 606-10-32-25",
+            "label": "Route Non-Distinct Customer Award to Revenue Reduction (ASU 2025-04)",
+        },
+        {
+            "port_id": "measure_customer_share_based_award",
+            "target_topic": "ASC_606",
+            "direction": "INBOUND",
+            "authority_pointer": "ASC 718-10-15-3",
+            "label": "Receive Customer Share-Based Consideration Measurement Delegation",
+        },
+        {
+            "port_id": "replacement_award.decision",
+            "target_topic": "ASC_805",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 805-30-30-9",
+            "label": "Reserved Business Combination Replacement Award Hook",
         },
     ),
 }
@@ -390,7 +416,11 @@ def _build_palette_catalog(
             )
 
     # 3. Topic-scoped computed_metrics
-    comp_meta = ASC606_COMPUTED_META if topic == "asc606" else ASC842_COMPUTED_META
+    comp_meta = (
+        ASC606_COMPUTED_META
+        if topic == "asc606"
+        else (ASC842_COMPUTED_META if topic == "asc842" else {})
+    )
     active_leaf_ids = {str(l["node_id"]) for l in active_leaves}
     seen_calcs: set[str] = set()
     computed_metrics: list[dict[str, Any]] = []
@@ -517,9 +547,15 @@ def build_tree_manifest(*, topic: str = "asc606") -> dict[str, Any]:
         return str(entry["display_label"]), entry["predicate_label"], desc_obj
 
     rego_meta = scan_rego_metadata(cfg["rego_scan_dir"])
-    stem_by_gate_path = {
-        gate_path: stem for stem, (_, gate_path, _) in cfg["module_to_gate"].items()
-    }
+    m2g = cfg["module_to_gate"]
+    if isinstance(m2g, Mapping):
+        stem_by_gate_path = {
+            gate_path: stem for stem, (_, gate_path, _) in m2g.items()
+        }
+    else:
+        stem_by_gate_path = {
+            gate_path: stem for stem, _, gate_path, _ in m2g
+        }
     examples = _load_conformance_examples(cfg["examples_dir"])
     all_example_ids = sorted(ex["example_id"] for ex in examples)
 

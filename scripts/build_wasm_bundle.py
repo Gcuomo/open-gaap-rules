@@ -299,14 +299,30 @@ def main(argv: list[str] | None = None) -> int:
         help="Target output directory for ASC 842 bundle (default: dist/asc842-bundle).",
     )
     parser.add_argument(
+        "--asc718-output-dir",
+        default=None,
+        help="Target output directory for ASC 718 bundle (default: dist/asc718-bundle).",
+    )
+    parser.add_argument(
         "--meta-output-dir",
         default=None,
         help="Target output directory for Meta Router bundle (default: dist/meta-router-bundle).",
     )
     parser.add_argument(
+        "--topic",
+        action="append",
+        default=None,
+        help="Optional topic id(s) to build (e.g. --topic asc718). Defaults to all active topics.",
+    )
+    parser.add_argument(
         "--skip-asc842",
         action="store_true",
         help="Skip building the ASC 842 bundle.",
+    )
+    parser.add_argument(
+        "--skip-asc718",
+        action="store_true",
+        help="Skip building the ASC 718 bundle.",
     )
     parser.add_argument(
         "--skip-meta-router",
@@ -320,17 +336,22 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    selected_topics = {t.strip().lower() for t in args.topic} if args.topic else None
+    custom_dirs = {
+        "asc606": args.output_dir,
+        "asc842": args.asc842_output_dir,
+        "asc718": args.asc718_output_dir,
+    }
     for tcfg in load_topics(status="active"):
+        if selected_topics is not None and tcfg.id not in selected_topics:
+            continue
         if tcfg.id == "asc842" and args.skip_asc842:
             continue
-        custom_out = (
-            args.output_dir
-            if tcfg.id == "asc606"
-            else (args.asc842_output_dir if tcfg.id == "asc842" else None)
-        )
+        if tcfg.id == "asc718" and args.skip_asc718:
+            continue
         tmeta = build_topic_wasm_bundle(
             tcfg.id,
-            output_dir=custom_out,
+            output_dir=custom_dirs.get(tcfg.id),
             include_step_entrypoints=(tcfg.id == "asc606" and args.include_step_entrypoints),
         )
         print(

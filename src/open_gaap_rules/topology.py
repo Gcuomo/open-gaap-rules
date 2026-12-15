@@ -420,3 +420,187 @@ def route_asc842_leaf_to_gate_path(json_path: str, schema_name: str = "") -> str
     }:
         return "asc842.step3.classification"
     return "asc842.step4.measurement"
+
+
+# ---------------------------------------------------------------------------
+# ASC 718 Share-Based Payment v0.1 Topology (Strictly Isolated Topic #3)
+# 6 Branches (B001..B006), 10 Deterministic Gates (G001..G010), 5 Handoffs
+# ---------------------------------------------------------------------------
+
+ASC718_ROOT_CANONICAL_PATH = "asc718"
+ASC718_ROOT_LABEL = "U.S. GAAP ASC 718 Share-Based Payment Engine (v0.1)"
+ASC718_ROOT_PACKAGE = "usgaap.asc718.main"
+ASC718_ROOT_ASC_POINTERS: tuple[str, ...] = (
+    "ASC 718-10-15-3",
+    "ASC 718-10-25-2",
+    "ASC 718-10-35-2",
+)
+
+# 6 Decision Branch Hubs (ASC718-B001..B006)
+ASC718_BRANCH_SPECS: tuple[tuple[str, str, str], ...] = (
+    ("asc718.scope", "Branch 1: Scope, Profits Interest & Counterparty Routing", "usgaap.asc718.scope"),
+    ("asc718.grant_date", "Branch 2: Grant-Date Establishment & Pre-Grant Service", "usgaap.asc718.grant_date"),
+    ("asc718.classification", "Branch 3: Equity vs. Liability Classification", "usgaap.asc718.classification"),
+    ("asc718.conditions", "Branch 4: Vesting Conditions, Attribution & Forfeitures", "usgaap.asc718.conditions"),
+    ("asc718.modifications", "Branch 5: Modifications & Reclassification Matrix", "usgaap.asc718.modifications"),
+    ("asc718.private_entity", "Branch 6: Non-PBE Practical Expedients", "usgaap.asc718.private_entity"),
+)
+
+# 10 Deterministic Gates (ASC718-G001..G010)
+# Tuple of (rego_module_stem, branch_canonical_path, gate_canonical_path, label)
+ASC718_GATE_SPECS: tuple[tuple[str, str, str, str], ...] = (
+    (
+        "scope",
+        "asc718.scope",
+        "asc718.scope.profits_interest_and_scope",
+        "Scope & Profits Interest (ASU 2024-01 vs. ASC 710/480/815)",
+    ),
+    (
+        "scope",
+        "asc718.scope",
+        "asc718.scope.counterparty_and_hooks",
+        "Counterparty Classification & Cross-Topic Hooks (incl. ASU 2025-04)",
+    ),
+    (
+        "grant_date",
+        "asc718.grant_date",
+        "asc718.grant_date.establishment",
+        "Grant-Date Establishment & Pre-Grant Service Remeasurement",
+    ),
+    (
+        "classification",
+        "asc718.classification",
+        "asc718.classification.cash_and_repurchase",
+        "Cash Settlement, ASC 480 & Immature-Share Repurchase Features",
+    ),
+    (
+        "classification",
+        "asc718.classification",
+        "asc718.classification.fixed_monetary_indexation_withholding",
+        "Fixed Monetary, Non-Standard Indexation & Tax Withholding",
+    ),
+    (
+        "conditions",
+        "asc718.conditions",
+        "asc718.conditions.vesting_taxonomy",
+        "Vesting Condition Taxonomy (Service, Performance, Market, Other)",
+    ),
+    (
+        "conditions",
+        "asc718.conditions",
+        "asc718.conditions.attribution_and_forfeiture",
+        "Attribution Schedule & Forfeiture Policy (incl. ASU 2025-04)",
+    ),
+    (
+        "modifications",
+        "asc718.modifications",
+        "asc718.modifications.scope_exception",
+        "Modification Scope Exception (3-Part Unchanged Test)",
+    ),
+    (
+        "modifications",
+        "asc718.modifications",
+        "asc718.modifications.type_matrix_and_reclassification",
+        "Type I-IV Modification & Equity/Liability Reclassification Matrix",
+    ),
+    (
+        "private_entity",
+        "asc718.private_entity",
+        "asc718.private_entity.non_pbe_expedients",
+        "Non-PBE Practical Expedients (Intrinsic Value, Calc Value, 409A)",
+    ),
+)
+
+ASC718_HANDOFF_ORDER: tuple[str, ...] = (
+    "asc718_scope_profits_interest",
+    "asc718_grant_date",
+    "asc718_classification",
+    "asc718_vesting_conditions",
+    "asc718_modifications",
+)
+
+ASC718_HANDOFF_TO_GATE: dict[str, str] = {
+    "asc718_scope_profits_interest": "asc718.scope.profits_interest_and_scope",
+    "asc718_grant_date": "asc718.grant_date.establishment",
+    "asc718_classification": "asc718.classification.cash_and_repurchase",
+    "asc718_vesting_conditions": "asc718.conditions.vesting_taxonomy",
+    "asc718_modifications": "asc718.modifications.type_matrix_and_reclassification",
+}
+
+ASC718_GATE_ALLOWED_VERDICTS: dict[str, tuple[str, ...]] = {
+    "asc718_scope_profits_interest": (
+        "IN_SCOPE_ASC718",
+        "ROUTE_TO_ASC710_CASH_BONUS",
+        "ROUTE_TO_ASC480",
+        "ROUTE_TO_ASC815",
+        "OUT_OF_SCOPE",
+    ),
+    "asc718_grant_date": (
+        "GRANT_DATE_ESTABLISHED",
+        "PRE_GRANT_SERVICE_INCEPTION_REMEASURE",
+        "NO_GRANT_DATE_NO_RECOGNITION",
+    ),
+    "asc718_classification": ("EQUITY_CLASSIFIED", "LIABILITY_CLASSIFIED"),
+    "asc718_vesting_conditions": (
+        "SERVICE_ONLY",
+        "PERFORMANCE_CONDITION",
+        "MARKET_CONDITION",
+        "COMBINED_PERFORMANCE_AND_MARKET",
+        "OTHER_CONDITION_LIABILITY_OVERRIDE",
+    ),
+    "asc718_modifications": (
+        "TYPE_I_PROBABLE_TO_PROBABLE",
+        "TYPE_II_PROBABLE_TO_IMPROBABLE",
+        "TYPE_III_IMPROBABLE_TO_PROBABLE",
+        "TYPE_IV_IMPROBABLE_TO_IMPROBABLE",
+    ),
+}
+
+
+def route_asc718_leaf_to_gate_path(json_path: str, schema_name: str = "") -> str:
+    """Assign each ASC 718 schema leaf deterministically to its primary Rego gate path."""
+    del schema_name
+    p = json_path
+    if p in {
+        "/facts/header/policy_effective_asu_2025_04",
+        "/facts/header/is_replacement_award_in_business_combination",
+        "/facts/header/has_tax_deduction_book_tax_difference",
+        "/facts/header/has_dilutive_share_impact",
+        "/facts/scope/counterparty_type",
+        "/facts/scope/customer_award_for_distinct_good_or_service",
+        "/facts/scope/counterparty_receives_equity_for_financing_or_dividend",
+    }:
+        return "asc718.scope.counterparty_and_hooks"
+    if p == "/facts/header/has_modification_event":
+        return "asc718.modifications.scope_exception"
+    if p.startswith("/facts/header/") or p.startswith("/facts/scope/"):
+        return "asc718.scope.profits_interest_and_scope"
+    if p.startswith("/facts/grant_date/") or p.startswith("/facts/valuation_inputs/"):
+        return "asc718.grant_date.establishment"
+    if p in {
+        "/facts/classification/predominantly_fixed_monetary_amount_known_at_inception",
+        "/facts/classification/indexed_to_factor_beyond_service_perf_market",
+        "/facts/classification/indexation_qualifies_for_currency_exception",
+        "/facts/classification/has_net_share_tax_withholding_feature",
+        "/facts/classification/tax_withholding_exceeds_max_statutory_rate",
+    }:
+        return "asc718.classification.fixed_monetary_indexation_withholding"
+    if p.startswith("/facts/classification/"):
+        return "asc718.classification.cash_and_repurchase"
+    if p in {
+        "/facts/conditions/vesting_schedule_type",
+        "/facts/conditions/elects_straight_line_attribution_for_graded_service",
+        "/facts/conditions/elects_account_for_forfeitures_as_incurred",
+    }:
+        return "asc718.conditions.attribution_and_forfeiture"
+    if p.startswith("/facts/conditions/"):
+        return "asc718.conditions.vesting_taxonomy"
+    if p in {
+        "/facts/modifications/mod_fair_value_unchanged",
+        "/facts/modifications/mod_vesting_conditions_unchanged",
+        "/facts/modifications/mod_classification_unchanged",
+    }:
+        return "asc718.modifications.scope_exception"
+    if p.startswith("/facts/modifications/"):
+        return "asc718.modifications.type_matrix_and_reclassification"
+    return "asc718.private_entity.non_pbe_expedients"

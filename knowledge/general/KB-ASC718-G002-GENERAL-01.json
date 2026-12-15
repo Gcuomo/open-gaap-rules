@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC718-G002-GENERAL-01",
+  "node_id": "ASC718-G002",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS",
+    "MARKETPLACE_CHANNEL"
+  ],
+  "entry_type": "PRACTICE_TRAP",
+  "title": "KC-718-04: Share-Based Consideration Payable to a Customer (ASU 2025-04)",
+  "human_discovery_playbook": [
+    "Confirm whether a warrant or equity grant issued to a customer is exchanged for a distinct good or service from the customer; if not, measure the award under ASC 718 and route presentation as a reduction of transaction price to ASC 606.",
+    "When policy_effective_asu_2025_04 is active, classify customer purchase or downstream volume milestones as performance conditions rather than service conditions, and verify that variable consideration constraint mechanics in ASC 606 do not apply to the ASC 718 measurement.",
+    "Verify forfeiture policy compliance in ASC718-G007: under ASU 2025-04, entities cannot elect to account for forfeitures as incurred on customer service-condition awards and must estimate forfeitures."
+  ],
+  "agent_prompt_hint": "On CUSTOMER awards with customer_award_for_distinct_good_or_service == NO and policy_effective_asu_2025_04 == YES, route to ASC 606 revenue reduction without the variable consideration constraint, classify customer purchase milestones as performance conditions, and block as-incurred forfeiture elections.",
+  "common_traps": [
+    "Applying ASC 606 variable consideration constraint rules on top of ASC 718 grant-date fair value measurement after adopting ASU 2025-04.",
+    "Allowing an entity-wide as-incurred forfeiture election to carry over to customer service-condition awards when ASU 2025-04 requires forfeiture estimation."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

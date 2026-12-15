@@ -28,6 +28,8 @@ body:
           required: false
         - label: asc842
           required: false
+        - label: asc718
+          required: false
 
   - type: checkboxes
     id: contribution_scope

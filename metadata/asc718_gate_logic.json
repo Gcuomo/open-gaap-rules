@@ -1,0 +1,1339 @@
+{
+  "schema_version": "1.0.0",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "namespace": "ASC718",
+  "gates": {
+    "ASC718-G001": {
+      "gate_id": "ASC718-G001",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc718_main"
+      ],
+      "pass2_override": {
+        "handoff_id": "ASC718-H001",
+        "judgment_slot": "asc718_scope_profits_interest",
+        "valid_verdicts": [
+          "IN_SCOPE_ASC718",
+          "ROUTE_TO_ASC710_CASH_BONUS",
+          "ROUTE_TO_ASC480",
+          "ROUTE_TO_ASC815",
+          "OUT_OF_SCOPE"
+        ]
+      },
+      "branches": [
+        {
+          "branch_id": "g001_financing_or_dividend_excluded",
+          "label": "Equity issued solely for financing or dividend",
+          "verdict": "OUT_OF_SCOPE",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC718-L0048",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g001_not_goods_or_services",
+          "label": "Not exchanged for goods or services",
+          "verdict": "OUT_OF_SCOPE",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC718-L0030",
+            "comparator": "EQ",
+            "value": "NO"
+          }
+        },
+        {
+          "branch_id": "g001_route_asc480",
+          "label": "Freestanding mandatory redemption instrument routed to liability standard",
+          "verdict": "ROUTE_TO_ASC480",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC718-L0051",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g001_route_asc815",
+          "label": "Post-vesting freestanding derivative routed to derivative standard",
+          "verdict": "ROUTE_TO_ASC815",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC718-L0055",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g001_profits_interest_cash_bonus_asc710",
+          "label": "Profits interest tied solely to operating cash bonus without equity exit rights",
+          "verdict": "ROUTE_TO_ASC710_CASH_BONUS",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0052",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0054",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0053",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_profits_interest_in_scope",
+          "label": "Profits interest with substantive exit or equity distribution rights",
+          "verdict": "IN_SCOPE_ASC718",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0052",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0053",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0054",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_profits_interest_ambiguous",
+          "label": "Profits interest substantive characteristics unclear or conflicting",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC718-H001",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0052",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0053",
+                    "comparator": "EQ",
+                    "value": "UNCLEAR"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0054",
+                    "comparator": "EQ",
+                    "value": "UNCLEAR"
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC718-L0053",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC718-L0054",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_profits_interest_no_equity_rights_fallback",
+          "label": "Profits interest lacking substantive equity distribution rights",
+          "verdict": "ROUTE_TO_ASC710_CASH_BONUS",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0052",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0053",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_not_share_indexed",
+          "label": "Neither settled in equity nor indexed to entity share value",
+          "verdict": "OUT_OF_SCOPE",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC718-L0056",
+            "comparator": "EQ",
+            "value": "NO"
+          }
+        },
+        {
+          "branch_id": "g001_scope_boundary_unclear",
+          "label": "Core scope attributes unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC718-H001",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0030",
+                "comparator": "EQ",
+                "value": "UNCLEAR"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0056",
+                "comparator": "EQ",
+                "value": "UNCLEAR"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0052",
+                "comparator": "EQ",
+                "value": "UNCLEAR"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_in_scope",
+          "label": "In scope for share-based payment accounting",
+          "verdict": "IN_SCOPE_ASC718",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC718-G002": {
+      "gate_id": "ASC718-G002",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc718_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g002_customer_revenue_reduction_no_vc_constraint",
+          "label": "Non-distinct customer award routed to revenue reduction without constraint",
+          "verdict": "CUSTOMER_ASC606_REVENUE_REDUCTION_NO_VC_CONSTRAINT",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0049",
+                "comparator": "EQ",
+                "value": "CUSTOMER"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0050",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0035",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_customer_revenue_reduction",
+          "label": "Non-distinct customer award routed to revenue reduction",
+          "verdict": "CUSTOMER_ASC606_REVENUE_REDUCTION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0049",
+                "comparator": "EQ",
+                "value": "CUSTOMER"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0050",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_customer_distinct_cost",
+          "label": "Customer award exchanged for distinct good or service",
+          "verdict": "CUSTOMER_DISTINCT_GOOD_OR_SERVICE_COST",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0049",
+                "comparator": "EQ",
+                "value": "CUSTOMER"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0050",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_nonemployee_vendor",
+          "label": "Nonemployee vendor share-based compensation",
+          "verdict": "NONEMPLOYEE_VENDOR_COMPENSATION",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC718-L0049",
+            "comparator": "EQ",
+            "value": "NONEMPLOYEE_VENDOR"
+          }
+        },
+        {
+          "branch_id": "g002_employee_default",
+          "label": "Employee share-based compensation",
+          "verdict": "EMPLOYEE_COMPENSATION",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC718-G003": {
+      "gate_id": "ASC718-G003",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc718_main"
+      ],
+      "pass2_override": {
+        "handoff_id": "ASC718-H002",
+        "judgment_slot": "asc718_grant_date",
+        "valid_verdicts": [
+          "GRANT_DATE_ESTABLISHED",
+          "PRE_GRANT_SERVICE_INCEPTION_REMEASURE",
+          "NO_GRANT_DATE_NO_RECOGNITION"
+        ]
+      },
+      "branches": [
+        {
+          "branch_id": "g003_grant_date_established",
+          "label": "Mutual understanding, approval or perfunctory exception, and equity risk exposure met",
+          "verdict": "GRANT_DATE_ESTABLISHED",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0025",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0022",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC718-L0022",
+                        "comparator": "EQ",
+                        "value": "NO"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC718-L0026",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0024",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_pre_grant_service_inception_remeasure",
+          "label": "Grant date unmet with prior service inception requiring period-end remeasurement",
+          "verdict": "PRE_GRANT_SERVICE_INCEPTION_REMEASURE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0025",
+                    "comparator": "EQ",
+                    "value": "NO"
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC718-L0022",
+                        "comparator": "EQ",
+                        "value": "NO"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC718-L0026",
+                        "comparator": "EQ",
+                        "value": "NO"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0024",
+                    "comparator": "EQ",
+                    "value": "NO"
+                  }
+                ]
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0027",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_no_grant_date_no_recognition",
+          "label": "Grant date unmet and service inception has not begun",
+          "verdict": "NO_GRANT_DATE_NO_RECOGNITION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0025",
+                    "comparator": "EQ",
+                    "value": "NO"
+                  },
+                  {
+                    "op": "ALL_OF",
+                    "operands": [
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC718-L0022",
+                        "comparator": "EQ",
+                        "value": "NO"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC718-L0026",
+                        "comparator": "EQ",
+                        "value": "NO"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0024",
+                    "comparator": "EQ",
+                    "value": "NO"
+                  }
+                ]
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0027",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_ambiguous",
+          "label": "Grant-date establishment facts unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC718-H002",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC718-G004": {
+      "gate_id": "ASC718-G004",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc718_main"
+      ],
+      "pass2_override": {
+        "handoff_id": "ASC718-H003",
+        "judgment_slot": "asc718_classification",
+        "valid_verdicts": [
+          "EQUITY_CLASSIFIED",
+          "LIABILITY_CLASSIFIED"
+        ]
+      },
+      "branches": [
+        {
+          "branch_id": "g004_liability_override_triggers",
+          "label": "Cash settlement, immature-share repurchase, or probable contingent cash triggers liability",
+          "verdict": "LIABILITY_CLASSIFIED",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0011",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0007",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0002",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0004",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0010",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  }
+                ]
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0004",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0009",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  }
+                ]
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0001",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_ambiguous_cash_or_repurchase",
+          "label": "Contingent cash probability or repurchase maturity unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC718-H003",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0001",
+                "comparator": "EQ",
+                "value": "UNCLEAR"
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0004",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0010",
+                    "comparator": "EQ",
+                    "value": "UNCLEAR"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_equity_default",
+          "label": "No cash settlement or immature-share repurchase liability triggers",
+          "verdict": "EQUITY_CLASSIFIED",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC718-G005": {
+      "gate_id": "ASC718-G005",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc718_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g005_liability_override_triggers",
+          "label": "Fixed monetary payout, non-standard indexation, or excess tax withholding triggers liability",
+          "verdict": "LIABILITY_CLASSIFIED",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0008",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0006",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0005",
+                    "comparator": "EQ",
+                    "value": "NO"
+                  }
+                ]
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0003",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0012",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g005_equity_default",
+          "label": "No fixed monetary, indexation, or excess withholding liability triggers",
+          "verdict": "EQUITY_CLASSIFIED",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC718-G006": {
+      "gate_id": "ASC718-G006",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc718_main"
+      ],
+      "pass2_override": {
+        "handoff_id": "ASC718-H004",
+        "judgment_slot": "asc718_vesting_conditions",
+        "valid_verdicts": [
+          "SERVICE_ONLY",
+          "PERFORMANCE_CONDITION",
+          "MARKET_CONDITION",
+          "COMBINED_PERFORMANCE_AND_MARKET",
+          "OTHER_CONDITION_LIABILITY_OVERRIDE"
+        ]
+      },
+      "branches": [
+        {
+          "branch_id": "g006_other_condition_liability_override",
+          "label": "Other vesting or exercisability condition forces liability override",
+          "verdict": "OTHER_CONDITION_LIABILITY_OVERRIDE",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC718-L0018",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g006_ambiguous_condition",
+          "label": "Other condition presence or performance achievement probability unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC718-H004",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0018",
+                "comparator": "EQ",
+                "value": "UNCLEAR"
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  {
+                    "op": "ANY_OF",
+                    "operands": [
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC718-L0016",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      },
+                      {
+                        "op": "LEAF",
+                        "leaf_id": "ASC718-L0015",
+                        "comparator": "EQ",
+                        "value": "YES"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0020",
+                    "comparator": "EQ",
+                    "value": "UNCLEAR"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_combined_perf_and_market",
+          "label": "Award includes both performance and market vesting conditions",
+          "verdict": "COMBINED_PERFORMANCE_AND_MARKET",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0016",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0015",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  }
+                ]
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0017",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_performance_condition",
+          "label": "Award includes entity operations or customer purchase performance condition",
+          "verdict": "PERFORMANCE_CONDITION",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0016",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0015",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_market_condition",
+          "label": "Award includes share price or total shareholder return market condition",
+          "verdict": "MARKET_CONDITION",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC718-L0017",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g006_service_only_default",
+          "label": "Service-only vesting condition",
+          "verdict": "SERVICE_ONLY",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC718-G007": {
+      "gate_id": "ASC718-G007",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc718_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g007_customer_forfeiture_as_incurred_blocked",
+          "label": "As-incurred forfeiture election blocked for customer service award",
+          "verdict": "FORFEITURE_AS_INCURRED_BLOCKED_ASU_2025_04",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0049",
+                "comparator": "EQ",
+                "value": "CUSTOMER"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0035",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0019",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0013",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_graded_accelerated_mandatory",
+          "label": "Graded award with performance or market condition requires accelerated tranche attribution",
+          "verdict": "GRADED_ACCELERATED_TRANCHE_MANDATORY",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0021",
+                "comparator": "EQ",
+                "value": "GRADED"
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0016",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0015",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0017",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_graded_straight_line_service_only",
+          "label": "Service-only graded award electing straight-line attribution with vested floor",
+          "verdict": "GRADED_STRAIGHT_LINE_WITH_VESTED_FLOOR",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0021",
+                "comparator": "EQ",
+                "value": "GRADED"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0014",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_graded_accelerated_default",
+          "label": "Graded award using accelerated tranche attribution",
+          "verdict": "GRADED_ACCELERATED_TRANCHE",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC718-L0021",
+            "comparator": "EQ",
+            "value": "GRADED"
+          }
+        },
+        {
+          "branch_id": "g007_cliff_default",
+          "label": "Cliff single-tranche attribution",
+          "verdict": "CLIFF_SINGLE_TRANCHE",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC718-G008": {
+      "gate_id": "ASC718-G008",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc718_main"
+      ],
+      "precondition": {
+        "op": "LEAF",
+        "leaf_id": "ASC718-L0032",
+        "comparator": "EQ",
+        "value": "YES"
+      },
+      "not_applicable_verdict": "NO_MODIFICATION_EVENT",
+      "branches": [
+        {
+          "branch_id": "g008_three_part_scope_exception",
+          "label": "Fair value, vesting conditions, and classification are all unchanged",
+          "verdict": "NO_MODIFICATION_ACCOUNTING",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0038",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0039",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0037",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g008_modification_accounting_required",
+          "label": "Modification changes fair value, vesting conditions, or classification",
+          "verdict": "MODIFICATION_ACCOUNTING_REQUIRED",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC718-G009": {
+      "gate_id": "ASC718-G009",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc718_main"
+      ],
+      "precondition": {
+        "op": "LEAF",
+        "leaf_id": "ASC718-L0032",
+        "comparator": "EQ",
+        "value": "YES"
+      },
+      "not_applicable_verdict": "NO_MODIFICATION_ACCOUNTING",
+      "pass2_override": {
+        "handoff_id": "ASC718-H005",
+        "judgment_slot": "asc718_modifications",
+        "valid_verdicts": [
+          "TYPE_I_PROBABLE_TO_PROBABLE",
+          "TYPE_II_PROBABLE_TO_IMPROBABLE",
+          "TYPE_III_IMPROBABLE_TO_PROBABLE",
+          "TYPE_IV_IMPROBABLE_TO_IMPROBABLE"
+        ]
+      },
+      "branches": [
+        {
+          "branch_id": "g009_scope_exception_bypass",
+          "label": "Three-part modification exception applies",
+          "verdict": "NO_MODIFICATION_ACCOUNTING",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0038",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0039",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0037",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g009_type_i_probable_to_probable",
+          "label": "Type I modification from probable to probable vesting",
+          "verdict": "TYPE_I_PROBABLE_TO_PROBABLE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0043",
+                "comparator": "EQ",
+                "value": "PROBABLE"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0041",
+                "comparator": "EQ",
+                "value": "PROBABLE"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g009_type_ii_probable_to_improbable",
+          "label": "Type II modification from probable to improbable vesting",
+          "verdict": "TYPE_II_PROBABLE_TO_IMPROBABLE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0043",
+                "comparator": "EQ",
+                "value": "PROBABLE"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0041",
+                "comparator": "EQ",
+                "value": "IMPROBABLE"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g009_type_iii_improbable_to_probable",
+          "label": "Type III modification from improbable to probable vesting",
+          "verdict": "TYPE_III_IMPROBABLE_TO_PROBABLE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0043",
+                "comparator": "EQ",
+                "value": "IMPROBABLE"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0041",
+                "comparator": "EQ",
+                "value": "PROBABLE"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g009_type_iv_improbable_to_improbable",
+          "label": "Type IV modification from improbable to improbable vesting",
+          "verdict": "TYPE_IV_IMPROBABLE_TO_IMPROBABLE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0043",
+                "comparator": "EQ",
+                "value": "IMPROBABLE"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0041",
+                "comparator": "EQ",
+                "value": "IMPROBABLE"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g009_ambiguous_probability_pair",
+          "label": "Pre-modification or post-modification vesting probability unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC718-H005",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC718-G010": {
+      "gate_id": "ASC718-G010",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc718_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g010_pbe_expedient_violation",
+          "label": "Public entity attempting to elect private-entity valuation expedients",
+          "verdict": "PBE_EXPEDIENTS_INELIGIBLE_VIOLATION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "SHARED_CONTEXT",
+                "path": "shared_context.entity.entity_is_pbe",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0047",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0045",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0046",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0044",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g010_pbe_not_eligible",
+          "label": "Public entity not eligible for private-entity expedients",
+          "verdict": "PBE_NOT_ELIGIBLE",
+          "when": {
+            "op": "SHARED_CONTEXT",
+            "path": "shared_context.entity.entity_is_pbe",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g010_non_pbe_intrinsic_value_liability",
+          "label": "Nonpublic entity electing intrinsic value for liability awards",
+          "verdict": "NON_PBE_INTRINSIC_VALUE_LIABILITY_ELECTED",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "SHARED_CONTEXT",
+                "path": "shared_context.entity.entity_is_pbe",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC718-L0047",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g010_non_pbe_valuation_expedients",
+          "label": "Nonpublic entity electing calculated value, expected term, or appraisal expedient",
+          "verdict": "NON_PBE_VALUATION_EXPEDIENTS_ELECTED",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "SHARED_CONTEXT",
+                "path": "shared_context.entity.entity_is_pbe",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0045",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0046",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC718-L0044",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g010_non_pbe_fair_value_default",
+          "label": "Nonpublic entity using default fair value measurement",
+          "verdict": "NON_PBE_FAIR_VALUE_DEFAULT",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    }
+  }
+}

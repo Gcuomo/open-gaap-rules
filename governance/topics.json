@@ -77,6 +77,39 @@
         "usgaap/asc842/pipeline/proof_trace"
       ],
       "opa_extra_entrypoints": []
+    },
+    {
+      "id": "asc718",
+      "namespace": "ASC718",
+      "code": "ASC 718",
+      "title": "Compensation—Stock Compensation",
+      "short_title": "Stock-Based Comp",
+      "status": "active",
+      "order": 3,
+      "root_node_id": "ASC718-R001",
+      "policy_dir": "rego/usgaap/asc718",
+      "node_index_path": "metadata/asc718_node_index.json",
+      "gate_logic_path": "metadata/asc718_gate_logic.json",
+      "descriptions_path": "metadata/asc718_descriptions.json",
+      "bundle_dir": "dist/asc718-bundle",
+      "conformance_dir": "examples/conformance/asc718",
+      "core_schema_path": "schemas/asc718_award_core.schema.json",
+      "schema_paths": [
+        "schemas/asc718_award_core.schema.json"
+      ],
+      "policy_roots": [
+        "asc718"
+      ],
+      "bundle_scope": "usgaap.asc718",
+      "opa_source_paths": [
+        "data/",
+        "rego/usgaap/asc718/"
+      ],
+      "opa_entrypoints": [
+        "usgaap/asc718/main/decision",
+        "usgaap/asc718/main/proof_trace"
+      ],
+      "opa_extra_entrypoints": []
     }
   ]
 }

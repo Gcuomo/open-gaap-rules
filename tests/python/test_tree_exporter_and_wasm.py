@@ -111,6 +111,7 @@ def test_build_wasm_bundle_emits_valid_wasm_and_verified_sha256_meta(tmp_path: P
             str(asc842_dir),
             "--meta-output-dir",
             str(meta_dir),
+            "--skip-asc718",
         ],
         cwd=str(PATHS.engine_root),
         capture_output=True,

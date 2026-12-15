@@ -182,18 +182,15 @@ def test_contagion_spec_referential_integrity_across_leaves_policy_and_shared_co
 
 
 def test_starter_knowledge_cards_validate_link_and_pass_ip_linter() -> None:
-    reg606 = json.loads(PATHS.node_index_path.read_text(encoding="utf-8"))
-    reg842 = json.loads(PATHS.asc842_node_index_path.read_text(encoding="utf-8"))
-    active_ids = {
-        *(n["node_id"] for n in reg606["nodes"] if n["status"] == "ACTIVE"),
-        *(l["node_id"] for l in reg606["leaves"] if l["status"] == "ACTIVE"),
-        *(n["node_id"] for n in reg842["nodes"] if n["status"] == "ACTIVE"),
-        *(l["node_id"] for l in reg842["leaves"] if l["status"] == "ACTIVE"),
-    }
+    active_ids: set[str] = set()
+    for cfg in load_topics(status="active"):
+        reg = json.loads(cfg.node_index_file.read_text(encoding="utf-8"))
+        active_ids.update(n["node_id"] for n in reg["nodes"] if n["status"] == "ACTIVE")
+        active_ids.update(l["node_id"] for l in reg["leaves"] if l["status"] == "ACTIVE")
 
     loader = KnowledgeBaseLoader()
     cards = loader.get_all_active_cards()
-    assert len(cards) == 11
+    assert len(cards) == 16
     assert len(loader.get_all_active_cards(namespace="ASC606")) == 5
     assert len(loader.get_all_active_cards(namespace="ASC842")) == 6
 

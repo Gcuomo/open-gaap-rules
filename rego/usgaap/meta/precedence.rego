@@ -81,6 +81,35 @@ _is_ssp_delegation_request if {
 	object.get(_event, "federated_port", "") == "allocate_lessor_components_ssp"
 }
 
+_is_asc805_replacement_hook if {
+	object.get(_event, "federated_port", "") == "replacement_award.decision"
+}
+
+_is_asc805_replacement_hook if {
+	object.get(_event, "is_replacement_award_in_business_combination", false) == true
+}
+
+_is_customer_share_based_award if {
+	object.get(_event, "federated_port", "") == "customer_consideration_reduction.decision"
+}
+
+_is_customer_share_based_award if {
+	object.get(_event, "is_share_based_award_to_customer", false) == true
+}
+
+_is_customer_share_based_award if {
+	"ASC_718" in _claims
+	"ASC_606" in _claims
+	object.get(_event, "federated_port", "") != "measure_customer_share_based_award"
+}
+
+_is_standalone_asc718_award if {
+	object.get(_event, "involves_equity_or_share_indexed_for_goods_or_services", false) == true
+	not _is_customer_share_based_award
+	not _is_asc805_replacement_hook
+	not _is_tier2_805_exception
+}
+
 # ---------------------------------------------------------------------------
 # Tier 2: Statutory Exception Registry
 # ---------------------------------------------------------------------------
@@ -121,6 +150,50 @@ _tier2_resolution := {
 } if {
 	object.get(_event, "is_acquisition_or_transfer", false) == true
 	object.get(_event, "acquired_item_class", "") == "REPLACEMENT_SHARE_BASED_AWARD"
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_718",
+	"handoff_type": "RESERVED_REPLACEMENT_AWARD_HOOK",
+	"callee_topic": "ASC_805",
+	"callee_port": "replacement_award.decision",
+	"authority_pointers": ["ASC 805-30-30-9", "ASC 718-10-30-2"],
+	"rule_code": "TIER2_ASC718_RESERVED_ASC805_REPLACEMENT_AWARD",
+} if {
+	_is_asc805_replacement_hook
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_606",
+	"handoff_type": "DUAL_TOPIC_MEASUREMENT_AND_PRESENTATION",
+	"callee_topic": "ASC_718",
+	"callee_port": "main.decision",
+	"authority_pointers": ["ASC 606-10-32-25", "ASC 718-10-15-3", "ASU 2025-04"],
+	"rule_code": "TIER2_ASC606_DELEGATES_CUSTOMER_AWARD_MEASUREMENT_TO_ASC718",
+} if {
+	object.get(_event, "federated_port", "") == "measure_customer_share_based_award"
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_718",
+	"handoff_type": "DUAL_TOPIC_MEASUREMENT_AND_PRESENTATION",
+	"callee_topic": "ASC_606",
+	"callee_port": "customer_consideration_reduction.decision",
+	"authority_pointers": ["ASC 718-10-15-3", "ASC 606-10-32-25", "ASU 2025-04"],
+	"rule_code": "TIER2_ASC718_ASC606_CUSTOMER_SHARE_BASED_CONSIDERATION",
+} if {
+	_is_customer_share_based_award
+} else := {
+	"tier": 2,
+	"status": "RESOLVED",
+	"primary_topic": "ASC_718",
+	"handoff_type": null,
+	"callee_topic": null,
+	"callee_port": null,
+	"authority_pointers": ["ASC 718-10-15-3"],
+	"rule_code": "TIER2_ASC718_SHARE_BASED_PAYMENT_SCOPE",
+} if {
+	_is_standalone_asc718_award
 } else := {
 	"tier": 2,
 	"status": "RESOLVED_WITH_HANDOFF",
