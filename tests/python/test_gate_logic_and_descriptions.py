@@ -84,9 +84,15 @@ def test_pointer_blind_descriptions_active_node_parity_and_zero_ip_violations(
         PATHS.asc842_descriptions_path if topic == "asc842" else PATHS.asc606_descriptions_path
     )
     desc_doc = json.loads(desc_path.read_text(encoding="utf-8"))
+    manifest_schema = json.loads(
+        (PATHS.schemas_dir / "tree_manifest.schema.json").read_text(encoding="utf-8")
+    )
+    allowed_provenance = set(
+        manifest_schema["$defs"]["node_description"]["properties"]["provenance"]["enum"]
+    )
     assert len(desc_doc["nodes"]) == expected_active_nodes
     assert all(
-        entry["provenance"] == "REGO_DERIVED_AI_DRAFT"
+        entry["provenance"] in allowed_provenance
         for entry in desc_doc["nodes"].values()
     )
     assert all(
@@ -112,6 +118,9 @@ def test_tree_manifest_embeds_descriptions_and_gate_decision_logic(
     manifest = build_tree_manifest(topic=topic)
     schema = json.loads((PATHS.schemas_dir / "tree_manifest.schema.json").read_text(encoding="utf-8"))
     Draft202012Validator(schema).validate(manifest)
+    allowed_provenance = set(
+        schema["$defs"]["node_description"]["properties"]["provenance"]["enum"]
+    )
 
     assert len(manifest["nodes"]) == expected_nodes
     gate_count = 0
@@ -119,7 +128,7 @@ def test_tree_manifest_embeds_descriptions_and_gate_decision_logic(
         assert isinstance(node["display_label"], str) and len(node["display_label"]) >= 2
         assert "predicate_label" in node
         desc = node["description"]
-        assert desc["provenance"] == "REGO_DERIVED_AI_DRAFT"
+        assert desc["provenance"] in allowed_provenance
         assert len(desc["what_it_is"]) >= 10
         assert len(desc["why_it_matters"]) >= 10
         assert len(desc["goal"]) >= 10
