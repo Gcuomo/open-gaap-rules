@@ -12,7 +12,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from open_gaap_rules.knowledge.loader import KnowledgeBaseLoader
-from open_gaap_rules.paths import get_engine_paths, get_knowledge_dir, get_metadata_dir
+from open_gaap_rules.paths import get_engine_paths, get_knowledge_dir, get_metadata_dir, load_topics
 from open_gaap_rules.verifiers.evidence_checklist import (
     build_grouped_checklist,
     extract_schema_leaf_annotations,
@@ -108,10 +108,12 @@ def test_mint_node_ids_is_idempotent_on_rerun() -> None:
 
 def test_canonical_concept_per_leaf_zero_duplicates_across_both_topics() -> None:
     allowed_generic = {"description", "item_id"}
-    for topic, idx_path, desc_path in (
-        ("asc606", PATHS.node_index_path, PATHS.asc606_descriptions_path),
-        ("asc842", PATHS.asc842_node_index_path, PATHS.asc842_descriptions_path),
-    ):
+    active_topics = load_topics(status="active")
+    assert {cfg.id for cfg in active_topics} >= {"asc606", "asc842"}
+    for cfg in active_topics:
+        topic = cfg.id
+        idx_path = cfg.node_index_file
+        desc_path = cfg.descriptions_file
         idx = json.loads(idx_path.read_text(encoding="utf-8"))
         desc = json.loads(desc_path.read_text(encoding="utf-8"))["nodes"]
         seen_props: dict[str, str] = {}

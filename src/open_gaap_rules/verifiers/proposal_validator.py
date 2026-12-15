@@ -20,6 +20,7 @@ from typing import Any, Mapping
 
 from jsonschema import Draft202012Validator
 
+from open_gaap_rules.topics import get_topic, load_topics
 from open_gaap_rules.verifiers.gate_logic_compiler import compile_proposal_gate_edits
 from open_gaap_rules.verifiers.gate_logic_parity import (
     _resolve_dotted,
@@ -94,16 +95,6 @@ _KIND_TO_PREFIX: dict[str, str] = {
     "GATE": "G",
     "HANDOFF": "H",
     "LEAF": "L",
-}
-
-_TOPIC_PREFIX: dict[str, str] = {
-    "asc606": "ASC606",
-    "asc842": "ASC842",
-}
-
-_TOPIC_CORE_SCHEMA: dict[str, str] = {
-    "asc606": "asc606_contract_core.schema.json",
-    "asc842": "asc842_lease_core.schema.json",
 }
 
 _NUMERIC_KINDS: frozenset[str] = frozenset({"INTEGER", "DECIMAL_USD", "DECIMAL_PCT"})
@@ -693,17 +684,33 @@ def validate_proposal_bundle(
         )
     report.checks["schema_validation"] = "FAIL" if schema_errors else "PASS"
 
-    # Bail early if topic or tier is invalid so downstream repo lookups don't crash
-    if topic not in _TOPIC_PREFIX or tier not in {"TIER_A_TEXT_PATCH", "TIER_B_STRUCTURAL"}:
+    # Resolve active topic config from governance/topics.json
+    active_topics_by_id = {cfg.id: cfg for cfg in load_topics(status="active", repo_root=root)}
+    if topic not in active_topics_by_id:
+        report.errors.append(
+            ValidationIssue(
+                code="INACTIVE_OR_UNKNOWN_TOPIC",
+                path="$.topic",
+                message=(
+                    f"Topic '{topic}' is not an active topic in governance/topics.json "
+                    f"(active topics: {sorted(active_topics_by_id.keys())})."
+                ),
+            )
+        )
         report.valid = False
         return report
 
-    expected_prefix = _TOPIC_PREFIX[topic]
+    if tier not in {"TIER_A_TEXT_PATCH", "TIER_B_STRUCTURAL"}:
+        report.valid = False
+        return report
 
-    # Load repo metadata & runtime artifacts
-    idx_path = root / "metadata" / f"{topic}_node_index.json"
-    desc_path = root / "metadata" / f"{topic}_descriptions.json"
-    gl_path = root / "metadata" / f"{topic}_gate_logic.json"
+    topic_cfg = active_topics_by_id[topic]
+    expected_prefix = topic_cfg.namespace
+
+    # Load repo metadata & runtime artifacts via topic registry
+    idx_path = topic_cfg.node_index_file
+    desc_path = topic_cfg.descriptions_file
+    gl_path = topic_cfg.gate_logic_file
     node_index = json.loads(idx_path.read_text(encoding="utf-8"))
     descriptions = json.loads(desc_path.read_text(encoding="utf-8"))
     gate_logic_doc = json.loads(gl_path.read_text(encoding="utf-8"))
@@ -719,7 +726,8 @@ def validate_proposal_bundle(
 
     schema_docs: dict[str, dict[str, Any]] = {}
     existing_schema_keys: set[str] = set()
-    topic_schema_files = {_TOPIC_CORE_SCHEMA[topic]} | {
+    core_name = topic_cfg.core_schema_file.name
+    topic_schema_files = {core_name} | {p.name for p in topic_cfg.schema_files} | {
         str(leaf["schema_file"]) for leaf in node_index.get("leaves", []) if leaf.get("schema_file")
     }
     for sname in sorted(topic_schema_files):
@@ -1547,7 +1555,6 @@ def validate_proposal_bundle(
             )
 
     # 11. Projected LLM FSM byte guard on core schema
-    core_name = _TOPIC_CORE_SCHEMA[topic]
     core_doc = copy.deepcopy(schema_docs[core_name])
     base_projected = project_schema_for_llm_fsm(core_doc)
     base_bytes = len(json.dumps(base_projected).encode("utf-8"))
@@ -1700,8 +1707,8 @@ def apply_tier_a_proposal(
         err_summary = "; ".join(f"{e.code} ({e.path}): {e.message}" for e in report.errors)
         raise ValueError(f"Cannot apply invalid Tier A proposal: {err_summary}")
 
-    topic = str(bundle["topic"]).lower()
-    desc_path = root / "metadata" / f"{topic}_descriptions.json"
+    topic_cfg = get_topic(str(bundle["topic"]), repo_root=root)
+    desc_path = topic_cfg.descriptions_file
     desc_schema = json.loads(
         (root / "schemas" / "node_descriptions.schema.json").read_text(encoding="utf-8")
     )

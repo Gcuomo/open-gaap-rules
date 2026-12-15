@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "topics": [
+    {
+      "id": "asc606",
+      "namespace": "ASC606",
+      "code": "ASC 606",
+      "title": "Revenue from Contracts with Customers",
+      "short_title": "Revenue Recognition",
+      "status": "active",
+      "order": 1,
+      "root_node_id": "ASC606-R001",
+      "policy_dir": "rego/usgaap/asc606",
+      "node_index_path": "metadata/asc606_node_index.json",
+      "gate_logic_path": "metadata/asc606_gate_logic.json",
+      "descriptions_path": "metadata/asc606_descriptions.json",
+      "bundle_dir": "dist/asc606-bundle",
+      "conformance_dir": "examples/conformance",
+      "core_schema_path": "schemas/asc606_contract_core.schema.json",
+      "schema_paths": [
+        "schemas/asc606_contract_core.schema.json",
+        "schemas/asc606_mod_primitives.schema.json"
+      ],
+      "policy_roots": [
+        "asc606",
+        "asc340_40"
+      ],
+      "bundle_scope": "usgaap.asc606",
+      "opa_source_paths": [
+        "data/",
+        "rego/usgaap/asc606/"
+      ],
+      "opa_entrypoints": [
+        "usgaap/asc606/pipeline/decision",
+        "usgaap/asc606/pipeline/proof_trace",
+        "usgaap/asc606/overlays/contract_modifications/decision"
+      ],
+      "opa_extra_entrypoints": [
+        "usgaap/asc606/step0_scope/decision",
+        "usgaap/asc606/step1_contract/decision",
+        "usgaap/asc606/step2_obligations/decision",
+        "usgaap/asc606/step3_price/decision",
+        "usgaap/asc606/step4_allocation/decision",
+        "usgaap/asc606/step5_recognition/decision"
+      ]
+    },
+    {
+      "id": "asc842",
+      "namespace": "ASC842",
+      "code": "ASC 842",
+      "title": "Leases",
+      "short_title": "Lease Accounting",
+      "status": "active",
+      "order": 2,
+      "root_node_id": "ASC842-R001",
+      "policy_dir": "rego/usgaap/asc842",
+      "node_index_path": "metadata/asc842_node_index.json",
+      "gate_logic_path": "metadata/asc842_gate_logic.json",
+      "descriptions_path": "metadata/asc842_descriptions.json",
+      "bundle_dir": "dist/asc842-bundle",
+      "conformance_dir": "examples/conformance/asc842",
+      "core_schema_path": "schemas/asc842_lease_core.schema.json",
+      "schema_paths": [
+        "schemas/asc842_lease_core.schema.json",
+        "schemas/asc842_mod_primitives.schema.json"
+      ],
+      "policy_roots": [
+        "asc842"
+      ],
+      "bundle_scope": "usgaap.asc842",
+      "opa_source_paths": [
+        "data/",
+        "rego/usgaap/asc842/"
+      ],
+      "opa_entrypoints": [
+        "usgaap/asc842/pipeline/decision",
+        "usgaap/asc842/pipeline/proof_trace"
+      ],
+      "opa_extra_entrypoints": []
+    }
+  ]
+}

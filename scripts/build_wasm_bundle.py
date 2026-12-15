@@ -33,6 +33,7 @@ from open_gaap_rules.paths import (
     get_engine_root,
     get_engine_version,
 )
+from open_gaap_rules.topics import get_topic, load_topics
 
 # Ensure sibling script import works whether invoked via path or module
 _SCRIPTS_DIR = Path(__file__).resolve().parent
@@ -159,42 +160,44 @@ def _compile_and_extract_wasm(
     return wasm_path, data_path
 
 
-def build_wasm_bundle(
+def build_topic_wasm_bundle(
+    topic_id: str,
     *,
     output_dir: Path | str | None = None,
     include_step_entrypoints: bool = False,
     opa_cmd: Sequence[str] | None = None,
 ) -> dict[str, object]:
-    """Build scoped ``asc606-bundle`` (``policy.wasm``, ``data.json``, ``tree_manifest.json``, ``bundle_meta.json``)."""
+    """Build an isolated topic WASM bundle driven by ``governance/topics.json``."""
     engine_root = get_engine_root()
+    tcfg = get_topic(topic_id, repo_root=engine_root)
     out_dir = (
         Path(output_dir).resolve()
         if output_dir is not None
-        else (engine_root / "dist" / "asc606-bundle").resolve()
+        else tcfg.bundle_dir_path.resolve()
     )
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Export & validate ASC 606 tree_manifest.json
-    manifest_path = export_tree_manifest(out_dir / "tree_manifest.json", topic="asc606")
+    # 1. Export & validate topic tree_manifest.json
+    manifest_path = export_tree_manifest(out_dir / "tree_manifest.json", topic=tcfg.id)
 
-    # 2. Build OPA WASM bundle scoped strictly to data/ and rego/usgaap/asc606/
+    # 2. Build OPA WASM bundle scoped strictly to topic source paths
     resolved_cmd = resolve_opa_command(opa_cmd)
-    entrypoints = list(DEFAULT_ENTRYPOINTS)
-    if include_step_entrypoints:
-        entrypoints.extend(LAYER0_EXTRA_ENTRYPOINTS)
+    entrypoints = list(tcfg.opa_entrypoints)
+    if include_step_entrypoints and tcfg.opa_extra_entrypoints:
+        entrypoints.extend(tcfg.opa_extra_entrypoints)
 
     wasm_path, data_path = _compile_and_extract_wasm(
         engine_root=engine_root,
         out_dir=out_dir,
         entrypoints=entrypoints,
-        source_paths=("data/", "rego/usgaap/asc606/"),
+        source_paths=tcfg.opa_source_paths,
         opa_cmd=resolved_cmd,
-        tmp_name="_tmp_asc606_wasm_bundle.tar.gz",
+        tmp_name=f"_tmp_{tcfg.id}_wasm_bundle.tar.gz",
     )
 
     meta: dict[str, object] = {
         "schema_version": MANIFEST_SCHEMA_VERSION,
-        "bundle_scope": "usgaap.asc606",
+        "bundle_scope": tcfg.bundle_scope,
         "engine_version": get_engine_version(),
         "engine_git_sha": get_engine_git_sha(),
         "opa_version": _detect_opa_version(resolved_cmd),
@@ -209,6 +212,21 @@ def build_wasm_bundle(
         json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     return meta
+
+
+def build_wasm_bundle(
+    *,
+    output_dir: Path | str | None = None,
+    include_step_entrypoints: bool = False,
+    opa_cmd: Sequence[str] | None = None,
+) -> dict[str, object]:
+    """Build scoped ``asc606-bundle`` (backwards-compatible wrapper over topic registry)."""
+    return build_topic_wasm_bundle(
+        "asc606",
+        output_dir=output_dir,
+        include_step_entrypoints=include_step_entrypoints,
+        opa_cmd=opa_cmd,
+    )
 
 
 def build_asc842_wasm_bundle(
@@ -216,48 +234,12 @@ def build_asc842_wasm_bundle(
     output_dir: Path | str | None = None,
     opa_cmd: Sequence[str] | None = None,
 ) -> dict[str, object]:
-    """Build strictly isolated ``asc842-bundle`` compiling ``data/`` and ``rego/usgaap/asc842/`` only."""
-    engine_root = get_engine_root()
-    out_dir = (
-        Path(output_dir).resolve()
-        if output_dir is not None
-        else (engine_root / "dist" / "asc842-bundle").resolve()
+    """Build scoped ``asc842-bundle`` (backwards-compatible wrapper over topic registry)."""
+    return build_topic_wasm_bundle(
+        "asc842",
+        output_dir=output_dir,
+        opa_cmd=opa_cmd,
     )
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    # 1. Export & validate ASC 842 tree_manifest.json
-    manifest_path = export_tree_manifest(out_dir / "tree_manifest.json", topic="asc842")
-
-    # 2. Build OPA WASM bundle scoped strictly to data/ and rego/usgaap/asc842/
-    resolved_cmd = resolve_opa_command(opa_cmd)
-    entrypoints = list(ASC842_DEFAULT_ENTRYPOINTS)
-
-    wasm_path, data_path = _compile_and_extract_wasm(
-        engine_root=engine_root,
-        out_dir=out_dir,
-        entrypoints=entrypoints,
-        source_paths=("data/", "rego/usgaap/asc842/"),
-        opa_cmd=resolved_cmd,
-        tmp_name="_tmp_asc842_wasm_bundle.tar.gz",
-    )
-
-    meta: dict[str, object] = {
-        "schema_version": MANIFEST_SCHEMA_VERSION,
-        "bundle_scope": "usgaap.asc842",
-        "engine_version": get_engine_version(),
-        "engine_git_sha": get_engine_git_sha(),
-        "opa_version": _detect_opa_version(resolved_cmd),
-        "entrypoints": entrypoints,
-        "wasm_bytes": wasm_path.stat().st_size,
-        "manifest_sha256": _sha256_file(manifest_path),
-        "wasm_sha256": _sha256_file(wasm_path),
-        "data_sha256": _sha256_file(data_path),
-        "built_at_utc": datetime.now(timezone.utc).isoformat(),
-    }
-    (out_dir / "bundle_meta.json").write_text(
-        json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n"
-    )
-    return meta
 
 
 def build_meta_router_wasm_bundle(
@@ -338,20 +320,22 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    asc606_meta = build_wasm_bundle(
-        output_dir=args.output_dir,
-        include_step_entrypoints=args.include_step_entrypoints,
-    )
-    print(
-        f"Built ASC 606 WASM bundle (policy.wasm={asc606_meta['wasm_bytes']} bytes, "
-        f"opa={asc606_meta['opa_version']}, wasm_sha256={str(asc606_meta['wasm_sha256'])[:12]}...)"
-    )
-
-    if not args.skip_asc842:
-        asc842_meta = build_asc842_wasm_bundle(output_dir=args.asc842_output_dir)
+    for tcfg in load_topics(status="active"):
+        if tcfg.id == "asc842" and args.skip_asc842:
+            continue
+        custom_out = (
+            args.output_dir
+            if tcfg.id == "asc606"
+            else (args.asc842_output_dir if tcfg.id == "asc842" else None)
+        )
+        tmeta = build_topic_wasm_bundle(
+            tcfg.id,
+            output_dir=custom_out,
+            include_step_entrypoints=(tcfg.id == "asc606" and args.include_step_entrypoints),
+        )
         print(
-            f"Built ASC 842 WASM bundle (policy.wasm={asc842_meta['wasm_bytes']} bytes, "
-            f"opa={asc842_meta['opa_version']}, wasm_sha256={str(asc842_meta['wasm_sha256'])[:12]}...)"
+            f"Built {tcfg.code} WASM bundle (policy.wasm={tmeta['wasm_bytes']} bytes, "
+            f"opa={tmeta['opa_version']}, wasm_sha256={str(tmeta['wasm_sha256'])[:12]}...)"
         )
 
     if not args.skip_meta_router:

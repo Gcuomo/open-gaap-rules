@@ -52,10 +52,7 @@
             "uniqueItems": true,
             "items": {
               "type": "string",
-              "enum": [
-                "asc606",
-                "asc842"
-              ]
+              "pattern": "^asc[0-9]{3}$"
             }
           },
           "active": {

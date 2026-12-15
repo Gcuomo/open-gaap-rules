@@ -17,9 +17,10 @@ from typing import Any, Mapping
 from jsonschema import Draft202012Validator
 
 from open_gaap_rules.paths import get_engine_paths
+from open_gaap_rules.topics import active_topic_ids, get_topic
 from open_gaap_rules.verifiers.gate_logic_parity import collect_referenced_symbols
 
-SUPPORTED_TOPICS: tuple[str, ...] = ("asc606", "asc842")
+SUPPORTED_TOPICS: tuple[str, ...] = active_topic_ids()
 DESCRIPTIONS_SCHEMA_VERSION = "1.0.0"
 
 # Regex matching any external standard citation (ASC, ASU, IFRS, IAS, SAB, paragraph codes)
@@ -318,9 +319,9 @@ def _format_predicate_label(words: list[str], *, is_handoff: bool = False) -> st
 def extract_pointer_blind_gate_packets(topic: str) -> dict[str, dict[str, Any]]:
     """Extract pointer-stripped Rego and topology context packets for every active GATE."""
     paths = get_engine_paths()
-    t = topic.strip().lower()
-    idx_path = paths.asc842_node_index_path if t == "asc842" else paths.node_index_path
-    gl_path = paths.asc842_gate_logic_path if t == "asc842" else paths.asc606_gate_logic_path
+    tcfg = get_topic(topic)
+    idx_path = tcfg.node_index_file
+    gl_path = tcfg.gate_logic_file
 
     node_index = json.loads(idx_path.read_text(encoding="utf-8"))
     gate_logic = json.loads(gl_path.read_text(encoding="utf-8"))["gates"]
@@ -367,9 +368,10 @@ def extract_pointer_blind_gate_packets(topic: str) -> dict[str, dict[str, Any]]:
 def draft_topic_descriptions(topic: str) -> dict[str, Any]:
     """Generate clean-room pointer-blind descriptions for 100% of active nodes in ``topic``."""
     paths = get_engine_paths()
-    t = topic.strip().lower()
-    idx_path = paths.asc842_node_index_path if t == "asc842" else paths.node_index_path
-    gl_path = paths.asc842_gate_logic_path if t == "asc842" else paths.asc606_gate_logic_path
+    tcfg = get_topic(topic)
+    t = tcfg.id
+    idx_path = tcfg.node_index_file
+    gl_path = tcfg.gate_logic_file
 
     node_index = json.loads(idx_path.read_text(encoding="utf-8"))
     gate_logic_doc = json.loads(gl_path.read_text(encoding="utf-8"))
@@ -523,10 +525,11 @@ def draft_topic_descriptions(topic: str) -> dict[str, Any]:
 def validate_topic_descriptions(topic: str) -> list[str]:
     """Validate descriptions file against schema, active-node parity, and pointer-blind rules."""
     paths = get_engine_paths()
-    t = topic.strip().lower()
-    idx_path = paths.asc842_node_index_path if t == "asc842" else paths.node_index_path
-    gl_path = paths.asc842_gate_logic_path if t == "asc842" else paths.asc606_gate_logic_path
-    desc_path = paths.asc842_descriptions_path if t == "asc842" else paths.asc606_descriptions_path
+    tcfg = get_topic(topic)
+    t = tcfg.id
+    idx_path = tcfg.node_index_file
+    gl_path = tcfg.gate_logic_file
+    desc_path = tcfg.descriptions_file
 
     errors: list[str] = []
     if not desc_path.exists():
@@ -612,10 +615,8 @@ def main(argv: list[str] | None = None) -> int:
             )
         if args.draft:
             doc = draft_topic_descriptions(topic)
-            out_path = (
-                paths.asc842_descriptions_path if topic == "asc842" else paths.asc606_descriptions_path
-            )
-            out_path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+            out_path = get_topic(topic).descriptions_file
+            out_path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
             print(f"[{topic.upper()}] Wrote {len(doc['nodes'])} node descriptions to {out_path}")
         if args.validate or not (args.dump_packets or args.draft):
             errs = validate_topic_descriptions(topic)

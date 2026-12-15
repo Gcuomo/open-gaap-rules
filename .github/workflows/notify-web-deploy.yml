@@ -8,6 +8,7 @@ on:
       - "dist/*-bundle/bundle_meta.json"
       - "dist/*-bundle/data.json"
       - "governance/contributors.json"
+      - "governance/topics.json"
   workflow_dispatch:
 
 permissions:

@@ -9,7 +9,12 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from open_gaap_rules.paths import get_engine_paths
+from open_gaap_rules.paths import (
+    active_topic_ids,
+    get_engine_paths,
+    get_topic,
+    load_topics,
+)
 from open_gaap_rules.verifiers.gate_logic_parity import (
     verify_conformance_parity,
     verify_gate_logic_integrity,
@@ -29,7 +34,7 @@ from draft_node_descriptions import (  # noqa: E402
 from export_tree_manifest import build_tree_manifest  # noqa: E402
 
 
-@pytest.mark.parametrize("topic", ["asc606", "asc842"])
+@pytest.mark.parametrize("topic", list(active_topic_ids()))
 def test_gate_logic_referential_integrity_and_predicate_labels(topic: str) -> None:
     errors = verify_gate_logic_integrity(topic, check_descriptions=True)
     assert errors == [], f"{topic} gate_logic integrity errors: {errors}"
@@ -80,9 +85,7 @@ def test_pointer_blind_descriptions_active_node_parity_and_zero_ip_violations(
     errors = validate_topic_descriptions(topic)
     assert errors == [], f"{topic} description validation errors: {errors}"
 
-    desc_path = (
-        PATHS.asc842_descriptions_path if topic == "asc842" else PATHS.asc606_descriptions_path
-    )
+    desc_path = get_topic(topic).descriptions_file
     desc_doc = json.loads(desc_path.read_text(encoding="utf-8"))
     manifest_schema = json.loads(
         (PATHS.schemas_dir / "tree_manifest.schema.json").read_text(encoding="utf-8")
@@ -142,12 +145,13 @@ def test_tree_manifest_embeds_descriptions_and_gate_decision_logic(
 
 
 def test_strict_engine_isolation_zero_metadata_in_core_schemas_or_opa_data() -> None:
-    for schema_path in (
-        PATHS.contract_core_schema,
-        PATHS.mod_primitives_schema,
-        PATHS.asc842_lease_core_schema,
-        PATHS.asc842_mod_primitives_schema,
-    ):
+    schema_paths = [
+        schema_path
+        for cfg in load_topics(status="active")
+        for schema_path in cfg.schema_files
+    ]
+    assert len(schema_paths) >= 4
+    for schema_path in schema_paths:
         raw = schema_path.read_text(encoding="utf-8")
         assert '"decision_logic"' not in raw
         assert '"what_it_is"' not in raw
@@ -180,10 +184,11 @@ def _is_leaf_required_in_schema(schema_doc: dict, json_path: str) -> bool:
     return leaf_key in node.get("required", [])
 
 
-@pytest.mark.parametrize("topic", ["asc606", "asc842"])
+@pytest.mark.parametrize("topic", list(active_topic_ids()))
 def test_zero_not_eq_yes_and_no_is_null_on_required_leaves(topic: str) -> None:
-    idx_path = PATHS.asc842_node_index_path if topic == "asc842" else PATHS.node_index_path
-    gl_path = PATHS.asc842_gate_logic_path if topic == "asc842" else PATHS.asc606_gate_logic_path
+    topic_cfg = get_topic(topic)
+    idx_path = topic_cfg.node_index_file
+    gl_path = topic_cfg.gate_logic_file
     idx = json.loads(idx_path.read_text(encoding="utf-8"))
     gl = json.loads(gl_path.read_text(encoding="utf-8"))
 

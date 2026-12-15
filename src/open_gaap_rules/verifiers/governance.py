@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Iterable, Mapping
 
 from jsonschema import Draft202012Validator
 
@@ -91,17 +91,32 @@ def check_tier_a_submitter(
     issue_author: str,
     topic: str,
     claimed_handle: str | None = None,
+    active_topics: Iterable[str] | None = None,
 ) -> GovernanceCheckResult:
     """Validate that an authenticated issue author may submit a Tier A proposal for ``topic``.
 
     Enforces:
-    1. Authenticated ``issue_author`` exists in allowlist (case-insensitive).
-    2. Entry is ``active: true``.
-    3. Entry holds role ``tier_a_submitter``.
-    4. Entry is authorized for ``topic``.
-    5. Anti-spoofing: ``claimed_handle`` (``submitted_by.github_handle``), when provided,
+    1. When ``active_topics`` is supplied, ``topic`` must be an active topic in ``governance/topics.json``.
+    2. Authenticated ``issue_author`` exists in allowlist (case-insensitive).
+    3. Entry is ``active: true``.
+    4. Entry holds role ``tier_a_submitter``.
+    5. Entry is authorized for ``topic``.
+    6. Anti-spoofing: ``claimed_handle`` (``submitted_by.github_handle``), when provided,
        matches ``issue_author`` (case-insensitive).
     """
+    topic_norm = topic.strip().lower()
+    if active_topics is not None:
+        active_set = {str(t).strip().lower() for t in active_topics}
+        if not topic_norm or topic_norm not in active_set:
+            return GovernanceCheckResult(
+                allowed=False,
+                code="INACTIVE_OR_UNKNOWN_TOPIC",
+                reason=(
+                    f"Topic '{topic}' is not an active topic in governance/topics.json "
+                    f"(active topics: {sorted(active_set)})."
+                ),
+            )
+
     author_norm = normalize_github_handle(issue_author)
     if not author_norm:
         return GovernanceCheckResult(
@@ -136,7 +151,6 @@ def check_tier_a_submitter(
             matched_handle=canonical,
         )
 
-    topic_norm = topic.strip().lower()
     topics = {str(t).strip().lower() for t in entry.get("topics", [])}
     if topic_norm and topic_norm not in topics:
         return GovernanceCheckResult(

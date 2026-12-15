@@ -22,6 +22,7 @@ SRC_DIR = REPO_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+from open_gaap_rules.topics import active_topic_ids
 from open_gaap_rules.verifiers.governance import (
     check_tier_a_moderator,
     check_tier_a_submitter,
@@ -168,6 +169,7 @@ def main(argv: list[str] | None = None) -> int:
             issue_author=args.issue_author,
             topic=topic,
             claimed_handle=claimed_handle,
+            active_topics=active_topic_ids(repo_root=args.repo_root),
         )
         gov_payload = gov_result.to_dict()
         if gov_result.is_unauthorized_submitter:

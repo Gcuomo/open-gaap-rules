@@ -21,6 +21,7 @@ from jsonschema import Draft202012Validator
 
 from open_gaap_rules.knowledge.loader import KnowledgeBaseLoader
 from open_gaap_rules.paths import get_engine_paths, get_engine_version
+from open_gaap_rules.topics import active_topic_ids, get_topic
 from open_gaap_rules.topology import (
     ASC842_GATE_ALLOWED_VERDICTS,
     ASC842_REGO_MODULE_TO_GATE,
@@ -36,7 +37,12 @@ from open_gaap_rules.verifiers.evidence_checklist import (
 from open_gaap_rules.verifiers.irac_verifier import GATE_ALLOWED_VERDICTS
 
 MANIFEST_SCHEMA_VERSION = "2.2.0"
-SUPPORTED_TOPICS: tuple[str, ...] = ("asc606", "asc842")
+SUPPORTED_TOPICS: tuple[str, ...] = active_topic_ids()
+
+_TOPIC_TOPOLOGY_HOOKS: dict[str, tuple[Mapping[str, Any], Mapping[str, Any]]] = {
+    "asc606": (REGO_MODULE_TO_GATE, GATE_ALLOWED_VERDICTS),
+    "asc842": (ASC842_REGO_MODULE_TO_GATE, ASC842_GATE_ALLOWED_VERDICTS),
+}
 
 # Canonical calculator metadata mapping: computed field name -> (source_calculator, input_leaf_ids)
 ASC606_COMPUTED_META: dict[str, tuple[str, tuple[str, ...]]] = {
@@ -343,7 +349,7 @@ def _build_palette_catalog(
 ) -> dict[str, Any]:
     # 1. Topic-scoped policy_keys from data/company_policy.json
     policy_doc = json.loads(paths.company_policy.read_text(encoding="utf-8"))["company_policy"]
-    allowed_roots = ("asc606", "asc340_40") if topic == "asc606" else ("asc842",)
+    allowed_roots = get_topic(topic).policy_roots
     policy_keys: list[dict[str, Any]] = []
 
     def _walk_policy(node: Any, prefix: str) -> None:
@@ -438,46 +444,25 @@ def _load_conformance_examples(examples_dir: Path) -> list[dict[str, Any]]:
 
 
 def _resolve_topic_config(topic: str) -> dict[str, Any]:
-    topic_norm = topic.strip().lower()
-    if topic_norm not in SUPPORTED_TOPICS:
+    tcfg = get_topic(topic)
+    if tcfg.status != "active":
         raise ValueError(
-            f"Unsupported topic '{topic}'. Expected one of: {', '.join(SUPPORTED_TOPICS)}."
+            f"Topic '{tcfg.id}' has status '{tcfg.status}' (expected 'active')."
         )
-    paths = get_engine_paths()
-    if topic_norm == "asc842":
-        return {
-            "topic": "asc842",
-            "namespace": "ASC842",
-            "node_index_path": paths.asc842_node_index_path,
-            "gate_logic_path": paths.asc842_gate_logic_path,
-            "descriptions_path": paths.asc842_descriptions_path,
-            "rego_scan_dir": paths.rego_dir / "usgaap" / "asc842",
-            "module_to_gate": ASC842_REGO_MODULE_TO_GATE,
-            "examples_dir": paths.engine_root / "examples" / "conformance" / "asc842",
-            "schema_paths": (
-                paths.asc842_lease_core_schema,
-                paths.asc842_mod_primitives_schema,
-            ),
-            "handoff_verdicts": ASC842_GATE_ALLOWED_VERDICTS,
-            "handoff_schema_file": paths.asc842_lease_core_schema.name,
-            "bundle_dir_name": "asc842-bundle",
-        }
+    module_to_gate, handoff_verdicts = _TOPIC_TOPOLOGY_HOOKS.get(tcfg.id, ({}, {}))
     return {
-        "topic": "asc606",
-        "namespace": "ASC606",
-        "node_index_path": paths.node_index_path,
-        "gate_logic_path": paths.asc606_gate_logic_path,
-        "descriptions_path": paths.asc606_descriptions_path,
-        "rego_scan_dir": paths.rego_dir / "usgaap" / "asc606",
-        "module_to_gate": REGO_MODULE_TO_GATE,
-        "examples_dir": paths.engine_root / "examples" / "conformance",
-        "schema_paths": (
-            paths.contract_core_schema,
-            paths.mod_primitives_schema,
-        ),
-        "handoff_verdicts": GATE_ALLOWED_VERDICTS,
-        "handoff_schema_file": paths.contract_core_schema.name,
-        "bundle_dir_name": "asc606-bundle",
+        "topic": tcfg.id,
+        "namespace": tcfg.namespace,
+        "node_index_path": tcfg.node_index_file,
+        "gate_logic_path": tcfg.gate_logic_file,
+        "descriptions_path": tcfg.descriptions_file,
+        "rego_scan_dir": tcfg.policy_dir_path,
+        "module_to_gate": module_to_gate,
+        "examples_dir": tcfg.conformance_dir_path,
+        "schema_paths": tcfg.schema_files,
+        "handoff_verdicts": handoff_verdicts,
+        "handoff_schema_file": tcfg.core_schema_file.name,
+        "bundle_dir_name": tcfg.bundle_dir_name,
     }
 
 

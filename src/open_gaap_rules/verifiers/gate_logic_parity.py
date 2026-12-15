@@ -21,6 +21,7 @@ from open_gaap_rules.federation.orchestrator import compile_federated_proof
 from open_gaap_rules.opa_runner import OPARunner
 from open_gaap_rules.paths import get_engine_paths
 from open_gaap_rules.proofs.compiler import precompute_decimal_steps
+from open_gaap_rules.topics import get_topic
 
 # Mapping of ASC 606 Layer 0 per-item helper gates to their OPA predicate evaluate calls
 ASC606_HELPER_PREDICATE_SPECS: dict[str, tuple[str, str]] = {
@@ -541,17 +542,10 @@ def collect_referenced_symbols(
 
 def _load_topic_artifacts(topic: str) -> dict[str, Any]:
     paths = get_engine_paths()
-    t = topic.strip().lower()
-    if t == "asc842":
-        idx_path = paths.asc842_node_index_path
-        gl_path = paths.asc842_gate_logic_path
-        desc_path = paths.asc842_descriptions_path
-    elif t == "asc606":
-        idx_path = paths.node_index_path
-        gl_path = paths.asc606_gate_logic_path
-        desc_path = paths.asc606_descriptions_path
-    else:
-        raise ValueError(f"Unsupported topic: {topic}")
+    tcfg = get_topic(topic)
+    idx_path = tcfg.node_index_file
+    gl_path = tcfg.gate_logic_file
+    desc_path = tcfg.descriptions_file
 
     node_index = json.loads(idx_path.read_text(encoding="utf-8"))
     gate_logic = json.loads(gl_path.read_text(encoding="utf-8"))

@@ -12,6 +12,13 @@ from dataclasses import dataclass
 from importlib import metadata, resources
 from pathlib import Path
 
+from open_gaap_rules.topics import (
+    TopicConfig,
+    active_topic_ids,
+    get_topic,
+    load_topics,
+)
+
 PACKAGE_VERSION_FALLBACK = "0.1.0"
 
 
@@ -25,6 +32,7 @@ class EnginePaths:
     data_dir: Path
     metadata_dir: Path
     knowledge_dir: Path
+    governance_dir: Path
     contract_core_schema: Path
     mod_primitives_schema: Path
     asc842_lease_core_schema: Path
@@ -34,6 +42,8 @@ class EnginePaths:
     gate_logic_schema: Path
     node_descriptions_schema: Path
     proposal_bundle_schema: Path
+    topics_schema: Path
+    contributors_schema: Path
     knowledge_card_schema: Path
     proof_certificate_schema: Path
     shared_context_schema: Path
@@ -41,6 +51,8 @@ class EnginePaths:
     balance_metadata_schema: Path
     active_registry: Path
     company_policy: Path
+    topics_registry_path: Path
+    contributors_registry_path: Path
     node_index_path: Path
     asc842_node_index_path: Path
     asc606_gate_logic_path: Path
@@ -108,6 +120,9 @@ def get_engine_paths() -> EnginePaths:
     data = root / "data"
     metadata_dir = root / "metadata"
     knowledge_dir = root / "knowledge"
+    governance_dir = root / "governance"
+    asc606_cfg = get_topic("asc606", repo_root=root)
+    asc842_cfg = get_topic("asc842", repo_root=root)
     return EnginePaths(
         engine_root=root,
         schemas_dir=schemas,
@@ -115,15 +130,18 @@ def get_engine_paths() -> EnginePaths:
         data_dir=data,
         metadata_dir=metadata_dir,
         knowledge_dir=knowledge_dir,
-        contract_core_schema=schemas / "asc606_contract_core.schema.json",
-        mod_primitives_schema=schemas / "asc606_mod_primitives.schema.json",
-        asc842_lease_core_schema=schemas / "asc842_lease_core.schema.json",
-        asc842_mod_primitives_schema=schemas / "asc842_mod_primitives.schema.json",
+        governance_dir=governance_dir,
+        contract_core_schema=asc606_cfg.core_schema_file,
+        mod_primitives_schema=asc606_cfg.schema_files[1],
+        asc842_lease_core_schema=asc842_cfg.core_schema_file,
+        asc842_mod_primitives_schema=asc842_cfg.schema_files[1],
         irac_schema=schemas / "irac_plus_v2.schema.json",
         node_index_schema=schemas / "node_index.schema.json",
         gate_logic_schema=schemas / "gate_logic.schema.json",
         node_descriptions_schema=schemas / "node_descriptions.schema.json",
         proposal_bundle_schema=schemas / "proposal_bundle.schema.json",
+        topics_schema=schemas / "topics.schema.json",
+        contributors_schema=schemas / "contributors.schema.json",
         knowledge_card_schema=schemas / "knowledge_card.schema.json",
         proof_certificate_schema=schemas / "proof_certificate.schema.json",
         shared_context_schema=schemas / "shared_context.schema.json",
@@ -131,12 +149,14 @@ def get_engine_paths() -> EnginePaths:
         balance_metadata_schema=schemas / "balance_metadata.schema.json",
         active_registry=data / "asc_active_registry.json",
         company_policy=data / "company_policy.json",
-        node_index_path=metadata_dir / "asc606_node_index.json",
-        asc842_node_index_path=metadata_dir / "asc842_node_index.json",
-        asc606_gate_logic_path=metadata_dir / "asc606_gate_logic.json",
-        asc842_gate_logic_path=metadata_dir / "asc842_gate_logic.json",
-        asc606_descriptions_path=metadata_dir / "asc606_descriptions.json",
-        asc842_descriptions_path=metadata_dir / "asc842_descriptions.json",
+        topics_registry_path=governance_dir / "topics.json",
+        contributors_registry_path=governance_dir / "contributors.json",
+        node_index_path=asc606_cfg.node_index_file,
+        asc842_node_index_path=asc842_cfg.node_index_file,
+        asc606_gate_logic_path=asc606_cfg.gate_logic_file,
+        asc842_gate_logic_path=asc842_cfg.gate_logic_file,
+        asc606_descriptions_path=asc606_cfg.descriptions_file,
+        asc842_descriptions_path=asc842_cfg.descriptions_file,
     )
 
 

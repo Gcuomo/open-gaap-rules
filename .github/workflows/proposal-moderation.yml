@@ -255,7 +255,7 @@ jobs:
               ["git", "status", "--porcelain"], text=True
           ).splitlines()
           allowed = re.compile(
-              r"^(?:metadata/(?:asc606|asc842)_descriptions\.json|knowledge/general/KB-[A-Z0-9-]+\.json)$"
+              r"^(?:metadata/asc[0-9]{3}_descriptions\.json|knowledge/general/KB-[A-Z0-9-]+\.json)$"
           )
           paths = []
           for line in changed:

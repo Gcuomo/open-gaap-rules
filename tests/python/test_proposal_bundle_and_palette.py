@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from open_gaap_rules.paths import get_engine_paths
+from open_gaap_rules.paths import get_engine_paths, get_topic
 from open_gaap_rules.verifiers.ip_linter import lint_document
 from open_gaap_rules.verifiers.proposal_validator import (
     LLM_FSM_MAX_BYTES,
@@ -33,7 +33,7 @@ def _current_head_sha() -> str:
 
 
 def _current_manifest_sha(topic: str) -> str:
-    manifest_path = REPO_ROOT / "dist" / f"{topic}-bundle" / "tree_manifest.json"
+    manifest_path = get_topic(topic).bundle_dir_path / "tree_manifest.json"
     return hashlib.sha256(manifest_path.read_bytes()).hexdigest()
 
 
@@ -61,7 +61,7 @@ def _base_bundle(tier: str, topic: str = "asc842") -> dict[str, Any]:
 
 def _make_temp_repo_copy(tmp_path: Path) -> Path:
     dst = tmp_path / "open-gaap-rules"
-    for folder in ("schemas", "metadata", "data", "knowledge"):
+    for folder in ("schemas", "metadata", "data", "knowledge", "governance"):
         shutil.copytree(REPO_ROOT / folder, dst / folder)
     dist_src = REPO_ROOT / "dist"
     if dist_src.exists():
