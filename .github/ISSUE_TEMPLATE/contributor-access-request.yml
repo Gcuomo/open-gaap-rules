@@ -1,0 +1,63 @@
+name: Contributor Access Request
+description: Request allowlist access to submit Tier A description edits or technical schema/Rego contributions.
+title: "[Access Request]: "
+labels: ["governance:access-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for your interest in contributing to **open-gaap-rules**.
+        All automated proposal intake is restricted to approved allowlist contributors to protect clean-room IP provenance and accounting accuracy.
+
+  - type: input
+    id: github_handle
+    attributes:
+      label: GitHub Handle
+      description: Your GitHub username (without the leading `@`).
+      placeholder: octocat
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: target_topics
+    attributes:
+      label: Target Topics
+      description: Select at least one accounting topic you intend to contribute to.
+      options:
+        - label: asc606
+          required: false
+        - label: asc842
+          required: false
+
+  - type: checkboxes
+    id: contribution_scope
+    attributes:
+      label: Requested Contribution Scope
+      description: Select the contribution tier(s) you are requesting access for.
+      options:
+        - label: Tier A — Web-assisted clean-room descriptions & authority pointers
+          required: false
+        - label: Tier B/C — Rego policy logic, test vectors, and schema PRs
+          required: false
+
+  - type: textarea
+    id: background
+    attributes:
+      label: Technical Accounting / Engineering Background
+      description: >-
+        Briefly describe your U.S. GAAP technical accounting, CPA, audit, or rules-engine engineering experience.
+        Please do NOT post private CPA license numbers or confidential employer/client information publicly.
+      placeholder: "e.g., Technical accounting manager focusing on ASC 606/842 implementation and policy memos..."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: clean_room_attestation
+    attributes:
+      label: Clean-Room IP & Governance Attestation
+      description: Both attestations are required before allowlist access can be granted.
+      options:
+        - label: I attest that all contributions I submit will be original clean-room work with zero copied or paraphrased FASB Codification or Big 4 guide prose.
+          required: true
+        - label: I acknowledge that all contributions are subject to maintainer review, automated IP linting, and repository governance policies.
+          required: true

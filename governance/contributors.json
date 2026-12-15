@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "contributors": [
+    {
+      "github_handle": "Gcuomo",
+      "roles": [
+        "tier_a_submitter",
+        "tier_a_moderator",
+        "schema_maintainer"
+      ],
+      "topics": [
+        "asc606",
+        "asc842"
+      ],
+      "active": true,
+      "added_at": "2026-12-15"
+    }
+  ]
+}

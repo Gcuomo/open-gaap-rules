@@ -7,6 +7,7 @@ on:
       - "dist/*-bundle/tree_manifest.json"
       - "dist/*-bundle/bundle_meta.json"
       - "dist/*-bundle/data.json"
+      - "governance/contributors.json"
   workflow_dispatch:
 
 permissions:

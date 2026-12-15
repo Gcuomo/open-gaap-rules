@@ -1,0 +1,6 @@
+# Governance & critical engine paths require maintainer review
+/governance/ @Gcuomo
+/schemas/ @Gcuomo
+/policy/ @Gcuomo
+/rego/ @Gcuomo
+/.github/workflows/ @Gcuomo

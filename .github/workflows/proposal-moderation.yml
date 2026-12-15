@@ -25,8 +25,10 @@ jobs:
       contains(github.event.issue.labels.*.name, 'proposal:tier-a') ||
       contains(github.event.issue.labels.*.name, 'proposal:tier-b')
     steps:
-      - name: Checkout open-gaap-rules
+      - name: Checkout default branch (trusted governance allowlist)
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
 
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
@@ -38,7 +40,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
 
-      - name: Write issue body safely to markdown file
+      - name: Write issue body and authenticated author safely
         uses: actions/github-script@v7
         with:
           script: |
@@ -53,17 +55,82 @@ jobs:
             });
             fs.writeFileSync("issue_body.md", issue.body || "", "utf8");
             core.exportVariable("TARGET_ISSUE_NUMBER", String(issueNumber));
+            core.exportVariable("ISSUE_AUTHOR", (issue.user && issue.user.login) ? issue.user.login : "");
 
-      - name: Run Stage 2 ProposalBundle validator
+      - name: Run Stage 2 ProposalBundle validator & contributor governance check
         id: validate
         continue-on-error: true
+        env:
+          ISSUE_AUTHOR: ${{ env.ISSUE_AUTHOR }}
         run: |
+          set +e
           python scripts/validate_proposal_bundle.py \
             --from-markdown issue_body.md \
+            --issue-author "${ISSUE_AUTHOR}" \
+            --governance-out governance.json \
             --json-out report.json \
             --markdown-out report.md
+          EXIT_CODE=$?
+          echo "exit_code=${EXIT_CODE}" >> "${GITHUB_OUTPUT}"
+          exit "${EXIT_CODE}"
+
+      - name: Handle unauthorized submitter (polite comment, label, close as not_planned)
+        if: steps.validate.outputs.exit_code == '2'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const issueNumber = Number(process.env.TARGET_ISSUE_NUMBER);
+            const gov = fs.existsSync("governance.json")
+              ? JSON.parse(fs.readFileSync("governance.json", "utf8"))
+              : {};
+            const commentBody = gov.comment_markdown || (
+              "Contributions are currently restricted to approved allowlist members. " +
+              "Please submit a Contributor Access Request: " +
+              "https://github.com/Gcuomo/open-gaap-rules/issues/new?template=contributor-access-request.yml"
+            );
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              body: commentBody,
+            });
+
+            const labelName = "status:contributor-access-required";
+            try {
+              await github.rest.issues.createLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name: labelName,
+                color: "d93f0b",
+                description: "Submitter is not yet on the approved contributor allowlist for this topic.",
+              });
+            } catch (err) {
+              // Ignore 422 (already exists) or label-creation permission errors gracefully
+            }
+
+            try {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber,
+                labels: [labelName],
+              });
+            } catch (err) {
+              core.warning(`Could not apply label '${labelName}': ${err.message}`);
+            }
+
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              state: "closed",
+              state_reason: "not_planned",
+            });
 
       - name: Post Moderator Report comment on issue
+        if: steps.validate.outputs.exit_code != '2'
         uses: actions/github-script@v7
         with:
           script: |
@@ -99,7 +166,7 @@ jobs:
             }
 
       - name: Enforce validation exit status
-        if: steps.validate.outcome != 'success'
+        if: steps.validate.outputs.exit_code != '0' && steps.validate.outputs.exit_code != '2'
         run: exit 1
 
   apply-approved-tier-a:
@@ -116,21 +183,10 @@ jobs:
       contains(github.event.issue.labels.*.name, 'proposal:tier-a') &&
       !contains(github.event.issue.labels.*.name, 'proposal:tier-b')
     steps:
-      - name: Verify maintainer permission for labeler
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const { data: perm } = await github.rest.repos.getCollaboratorPermissionLevel({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              username: context.actor,
-            });
-            if (!["admin", "maintain", "write"].includes(perm.permission)) {
-              core.setFailed(`User '${context.actor}' lacks maintainer permission to apply Tier A proposals.`);
-            }
-
-      - name: Checkout open-gaap-rules
+      - name: Checkout default branch (trusted governance allowlist)
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
 
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
@@ -147,17 +203,43 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
 
-      - name: Write issue body safely to markdown file
+      - name: Verify actor is an active tier_a_moderator in governance/contributors.json
+        env:
+          MOD_ACTOR: ${{ github.actor }}
+        run: |
+          python scripts/validate_proposal_bundle.py --check-moderator "${MOD_ACTOR}"
+
+      - name: Verify GitHub collaborator permission for labeler
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: perm } = await github.rest.repos.getCollaboratorPermissionLevel({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              username: context.actor,
+            });
+            if (!["admin", "maintain", "write"].includes(perm.permission)) {
+              core.setFailed(`User '${context.actor}' lacks maintainer permission to apply Tier A proposals.`);
+            }
+
+      - name: Write issue body and authenticated author safely
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require("fs");
             fs.writeFileSync("issue_body.md", context.payload.issue.body || "", "utf8");
+            const author = (context.payload.issue.user && context.payload.issue.user.login)
+              ? context.payload.issue.user.login
+              : "";
+            core.exportVariable("ISSUE_AUTHOR", author);
 
       - name: Apply validated Tier A patch deterministically
+        env:
+          ISSUE_AUTHOR: ${{ env.ISSUE_AUTHOR }}
         run: |
           python scripts/validate_proposal_bundle.py \
             --from-markdown issue_body.md \
+            --issue-author "${ISSUE_AUTHOR}" \
             --json-out report.json \
             --markdown-out report.md \
             --apply-tier-a
@@ -178,7 +260,7 @@ jobs:
           paths = []
           for line in changed:
               rel = line[3:].strip()
-              if rel in {"issue_body.md", "report.json", "report.md"}:
+              if rel in {"issue_body.md", "report.json", "report.md", "governance.json"}:
                   continue
               paths.append(rel)
               if not allowed.match(rel):
@@ -243,7 +325,7 @@ jobs:
                   subprocess.run(["git", "checkout", "--", str(meta_p)], check=True)
           PY
           pytest tests/python/ -q
-          python -m open_gaap_rules.verifiers.ip_linter data/ examples/ metadata/ knowledge/ dist/asc606-bundle/tree_manifest.json dist/asc842-bundle/tree_manifest.json
+          python -m open_gaap_rules.verifiers.ip_linter data/ examples/ metadata/ knowledge/ dist/asc606-bundle/tree_manifest.json dist/asc842-bundle/tree_manifest.json dist/asc606-bundle/data.json dist/asc842-bundle/data.json dist/meta-router-bundle/data.json
 
       - name: Open Pull Request for Tier A text/knowledge patch
         env:
@@ -251,7 +333,7 @@ jobs:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          rm -f issue_body.md report.json report.md
+          rm -f issue_body.md report.json report.md governance.json
           BRANCH="proposal/tier-a-issue-${ISSUE_NUMBER}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

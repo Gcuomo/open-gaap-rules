@@ -1,0 +1,2 @@
+# Keep blank issues enabled so gaap-tree-web's pre-filled Tier A/B proposal issue URLs open directly.
+blank_issues_enabled: true
