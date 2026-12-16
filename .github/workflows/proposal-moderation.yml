@@ -282,14 +282,21 @@ jobs:
           from pathlib import Path
 
           # Snapshot pre-patch wasm_sha256 and semantic manifests for unchanged-bundle preservation
-          bundles = ("asc606-bundle", "asc842-bundle", "meta-router-bundle")
+          topics_doc = json.loads(Path("governance/topics.json").read_text(encoding="utf-8"))
+          bundle_dirs = [
+              Path(t["bundle_dir"])
+              for t in topics_doc["topics"]
+              if t.get("status") == "active"
+          ] + [Path("dist/meta-router-bundle")]
+
           before_meta = {}
           before_manifest_sem = {}
-          for b in bundles:
-              meta_p = Path("dist") / b / "bundle_meta.json"
+          for bdir in bundle_dirs:
+              b = bdir.name
+              meta_p = bdir / "bundle_meta.json"
               if meta_p.exists():
                   before_meta[b] = json.loads(meta_p.read_text(encoding="utf-8"))
-              man_p = Path("dist") / b / "tree_manifest.json"
+              man_p = bdir / "tree_manifest.json"
               if man_p.exists():
                   doc = json.loads(man_p.read_text(encoding="utf-8"))
                   doc.pop("generated_at_utc", None)
@@ -298,8 +305,9 @@ jobs:
           subprocess.run([sys.executable, "scripts/export_tree_manifest.py", "--all"], check=True)
           subprocess.run([sys.executable, "scripts/build_wasm_bundle.py"], check=True)
 
-          for b in bundles:
-              meta_p = Path("dist") / b / "bundle_meta.json"
+          for bdir in bundle_dirs:
+              b = bdir.name
+              meta_p = bdir / "bundle_meta.json"
               new_meta = json.loads(meta_p.read_text(encoding="utf-8"))
               if b in before_meta and new_meta.get("wasm_sha256") != before_meta[b].get("wasm_sha256"):
                   print(
@@ -308,7 +316,7 @@ jobs:
                       file=sys.stderr,
                   )
                   sys.exit(1)
-              man_p = Path("dist") / b / "tree_manifest.json"
+              man_p = bdir / "tree_manifest.json"
               if man_p.exists():
                   new_doc = json.loads(man_p.read_text(encoding="utf-8"))
                   actual_sha = hashlib.sha256(man_p.read_bytes()).hexdigest()
@@ -319,13 +327,34 @@ jobs:
                   new_sem.pop("generated_at_utc", None)
                   if b in before_manifest_sem and new_sem == before_manifest_sem[b]:
                       # Restore untouched topic bundle to avoid noisy timestamp-only diffs
-                      subprocess.run(["git", "checkout", "--", str(man_p), str(meta_p)], check=True)
+                      subprocess.run(["git", "checkout", "--", man_p.as_posix(), meta_p.as_posix()], check=True)
               else:
                   # meta-router-bundle has no tree_manifest.json; keep its committed bundle_meta.json untouched
-                  subprocess.run(["git", "checkout", "--", str(meta_p)], check=True)
+                  subprocess.run(["git", "checkout", "--", meta_p.as_posix()], check=True)
           PY
           pytest tests/python/ -q
-          python -m open_gaap_rules.verifiers.ip_linter data/ examples/ metadata/ knowledge/ dist/asc606-bundle/tree_manifest.json dist/asc842-bundle/tree_manifest.json dist/asc606-bundle/data.json dist/asc842-bundle/data.json dist/meta-router-bundle/data.json
+          python - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          topics_doc = json.loads(Path("governance/topics.json").read_text(encoding="utf-8"))
+          active_dirs = [
+              Path(t["bundle_dir"])
+              for t in topics_doc["topics"]
+              if t.get("status") == "active"
+          ]
+          targets = ["data/", "examples/", "metadata/", "knowledge/"]
+          for bdir in active_dirs:
+              targets.append((bdir / "tree_manifest.json").as_posix())
+              targets.append((bdir / "data.json").as_posix())
+          targets.append("dist/meta-router-bundle/data.json")
+          subprocess.run(
+              [sys.executable, "-m", "open_gaap_rules.verifiers.ip_linter", *targets],
+              check=True,
+          )
+          PY
 
       - name: Open Pull Request for Tier A text/knowledge patch
         env:
