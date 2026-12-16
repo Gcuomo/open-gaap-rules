@@ -30,3 +30,7 @@ htmlcov/
 # OS / editor noise
 .DS_Store
 Thumbs.db
+
+# Local ASC 606 visualization scripts & rendered images
+assets/asc606_*.png
+scripts/render_asc606_*.py
