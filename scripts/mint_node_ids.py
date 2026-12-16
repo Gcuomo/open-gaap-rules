@@ -24,7 +24,16 @@ from typing import Any, Mapping
 from jsonschema import Draft202012Validator
 
 from open_gaap_rules.paths import get_engine_paths
+from open_gaap_rules.topics import active_topic_ids, get_topic
 from open_gaap_rules.topology import (
+    ASC718_BRANCH_SPECS,
+    ASC718_GATE_SPECS,
+    ASC718_HANDOFF_ORDER,
+    ASC718_HANDOFF_TO_GATE,
+    ASC718_ROOT_ASC_POINTERS,
+    ASC718_ROOT_CANONICAL_PATH,
+    ASC718_ROOT_LABEL,
+    ASC718_ROOT_PACKAGE,
     ASC842_BRANCH_SPECS,
     ASC842_HANDOFF_ORDER,
     ASC842_HANDOFF_TO_GATE,
@@ -43,6 +52,7 @@ from open_gaap_rules.topology import (
     ROOT_PACKAGE,
     derive_unique_leaf_canonical_path,
     human_label,
+    route_asc718_leaf_to_gate_path,
     route_asc842_leaf_to_gate_path,
     route_leaf_to_gate_path,
     sanitize_segment,
@@ -139,42 +149,54 @@ def _allocate_id(
 
 
 def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, Any]:
-    """Mint or sync permanent ASC606-* or ASC842-* IDs across schemas and metadata/<topic>_node_index.json."""
-    topic_norm = topic.strip().lower()
-    if topic_norm not in {"asc606", "asc842"}:
-        raise ValueError(f"Unsupported topic '{topic}'. Expected 'asc606' or 'asc842'.")
-
+    """Mint or sync permanent topic-prefixed IDs across schemas and metadata/<topic>_node_index.json."""
+    tcfg = get_topic(topic)
+    topic_norm = tcfg.id
     paths = get_engine_paths()
+    namespace = tcfg.namespace
+    index_path = tcfg.node_index_file
+    schema_paths = list(tcfg.schema_files)
+
     if topic_norm == "asc842":
-        namespace = "ASC842"
-        index_path = paths.asc842_node_index_path
-        rego_scan_dir = paths.rego_dir / "usgaap" / "asc842"
+        rego_scan_dir = tcfg.policy_dir_path
         root_canonical_path = ASC842_ROOT_CANONICAL_PATH
         root_label = ASC842_ROOT_LABEL
         root_package = ASC842_ROOT_PACKAGE
         root_asc_pointers = ASC842_ROOT_ASC_POINTERS
         branch_specs = ASC842_BRANCH_SPECS
-        module_to_gate = ASC842_REGO_MODULE_TO_GATE
+        gate_specs: list[tuple[str, str, str, str]] = [
+            (stem, bp, gp, gl) for stem, (bp, gp, gl) in ASC842_REGO_MODULE_TO_GATE.items()
+        ]
         handoff_gates = list(ASC842_HANDOFF_ORDER)
         handoff_to_gate = ASC842_HANDOFF_TO_GATE
         pinned_handoff_ids = ASC842_PINNED_HANDOFF_IDS
         default_handoff_gate_path = "asc842.step0.scope_and_id"
-        schema_paths = [paths.asc842_lease_core_schema, paths.asc842_mod_primitives_schema]
+    elif topic_norm == "asc718":
+        rego_scan_dir = tcfg.policy_dir_path
+        root_canonical_path = ASC718_ROOT_CANONICAL_PATH
+        root_label = ASC718_ROOT_LABEL
+        root_package = ASC718_ROOT_PACKAGE
+        root_asc_pointers = ASC718_ROOT_ASC_POINTERS
+        branch_specs = ASC718_BRANCH_SPECS
+        gate_specs = list(ASC718_GATE_SPECS)
+        handoff_gates = list(ASC718_HANDOFF_ORDER)
+        handoff_to_gate = ASC718_HANDOFF_TO_GATE
+        pinned_handoff_ids = {}
+        default_handoff_gate_path = "asc718.scope.profits_interest_and_scope"
     else:
-        namespace = NAMESPACE
-        index_path = paths.node_index_path
         rego_scan_dir = paths.rego_dir
         root_canonical_path = ROOT_CANONICAL_PATH
         root_label = ROOT_LABEL
         root_package = ROOT_PACKAGE
         root_asc_pointers = ROOT_ASC_POINTERS
         branch_specs = BRANCH_SPECS
-        module_to_gate = REGO_MODULE_TO_GATE
+        gate_specs = [
+            (stem, bp, gp, gl) for stem, (bp, gp, gl) in REGO_MODULE_TO_GATE.items()
+        ]
         handoff_gates = sorted(GATE_ALLOWED_VERDICTS.keys())
         handoff_to_gate = HANDOFF_TO_GATE
         pinned_handoff_ids = {}
         default_handoff_gate_path = "asc606.overlays.contract_modifications"
-        schema_paths = [paths.contract_core_schema, paths.mod_primitives_schema]
 
     existing = _load_existing_index(index_path, namespace=namespace)
     next_seq: dict[str, int] = dict(existing["next_sequence"])
@@ -279,7 +301,7 @@ def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, 
         )
 
     # Gates
-    for stem, (branch_path, gate_path, gate_label) in module_to_gate.items():
+    for stem, branch_path, gate_path, gate_label in gate_specs:
         rm = rego_meta.get(stem, {})
         _upsert_node(
             kind="G",
@@ -371,11 +393,12 @@ def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, 
                     )
                     continue
 
-            gate_path = (
-                route_asc842_leaf_to_gate_path(json_path, schema_name=sp.name)
-                if topic_norm == "asc842"
-                else route_leaf_to_gate_path(sp.name, json_path)
-            )
+            if topic_norm == "asc842":
+                gate_path = route_asc842_leaf_to_gate_path(json_path, schema_name=sp.name)
+            elif topic_norm == "asc718":
+                gate_path = route_asc718_leaf_to_gate_path(json_path, schema_name=sp.name)
+            else:
+                gate_path = route_leaf_to_gate_path(sp.name, json_path)
             parent_gate_id = id_by_canonical_path[gate_path]
             canonical_path = derive_unique_leaf_canonical_path(
                 gate_path=gate_path,
@@ -490,7 +513,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--topic",
-        choices=("asc606", "asc842"),
+        choices=active_topic_ids(),
         default="asc606",
         help="Accounting topic namespace to mint/sync (default: asc606).",
     )

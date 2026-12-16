@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC718-G001-GENERAL-01",
+  "node_id": "ASC718-G001",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS",
+    "INDUSTRIAL_MANUFACTURING"
+  ],
+  "entry_type": "PRACTICE_TRAP",
+  "title": "KC-718-03: Profits Interest Scoping Characteristics (ASU 2024-01)",
+  "human_discovery_playbook": [
+    "Inspect the LLC operating agreement and award grant notice to evaluate substantive economic characteristics rather than relying on the legal label 'profits interest'.",
+    "Check whether the holder participates in substantive equity distributions or exit proceeds tied to entity enterprise value (supporting ASC 718 scope) versus receiving cash payouts driven solely by operating profit metrics without exit participation (routing to ASC 710 cash bonus accounting).",
+    "Verify whether any mandatory redemption feature or post-vesting freestanding derivative term routes the instrument to ASC 480 or ASC 815 before applying share-based payment measurement."
+  ],
+  "agent_prompt_hint": "Do not treat the label 'profits interest' as automatically in-scope; inspect pi_has_substantive_exit_or_equity_distribution_rights and pi_payout_tied_solely_to_operating_metrics_or_cash_bonus per ASU 2024-01 to separate ASC 718 awards from ASC 710 cash bonuses.",
+  "common_traps": [
+    "Assuming all partnership profits interest grants fall inside ASC 718 even when payouts are capped cash bonuses linked purely to annual EBITDA.",
+    "Failing to route mixed or conflicting profits-interest terms to Pass-2 judgment handoff ASC718-H001."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

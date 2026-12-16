@@ -1,0 +1,736 @@
+{
+  "schema_version": "1.0.0",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "namespace": "ASC718",
+  "nodes": {
+    "ASC718-R001": {
+      "display_label": "Share-Based Payment Engine",
+      "predicate_label": null,
+      "what_it_is": "Top-level deterministic rules engine orchestrating share-based award scoping, grant dates, classification, vesting, modifications, and private-entity expedients.",
+      "why_it_matters": "Separates legal and accounting rule evaluation from exogenous option pricing models while preserving strict cross-topic isolation.",
+      "goal": "Produce reproducible share-based payment accounting conclusions with explicit gate traces and downstream hooks.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "b91f0228cf31c400fd53a4d4f230226a9d6ad9b17f1c30f6487e94de1f065111"
+    },
+    "ASC718-B001": {
+      "display_label": "Scope and Counterparty Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch screening award scope, profits interest characteristics, counterparty category, and customer revenue-reduction bridges.",
+      "why_it_matters": "Prevents cash-bonus arrangements or capital financing transactions from entering share-based payment measurement.",
+      "goal": "Route each arrangement to share-based payment accounting, an alternate topic, or dual-topic customer consideration.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-B002": {
+      "display_label": "Grant Date Establishment Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch testing mutual understanding, authorization or perfunctory approvals, equity risk exposure, and pre-grant service inception.",
+      "why_it_matters": "Determines whether measurement is fixed at a grant date or requires period-end remeasurement while service precedes grant.",
+      "goal": "Establish the measurement date boundary and record exogenous valuation inputs without embedded option math.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "fb314b6a939a0570e758f381eb07610770ceb488bddd8411670f74c83b5e8988"
+    },
+    "ASC718-B003": {
+      "display_label": "Award Classification Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch evaluating cash settlement rights, immature-share repurchases, fixed monetary payouts, indexation, and excess tax withholding.",
+      "why_it_matters": "Enforces override-first precedence so any liability trigger overrides equity classification and requires remeasurement.",
+      "goal": "Classify every in-scope award deterministically as equity or liability.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-B004": {
+      "display_label": "Vesting and Attribution Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch classifying service, performance, market, and other vesting conditions alongside attribution schedules and forfeiture elections.",
+      "why_it_matters": "Applies mandatory accelerated attribution for graded performance or market awards and enforces customer forfeiture estimation rules.",
+      "goal": "Assign the vesting condition taxonomy, attribution schedule, and forfeiture policy deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "2f805e653940b7d78e58a2ff9e4036773bc9b7981491a9a85b32b7b9b2bb92bb"
+    },
+    "ASC718-B005": {
+      "display_label": "Modifications and Reclassification Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch testing the three-part modification scope exception and mapping pre- and post-modification vesting probability pairs.",
+      "why_it_matters": "Distinguishes non-accounting modifications from Type I through Type IV cost-basis resets and equity-liability reclassifications.",
+      "goal": "Determine exact modification accounting treatment and reclassification impact.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "e63cad2b104bfdfdf44560c797e74a40d065b9296d1ebaaaff151492c199a33e"
+    },
+    "ASC718-B006": {
+      "display_label": "Nonpublic Entity Expedients Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch gating intrinsic value, calculated value volatility, expected term, and tax-appraisal expedients on nonpublic status.",
+      "why_it_matters": "Blocks public entities from electing private-company valuation expedients while tracking valid nonpublic elections.",
+      "goal": "Validate nonpublic practical expedient eligibility and adjust measurement basis accordingly.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "557a1b876894e97b7ba12683936a0d0f3210ca4cd71d6c83c1cd104a2ddb04fd"
+    },
+    "ASC718-G001": {
+      "display_label": "Profits Interest Scope Gate",
+      "predicate_label": "profits interest and scope",
+      "what_it_is": "Deterministic rule gate evaluating profits interest and scope across 11 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (AMBIGUOUS_NEEDS_JUDGMENT, IN_SCOPE_ASC718, OUT_OF_SCOPE, ROUTE_TO_ASC480) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable profits interest and scope outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-G002": {
+      "display_label": "Counterparty Hooks Gate",
+      "predicate_label": "counterparty and hooks",
+      "what_it_is": "Deterministic rule gate evaluating counterparty and hooks across 5 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (CUSTOMER_ASC606_REVENUE_REDUCTION, CUSTOMER_ASC606_REVENUE_REDUCTION_NO_VC_CONSTRAINT, CUSTOMER_DISTINCT_GOOD_OR_SERVICE_COST, EMPLOYEE_COMPENSATION) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable counterparty and hooks outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-G003": {
+      "display_label": "Establishment Gate",
+      "predicate_label": "establishment",
+      "what_it_is": "Deterministic rule gate evaluating establishment across 4 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (AMBIGUOUS_NEEDS_JUDGMENT, GRANT_DATE_ESTABLISHED, NO_GRANT_DATE_NO_RECOGNITION, PRE_GRANT_SERVICE_INCEPTION_REMEASURE) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable establishment outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "fb314b6a939a0570e758f381eb07610770ceb488bddd8411670f74c83b5e8988"
+    },
+    "ASC718-G004": {
+      "display_label": "Cash Repurchase Gate",
+      "predicate_label": "cash and repurchase",
+      "what_it_is": "Deterministic rule gate evaluating cash and repurchase across 3 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (AMBIGUOUS_NEEDS_JUDGMENT, EQUITY_CLASSIFIED, LIABILITY_CLASSIFIED) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable cash and repurchase outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-G005": {
+      "display_label": "Fixed Monetary Indexation Withholding Gate",
+      "predicate_label": "fixed monetary indexation withholding",
+      "what_it_is": "Deterministic rule gate evaluating fixed monetary indexation withholding across 2 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (EQUITY_CLASSIFIED, LIABILITY_CLASSIFIED) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable fixed monetary indexation withholding outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-G006": {
+      "display_label": "Vesting Taxonomy Gate",
+      "predicate_label": "vesting taxonomy",
+      "what_it_is": "Deterministic rule gate evaluating vesting taxonomy across 6 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (AMBIGUOUS_NEEDS_JUDGMENT, COMBINED_PERFORMANCE_AND_MARKET, MARKET_CONDITION, OTHER_CONDITION_LIABILITY_OVERRIDE) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable vesting taxonomy outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "2f805e653940b7d78e58a2ff9e4036773bc9b7981491a9a85b32b7b9b2bb92bb"
+    },
+    "ASC718-G007": {
+      "display_label": "Attribution Forfeiture Gate",
+      "predicate_label": "attribution and forfeiture",
+      "what_it_is": "Deterministic rule gate evaluating attribution and forfeiture across 5 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (CLIFF_SINGLE_TRANCHE, FORFEITURE_AS_INCURRED_BLOCKED_ASU_2025_04, GRADED_ACCELERATED_TRANCHE, GRADED_ACCELERATED_TRANCHE_MANDATORY) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable attribution and forfeiture outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "2f805e653940b7d78e58a2ff9e4036773bc9b7981491a9a85b32b7b9b2bb92bb"
+    },
+    "ASC718-G008": {
+      "display_label": "Scope Exception Gate",
+      "predicate_label": "scope exception",
+      "what_it_is": "Deterministic rule gate evaluating scope exception across 2 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (MODIFICATION_ACCOUNTING_REQUIRED, NO_MODIFICATION_ACCOUNTING) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable scope exception outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "e63cad2b104bfdfdf44560c797e74a40d065b9296d1ebaaaff151492c199a33e"
+    },
+    "ASC718-G009": {
+      "display_label": "Type Matrix Reclassification Gate",
+      "predicate_label": "type matrix and reclassification",
+      "what_it_is": "Deterministic rule gate evaluating type matrix and reclassification across 6 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (AMBIGUOUS_NEEDS_JUDGMENT, NO_MODIFICATION_ACCOUNTING, TYPE_III_IMPROBABLE_TO_PROBABLE, TYPE_II_PROBABLE_TO_IMPROBABLE) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable type matrix and reclassification outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "e63cad2b104bfdfdf44560c797e74a40d065b9296d1ebaaaff151492c199a33e"
+    },
+    "ASC718-G010": {
+      "display_label": "Non Public Entity Expedients Gate",
+      "predicate_label": "non public entity expedients",
+      "what_it_is": "Deterministic rule gate evaluating non public entity expedients across 5 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (NON_PBE_FAIR_VALUE_DEFAULT, NON_PBE_INTRINSIC_VALUE_LIABILITY_ELECTED, NON_PBE_VALUATION_EXPEDIENTS_ELECTED, PBE_EXPEDIENTS_INELIGIBLE_VIOLATION) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable non public entity expedients outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "557a1b876894e97b7ba12683936a0d0f3210ca4cd71d6c83c1cd104a2ddb04fd"
+    },
+    "ASC718-H001": {
+      "display_label": "Share Based Scope Profits Interest",
+      "predicate_label": "verified judgment for share based scope profits interest",
+      "what_it_is": "Scoped judgment handoff slot emitted when the profits interest and scope gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific share based scope profits interest ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-H002": {
+      "display_label": "Share Based Grant Date Handoff",
+      "predicate_label": "verified judgment for share based grant date",
+      "what_it_is": "Scoped judgment handoff slot emitted when the establishment gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific share based grant date ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "fb314b6a939a0570e758f381eb07610770ceb488bddd8411670f74c83b5e8988"
+    },
+    "ASC718-H003": {
+      "display_label": "Share Based Classification Handoff",
+      "predicate_label": "verified judgment for share based classification",
+      "what_it_is": "Scoped judgment handoff slot emitted when the cash and repurchase gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific share based classification ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-H004": {
+      "display_label": "Share Based Vesting Conditions Handoff",
+      "predicate_label": "verified judgment for share based vesting conditions",
+      "what_it_is": "Scoped judgment handoff slot emitted when the vesting taxonomy gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific share based vesting conditions ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "2f805e653940b7d78e58a2ff9e4036773bc9b7981491a9a85b32b7b9b2bb92bb"
+    },
+    "ASC718-H005": {
+      "display_label": "Share Based Modifications Handoff",
+      "predicate_label": "verified judgment for share based modifications",
+      "what_it_is": "Scoped judgment handoff slot emitted when the type matrix and reclassification gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific share based modifications ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "e63cad2b104bfdfdf44560c797e74a40d065b9296d1ebaaaff151492c199a33e"
+    },
+    "ASC718-L0001": {
+      "display_label": "Contingent Cash Settlement Event Probable",
+      "predicate_label": "contingent cash settlement event probable",
+      "what_it_is": "Structured assessment input attribute recording contingent cash settlement event probable sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the cash and repurchase gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate contingent cash settlement event probable values with clear evidence grounding so the cash and repurchase gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-L0002": {
+      "display_label": "Grantee Holds Cash Settlement Option",
+      "predicate_label": "grantee holds cash settlement option",
+      "what_it_is": "Objective verifiable input attribute recording grantee holds cash settlement option sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the cash and repurchase gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate grantee holds cash settlement option values with clear evidence grounding so the cash and repurchase gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-L0003": {
+      "display_label": "Net Share Tax Withholding Feature",
+      "predicate_label": "has net share tax withholding feature",
+      "what_it_is": "Objective verifiable input attribute recording has net share tax withholding feature sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the fixed monetary indexation withholding gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has net share tax withholding feature values with clear evidence grounding so the fixed monetary indexation withholding gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-L0004": {
+      "display_label": "Repurchase Put Call Feature",
+      "predicate_label": "has repurchase put or call feature",
+      "what_it_is": "Objective verifiable input attribute recording has repurchase put or call feature sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the cash and repurchase gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has repurchase put or call feature values with clear evidence grounding so the cash and repurchase gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-L0005": {
+      "display_label": "Indexation Qualifies Currency Exception",
+      "predicate_label": "indexation qualifies for currency exception",
+      "what_it_is": "Objective verifiable input attribute recording indexation qualifies for currency exception sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the fixed monetary indexation withholding gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate indexation qualifies for currency exception values with clear evidence grounding so the fixed monetary indexation withholding gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-L0006": {
+      "display_label": "Indexed Factor Beyond Service Performance",
+      "predicate_label": "indexed to factor beyond service performance market",
+      "what_it_is": "Objective verifiable input attribute recording indexed to factor beyond service performance market sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the fixed monetary indexation withholding gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate indexed to factor beyond service performance market values with clear evidence grounding so the fixed monetary indexation withholding gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-L0007": {
+      "display_label": "Mandatory Cash Settlement Required",
+      "predicate_label": "mandatory cash settlement required",
+      "what_it_is": "Objective verifiable input attribute recording mandatory cash settlement required sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the cash and repurchase gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate mandatory cash settlement required values with clear evidence grounding so the cash and repurchase gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-L0008": {
+      "display_label": "Predominantly Fixed Monetary Amount Known",
+      "predicate_label": "predominantly fixed monetary amount known at inception",
+      "what_it_is": "Objective verifiable input attribute recording predominantly fixed monetary amount known at inception sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the fixed monetary indexation withholding gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate predominantly fixed monetary amount known at inception values with clear evidence grounding so the fixed monetary indexation withholding gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-L0009": {
+      "display_label": "Repurchase Other Than Fair Value",
+      "predicate_label": "repurchase at other than fair value",
+      "what_it_is": "Objective verifiable input attribute recording repurchase at other than fair value sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the cash and repurchase gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate repurchase at other than fair value values with clear evidence grounding so the cash and repurchase gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-L0010": {
+      "display_label": "Repurchase Before Six Months Mature",
+      "predicate_label": "repurchase before six months mature shares",
+      "what_it_is": "Objective verifiable input attribute recording repurchase before six months mature shares sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the cash and repurchase gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate repurchase before six months mature shares values with clear evidence grounding so the cash and repurchase gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-L0011": {
+      "display_label": "Subject Mandatory Redemption Liability Classification",
+      "predicate_label": "subject to mandatory redemption liability classification",
+      "what_it_is": "Objective verifiable input attribute recording subject to mandatory redemption liability classification sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the cash and repurchase gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate subject to mandatory redemption liability classification values with clear evidence grounding so the cash and repurchase gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-L0012": {
+      "display_label": "Tax Withholding Exceeds Maximum Statutory",
+      "predicate_label": "tax withholding exceeds maximum statutory rate",
+      "what_it_is": "Objective verifiable input attribute recording tax withholding exceeds maximum statutory rate sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the fixed monetary indexation withholding gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate tax withholding exceeds maximum statutory rate values with clear evidence grounding so the fixed monetary indexation withholding gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6baca1eaceabf88aa6ed63d5c3eb5ff44e6c1a0734cbcb93809d3ed10eb03367"
+    },
+    "ASC718-L0013": {
+      "display_label": "Elects Account Forfeitures As Incurred",
+      "predicate_label": "elects account for forfeitures as incurred",
+      "what_it_is": "Objective verifiable input attribute recording elects account for forfeitures as incurred sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the attribution and forfeiture gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects account for forfeitures as incurred values with clear evidence grounding so the attribution and forfeiture gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "2f805e653940b7d78e58a2ff9e4036773bc9b7981491a9a85b32b7b9b2bb92bb"
+    },
+    "ASC718-L0014": {
+      "display_label": "Elects Straight Line Attribution Graded",
+      "predicate_label": "elects straight line attribution for graded service",
+      "what_it_is": "Objective verifiable input attribute recording elects straight line attribution for graded service sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the attribution and forfeiture gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects straight line attribution for graded service values with clear evidence grounding so the attribution and forfeiture gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "2f805e653940b7d78e58a2ff9e4036773bc9b7981491a9a85b32b7b9b2bb92bb"
+    },
+    "ASC718-L0015": {
+      "display_label": "Customer Purchase Performance Condition",
+      "predicate_label": "has customer purchase performance condition",
+      "what_it_is": "Objective verifiable input attribute recording has customer purchase performance condition sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the vesting taxonomy gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has customer purchase performance condition values with clear evidence grounding so the vesting taxonomy gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "2f805e653940b7d78e58a2ff9e4036773bc9b7981491a9a85b32b7b9b2bb92bb"
+    },
+    "ASC718-L0016": {
+      "display_label": "Entity Ops Performance Condition",
+      "predicate_label": "has entity ops performance condition",
+      "what_it_is": "Objective verifiable input attribute recording has entity ops performance condition sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the vesting taxonomy gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has entity ops performance condition values with clear evidence grounding so the vesting taxonomy gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "2f805e653940b7d78e58a2ff9e4036773bc9b7981491a9a85b32b7b9b2bb92bb"
+    },
+    "ASC718-L0017": {
+      "display_label": "Market Condition",
+      "predicate_label": "has market condition",
+      "what_it_is": "Objective verifiable input attribute recording has market condition sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the vesting taxonomy gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has market condition values with clear evidence grounding so the vesting taxonomy gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "2f805e653940b7d78e58a2ff9e4036773bc9b7981491a9a85b32b7b9b2bb92bb"
+    },
+    "ASC718-L0018": {
+      "display_label": "Other Vesting Exercisability Condition",
+      "predicate_label": "has other vesting or exercisability condition",
+      "what_it_is": "Structured assessment input attribute recording has other vesting or exercisability condition sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the vesting taxonomy gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has other vesting or exercisability condition values with clear evidence grounding so the vesting taxonomy gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "2f805e653940b7d78e58a2ff9e4036773bc9b7981491a9a85b32b7b9b2bb92bb"
+    },
+    "ASC718-L0019": {
+      "display_label": "Service Condition",
+      "predicate_label": "has service condition",
+      "what_it_is": "Objective verifiable input attribute recording has service condition sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the vesting taxonomy gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has service condition values with clear evidence grounding so the vesting taxonomy gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "2f805e653940b7d78e58a2ff9e4036773bc9b7981491a9a85b32b7b9b2bb92bb"
+    },
+    "ASC718-L0020": {
+      "display_label": "Performance Condition Achievement Probable",
+      "predicate_label": "performance condition achievement probable",
+      "what_it_is": "Structured assessment input attribute recording performance condition achievement probable sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the vesting taxonomy gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate performance condition achievement probable values with clear evidence grounding so the vesting taxonomy gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "2f805e653940b7d78e58a2ff9e4036773bc9b7981491a9a85b32b7b9b2bb92bb"
+    },
+    "ASC718-L0021": {
+      "display_label": "Vesting Schedule Type",
+      "predicate_label": "vesting schedule type",
+      "what_it_is": "Objective verifiable input attribute recording vesting schedule type sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the attribution and forfeiture gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate vesting schedule type values with clear evidence grounding so the attribution and forfeiture gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "2f805e653940b7d78e58a2ff9e4036773bc9b7981491a9a85b32b7b9b2bb92bb"
+    },
+    "ASC718-L0022": {
+      "display_label": "Board Authorized Approval Obtained",
+      "predicate_label": "board or authorized approval obtained",
+      "what_it_is": "Objective verifiable input attribute recording board or authorized approval obtained sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the establishment gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate board or authorized approval obtained values with clear evidence grounding so the establishment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "fb314b6a939a0570e758f381eb07610770ceb488bddd8411670f74c83b5e8988"
+    },
+    "ASC718-L0023": {
+      "display_label": "Grant Date Date",
+      "predicate_label": "grant date date",
+      "what_it_is": "Objective verifiable input attribute recording grant date date sourced from credit and legal records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the establishment gate and downstream decimal calculations.",
+      "goal": "Capture accurate grant date date values with clear evidence grounding so the establishment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "fb314b6a939a0570e758f381eb07610770ceb488bddd8411670f74c83b5e8988"
+    },
+    "ASC718-L0024": {
+      "display_label": "Grantee Exposed Equity Risk Rewards",
+      "predicate_label": "grantee exposed to equity risk and rewards",
+      "what_it_is": "Objective verifiable input attribute recording grantee exposed to equity risk and rewards sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the establishment gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate grantee exposed to equity risk and rewards values with clear evidence grounding so the establishment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "fb314b6a939a0570e758f381eb07610770ceb488bddd8411670f74c83b5e8988"
+    },
+    "ASC718-L0025": {
+      "display_label": "Mutual Understanding Key Terms",
+      "predicate_label": "mutual understanding of key terms",
+      "what_it_is": "Structured assessment input attribute recording mutual understanding of key terms sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the establishment gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate mutual understanding of key terms values with clear evidence grounding so the establishment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "fb314b6a939a0570e758f381eb07610770ceb488bddd8411670f74c83b5e8988"
+    },
+    "ASC718-L0026": {
+      "display_label": "Remaining Approval Perfunctory Only",
+      "predicate_label": "remaining approval is perfunctory only",
+      "what_it_is": "Structured assessment input attribute recording remaining approval is perfunctory only sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the establishment gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate remaining approval is perfunctory only values with clear evidence grounding so the establishment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "fb314b6a939a0570e758f381eb07610770ceb488bddd8411670f74c83b5e8988"
+    },
+    "ASC718-L0027": {
+      "display_label": "Service Inception Precedes Grant Date",
+      "predicate_label": "service inception precedes grant date",
+      "what_it_is": "Objective verifiable input attribute recording service inception precedes grant date sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the establishment gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate service inception precedes grant date values with clear evidence grounding so the establishment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "fb314b6a939a0570e758f381eb07610770ceb488bddd8411670f74c83b5e8988"
+    },
+    "ASC718-L0028": {
+      "display_label": "Award Identifier",
+      "predicate_label": "award identifier",
+      "what_it_is": "Objective verifiable input attribute recording award identifier sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the profits interest and scope gate and downstream decimal calculations.",
+      "goal": "Capture accurate award identifier values with clear evidence grounding so the profits interest and scope gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0029": {
+      "display_label": "Award Instrument Type",
+      "predicate_label": "award instrument type",
+      "what_it_is": "Objective verifiable input attribute recording award instrument type sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the profits interest and scope gate and downstream decimal calculations.",
+      "goal": "Capture accurate award instrument type values with clear evidence grounding so the profits interest and scope gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0030": {
+      "display_label": "Exchange Goods Services",
+      "predicate_label": "exchange for goods or services",
+      "what_it_is": "Objective verifiable input attribute recording exchange for goods or services sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the profits interest and scope gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate exchange for goods or services values with clear evidence grounding so the profits interest and scope gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0031": {
+      "display_label": "Dilutive Share Impact",
+      "predicate_label": "has dilutive share impact",
+      "what_it_is": "Objective verifiable input attribute recording has dilutive share impact sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the counterparty and hooks gate and downstream decimal calculations.",
+      "goal": "Capture accurate has dilutive share impact values with clear evidence grounding so the counterparty and hooks gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0032": {
+      "display_label": "Modification Event",
+      "predicate_label": "has modification event",
+      "what_it_is": "Objective verifiable input attribute recording has modification event sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the scope exception gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has modification event values with clear evidence grounding so the scope exception gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "e63cad2b104bfdfdf44560c797e74a40d065b9296d1ebaaaff151492c199a33e"
+    },
+    "ASC718-L0033": {
+      "display_label": "Tax Deduction Book Tax Difference",
+      "predicate_label": "has tax deduction book tax difference",
+      "what_it_is": "Objective verifiable input attribute recording has tax deduction book tax difference sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the counterparty and hooks gate and downstream decimal calculations.",
+      "goal": "Capture accurate has tax deduction book tax difference values with clear evidence grounding so the counterparty and hooks gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0034": {
+      "display_label": "Replacement Award Business Combination",
+      "predicate_label": "is replacement award in business combination",
+      "what_it_is": "Objective verifiable input attribute recording is replacement award in business combination sourced from credit and legal records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the counterparty and hooks gate and downstream decimal calculations.",
+      "goal": "Capture accurate is replacement award in business combination values with clear evidence grounding so the counterparty and hooks gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0035": {
+      "display_label": "Policy Effective Updated Customer Rules",
+      "predicate_label": "policy effective updated customer rules",
+      "what_it_is": "Objective verifiable input attribute recording policy effective updated customer rules sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the counterparty and hooks gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate policy effective updated customer rules values with clear evidence grounding so the counterparty and hooks gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0036": {
+      "display_label": "Incremental Fair Value Amount",
+      "predicate_label": "incremental fair value amount",
+      "what_it_is": "Objective verifiable input attribute recording incremental fair value amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the type matrix and reclassification gate and downstream decimal calculations.",
+      "goal": "Capture accurate incremental fair value amount values with clear evidence grounding so the type matrix and reclassification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "e63cad2b104bfdfdf44560c797e74a40d065b9296d1ebaaaff151492c199a33e"
+    },
+    "ASC718-L0037": {
+      "display_label": "Modification Classification Unchanged",
+      "predicate_label": "modification classification unchanged",
+      "what_it_is": "Objective verifiable input attribute recording modification classification unchanged sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the scope exception gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate modification classification unchanged values with clear evidence grounding so the scope exception gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "e63cad2b104bfdfdf44560c797e74a40d065b9296d1ebaaaff151492c199a33e"
+    },
+    "ASC718-L0038": {
+      "display_label": "Modification Fair Value Unchanged",
+      "predicate_label": "modification fair value unchanged",
+      "what_it_is": "Objective verifiable input attribute recording modification fair value unchanged sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the scope exception gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate modification fair value unchanged values with clear evidence grounding so the scope exception gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "e63cad2b104bfdfdf44560c797e74a40d065b9296d1ebaaaff151492c199a33e"
+    },
+    "ASC718-L0039": {
+      "display_label": "Modification Vesting Conditions Unchanged",
+      "predicate_label": "modification vesting conditions unchanged",
+      "what_it_is": "Objective verifiable input attribute recording modification vesting conditions unchanged sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the scope exception gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate modification vesting conditions unchanged values with clear evidence grounding so the scope exception gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "e63cad2b104bfdfdf44560c797e74a40d065b9296d1ebaaaff151492c199a33e"
+    },
+    "ASC718-L0040": {
+      "display_label": "Revised Modification Classification",
+      "predicate_label": "revised modification classification",
+      "what_it_is": "Objective verifiable input attribute recording revised modification classification sourced from credit and legal records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the type matrix and reclassification gate and downstream decimal calculations.",
+      "goal": "Capture accurate revised modification classification values with clear evidence grounding so the type matrix and reclassification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "e63cad2b104bfdfdf44560c797e74a40d065b9296d1ebaaaff151492c199a33e"
+    },
+    "ASC718-L0041": {
+      "display_label": "Revised Modification Vesting Probability",
+      "predicate_label": "revised modification vesting probability",
+      "what_it_is": "Structured assessment input attribute recording revised modification vesting probability sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the type matrix and reclassification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate revised modification vesting probability values with clear evidence grounding so the type matrix and reclassification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "e63cad2b104bfdfdf44560c797e74a40d065b9296d1ebaaaff151492c199a33e"
+    },
+    "ASC718-L0042": {
+      "display_label": "Prior Modification Classification",
+      "predicate_label": "prior modification classification",
+      "what_it_is": "Objective verifiable input attribute recording prior modification classification sourced from credit and legal records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the type matrix and reclassification gate and downstream decimal calculations.",
+      "goal": "Capture accurate prior modification classification values with clear evidence grounding so the type matrix and reclassification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "e63cad2b104bfdfdf44560c797e74a40d065b9296d1ebaaaff151492c199a33e"
+    },
+    "ASC718-L0043": {
+      "display_label": "Prior Modification Vesting Probability",
+      "predicate_label": "prior modification vesting probability",
+      "what_it_is": "Structured assessment input attribute recording prior modification vesting probability sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the type matrix and reclassification gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate prior modification vesting probability values with clear evidence grounding so the type matrix and reclassification gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "e63cad2b104bfdfdf44560c797e74a40d065b9296d1ebaaaff151492c199a33e"
+    },
+    "ASC718-L0044": {
+      "display_label": "Elects Tax Appraisal Reasonable Application",
+      "predicate_label": "elects tax appraisal reasonable application expedient",
+      "what_it_is": "Objective verifiable input attribute recording elects tax appraisal reasonable application expedient sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity expedients gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects tax appraisal reasonable application expedient values with clear evidence grounding so the non public entity expedients gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "557a1b876894e97b7ba12683936a0d0f3210ca4cd71d6c83c1cd104a2ddb04fd"
+    },
+    "ASC718-L0045": {
+      "display_label": "Elects Calculated Value Volatility",
+      "predicate_label": "elects calculated value volatility",
+      "what_it_is": "Objective verifiable input attribute recording elects calculated value volatility sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity expedients gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects calculated value volatility values with clear evidence grounding so the non public entity expedients gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "557a1b876894e97b7ba12683936a0d0f3210ca4cd71d6c83c1cd104a2ddb04fd"
+    },
+    "ASC718-L0046": {
+      "display_label": "Elects Expected Term Practical Expedient",
+      "predicate_label": "elects expected term practical expedient",
+      "what_it_is": "Objective verifiable input attribute recording elects expected term practical expedient sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity expedients gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects expected term practical expedient values with clear evidence grounding so the non public entity expedients gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "557a1b876894e97b7ba12683936a0d0f3210ca4cd71d6c83c1cd104a2ddb04fd"
+    },
+    "ASC718-L0047": {
+      "display_label": "Elects Intrinsic Value Liabilities",
+      "predicate_label": "elects intrinsic value for liabilities",
+      "what_it_is": "Objective verifiable input attribute recording elects intrinsic value for liabilities sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity expedients gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects intrinsic value for liabilities values with clear evidence grounding so the non public entity expedients gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "557a1b876894e97b7ba12683936a0d0f3210ca4cd71d6c83c1cd104a2ddb04fd"
+    },
+    "ASC718-L0048": {
+      "display_label": "Counterparty Receives Equity Financing Dividend",
+      "predicate_label": "counterparty receives equity for financing or dividend",
+      "what_it_is": "Objective verifiable input attribute recording counterparty receives equity for financing or dividend sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the counterparty and hooks gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate counterparty receives equity for financing or dividend values with clear evidence grounding so the counterparty and hooks gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0049": {
+      "display_label": "Counterparty Type",
+      "predicate_label": "counterparty type",
+      "what_it_is": "Objective verifiable input attribute recording counterparty type sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the counterparty and hooks gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate counterparty type values with clear evidence grounding so the counterparty and hooks gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0050": {
+      "display_label": "Customer Award Distinct Good Service",
+      "predicate_label": "customer award for distinct good or service",
+      "what_it_is": "Structured assessment input attribute recording customer award for distinct good or service sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the counterparty and hooks gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate customer award for distinct good or service values with clear evidence grounding so the counterparty and hooks gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0051": {
+      "display_label": "Freestanding Mandatory Redemption Mandatory Redemption",
+      "predicate_label": "freestanding mandatory redemption mandatory redemption scope",
+      "what_it_is": "Objective verifiable input attribute recording freestanding mandatory redemption mandatory redemption scope sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the profits interest and scope gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate freestanding mandatory redemption mandatory redemption scope values with clear evidence grounding so the profits interest and scope gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0052": {
+      "display_label": "Profits Interest Award",
+      "predicate_label": "is profits interest award",
+      "what_it_is": "Objective verifiable input attribute recording is profits interest award sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the profits interest and scope gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate is profits interest award values with clear evidence grounding so the profits interest and scope gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0053": {
+      "display_label": "Profits Interest Substantive Exit Equity",
+      "predicate_label": "profits interest has substantive exit or equity distribution rights",
+      "what_it_is": "Structured assessment input attribute recording profits interest has substantive exit or equity distribution rights sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the profits interest and scope gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate profits interest has substantive exit or equity distribution rights values with clear evidence grounding so the profits interest and scope gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0054": {
+      "display_label": "Profits Interest Payout Tied Solely",
+      "predicate_label": "profits interest payout tied solely to operating metrics or cash bonus",
+      "what_it_is": "Structured assessment input attribute recording profits interest payout tied solely to operating metrics or cash bonus sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the profits interest and scope gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate profits interest payout tied solely to operating metrics or cash bonus values with clear evidence grounding so the profits interest and scope gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0055": {
+      "display_label": "Revised Vesting Freestanding Derivative Derivative",
+      "predicate_label": "revised vesting freestanding derivative derivative scope",
+      "what_it_is": "Objective verifiable input attribute recording revised vesting freestanding derivative derivative scope sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the profits interest and scope gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate revised vesting freestanding derivative derivative scope values with clear evidence grounding so the profits interest and scope gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0056": {
+      "display_label": "Settled Entity Equity Indexed Share",
+      "predicate_label": "settled in entity equity or indexed to share value",
+      "what_it_is": "Objective verifiable input attribute recording settled in entity equity or indexed to share value sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the profits interest and scope gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate settled in entity equity or indexed to share value values with clear evidence grounding so the profits interest and scope gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "efd1afb6457991d52bd5e83d50fb6b62bf59bd1b9d1e58ce0fd1c6bebcbf868e"
+    },
+    "ASC718-L0057": {
+      "display_label": "Exogenous Fair Value Per Unit",
+      "predicate_label": "exogenous fair value per unit amount",
+      "what_it_is": "Objective verifiable input attribute recording exogenous fair value per unit amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the establishment gate and downstream decimal calculations.",
+      "goal": "Capture accurate exogenous fair value per unit amount values with clear evidence grounding so the establishment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "fb314b6a939a0570e758f381eb07610770ceb488bddd8411670f74c83b5e8988"
+    },
+    "ASC718-L0058": {
+      "display_label": "Exogenous Intrinsic Value Per Unit",
+      "predicate_label": "exogenous intrinsic value per unit amount",
+      "what_it_is": "Objective verifiable input attribute recording exogenous intrinsic value per unit amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the establishment gate and downstream decimal calculations.",
+      "goal": "Capture accurate exogenous intrinsic value per unit amount values with clear evidence grounding so the establishment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "fb314b6a939a0570e758f381eb07610770ceb488bddd8411670f74c83b5e8988"
+    },
+    "ASC718-L0059": {
+      "display_label": "Exogenous Valuation Model Used",
+      "predicate_label": "exogenous valuation model used",
+      "what_it_is": "Objective verifiable input attribute recording exogenous valuation model used sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the establishment gate and downstream decimal calculations.",
+      "goal": "Capture accurate exogenous valuation model used values with clear evidence grounding so the establishment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "fb314b6a939a0570e758f381eb07610770ceb488bddd8411670f74c83b5e8988"
+    }
+  }
+}

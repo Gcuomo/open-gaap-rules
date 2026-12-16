@@ -49,8 +49,15 @@ jobs:
           if snap_root.exists():
               shutil.rmtree(snap_root)
 
-          for b in ("asc606-bundle", "asc842-bundle", "meta-router-bundle"):
-              src_dir = Path("dist") / b
+          topics_doc = json.loads(Path("governance/topics.json").read_text(encoding="utf-8"))
+          bundle_dirs = [
+              Path(t["bundle_dir"])
+              for t in topics_doc["topics"]
+              if t.get("status") == "active"
+          ] + [Path("dist/meta-router-bundle")]
+
+          for src_dir in bundle_dirs:
+              b = src_dir.name
               dst_dir = snap_root / b
               dst_dir.mkdir(parents=True, exist_ok=True)
               meta_p = src_dir / "bundle_meta.json"
@@ -96,13 +103,28 @@ jobs:
 
       - name: Run clean-room IP provenance linter
         run: |
-          python -m open_gaap_rules.verifiers.ip_linter \
-            data/ examples/ metadata/ knowledge/ \
-            dist/asc606-bundle/tree_manifest.json \
-            dist/asc842-bundle/tree_manifest.json \
-            dist/asc606-bundle/data.json \
-            dist/asc842-bundle/data.json \
-            dist/meta-router-bundle/data.json
+          python - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          topics_doc = json.loads(Path("governance/topics.json").read_text(encoding="utf-8"))
+          active_dirs = [
+              Path(t["bundle_dir"])
+              for t in topics_doc["topics"]
+              if t.get("status") == "active"
+          ]
+          targets = ["data/", "examples/", "metadata/", "knowledge/"]
+          for bdir in active_dirs:
+              targets.append((bdir / "tree_manifest.json").as_posix())
+              targets.append((bdir / "data.json").as_posix())
+          targets.append("dist/meta-router-bundle/data.json")
+          subprocess.run(
+              [sys.executable, "-m", "open_gaap_rules.verifiers.ip_linter", *targets],
+              check=True,
+          )
+          PY
 
       - name: Verify tracked dist manifests & bundle_meta are fresh
         run: |
@@ -115,9 +137,17 @@ jobs:
           snap_root = Path("/tmp/committed-dist")
           stale = []
 
-          for b in ("asc606-bundle", "asc842-bundle", "meta-router-bundle"):
+          topics_doc = json.loads(Path("governance/topics.json").read_text(encoding="utf-8"))
+          bundle_dirs = [
+              Path(t["bundle_dir"])
+              for t in topics_doc["topics"]
+              if t.get("status") == "active"
+          ] + [Path("dist/meta-router-bundle")]
+
+          for bdir in bundle_dirs:
+              b = bdir.name
               # 1. Compare tree_manifest.json semantics (ignoring wall-clock generated_at_utc)
-              man_p = Path("dist") / b / "tree_manifest.json"
+              man_p = bdir / "tree_manifest.json"
               snap_man_p = snap_root / b / "tree_manifest.json"
               if man_p.exists():
                   fresh_man = json.loads(man_p.read_text(encoding="utf-8"))
@@ -128,7 +158,7 @@ jobs:
                       stale.append(f"{man_p} content differs from committed manifest")
 
               # 2. Compare bundle_meta.json deterministic fields (ignoring wall-clock & git SHA)
-              meta_p = Path("dist") / b / "bundle_meta.json"
+              meta_p = bdir / "bundle_meta.json"
               snap_meta_p = snap_root / b / "bundle_meta.json"
               fresh_meta = json.loads(meta_p.read_text(encoding="utf-8"))
               comm_meta = json.loads(snap_meta_p.read_text(encoding="utf-8"))
@@ -149,11 +179,12 @@ jobs:
               sys.exit(1)
 
           # Restore timestamp-only changes so git diff --exit-code verifies zero unexpected drift
-          subprocess.run(
-              ["git", "checkout", "--", "dist/asc606-bundle/tree_manifest.json", "dist/asc606-bundle/bundle_meta.json",
-               "dist/asc842-bundle/tree_manifest.json", "dist/asc842-bundle/bundle_meta.json",
-               "dist/meta-router-bundle/bundle_meta.json"],
-              check=True,
-          )
+          restore_paths = []
+          for bdir in bundle_dirs:
+              man_p = bdir / "tree_manifest.json"
+              if man_p.exists():
+                  restore_paths.append(man_p.as_posix())
+              restore_paths.append((bdir / "bundle_meta.json").as_posix())
+          subprocess.run(["git", "checkout", "--", *restore_paths], check=True)
           PY
           git diff --exit-code dist/*-bundle/tree_manifest.json dist/*-bundle/bundle_meta.json dist/*-bundle/data.json

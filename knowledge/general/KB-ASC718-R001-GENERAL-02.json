@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC718-R001-GENERAL-02",
+  "node_id": "ASC718-R001",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS",
+    "INDUSTRIAL_MANUFACTURING"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "KC-718-05: Downstream Hooks to ASC 805, ASC 740, and ASC 260",
+  "human_discovery_playbook": [
+    "When an award replaces an acquiree award in a business combination, activate hooks.asc805_replacement_award so pre-combination service value is allocated to purchase consideration and post-combination service is recognized as compensation cost.",
+    "When book compensation expense timing or amount differs from expected tax deductions (such as nonqualified stock options or RSU vesting spreads), activate hooks.asc740_tax to feed deferred tax asset and windfall/shortfall tracking.",
+    "When unvested share-based awards or in-the-money options affect diluted share counts under the treasury stock method, activate hooks.asc260_eps without embedding EPS calculations inside ASC 718 Rego."
+  ],
+  "agent_prompt_hint": "Keep ASC 718 strictly topic-isolated by emitting explicit downstream hook flags (hooks.asc805_replacement_award, hooks.asc740_tax, hooks.asc260_eps) and Meta Router handoffs rather than importing external topic Rego packages.",
+  "common_traps": [
+    "Hardcoding business-combination allocation or diluted EPS formulas directly inside ASC 718 modules instead of emitting structured cross-topic hook signals.",
+    "Omitting tax-deduction or dilutive-share flags on equity-classified employee RSU and stock option grants."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

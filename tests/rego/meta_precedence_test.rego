@@ -190,3 +190,57 @@ test_live_asc842_to_asc606_wave2_ports_and_predominance_meta_h001 if {
 	slb.callee_port == "pipeline.decision"
 	"ASC 842-40-25-1" in slb.authority_pointers
 }
+
+test_asc718_standalone_dual_customer_and_asc805_replacement_routes if {
+	# 1. Standalone ASC 718 routing via equity/share-indexed goods or services predicate
+	standalone := precedence.decision with input as {
+		"event": {"involves_equity_or_share_indexed_for_goods_or_services": true},
+		"claiming_topics": ["ASC_718"],
+	}
+	standalone.tier == 2
+	standalone.status == "RESOLVED"
+	standalone.primary_topic == "ASC_718"
+	standalone.handoff_type == null
+	standalone.rule_code == "TIER2_ASC718_SHARE_BASED_PAYMENT_SCOPE"
+	"ASC 718-10-15-3" in standalone.authority_pointers
+
+	# 2. Bidirectional dual-topic customer warrant: ASC 718 measurement -> ASC 606 revenue reduction
+	cust_from_718 := precedence.decision with input as {
+		"event": {
+			"involves_equity_or_share_indexed_for_goods_or_services": true,
+			"is_share_based_award_to_customer": true,
+		},
+		"claiming_topics": ["ASC_718", "ASC_606"],
+	}
+	cust_from_718.tier == 2
+	cust_from_718.status == "RESOLVED_WITH_HANDOFF"
+	cust_from_718.primary_topic == "ASC_718"
+	cust_from_718.callee_topic == "ASC_606"
+	cust_from_718.callee_port == "customer_consideration_reduction.decision"
+	cust_from_718.handoff_type == "DUAL_TOPIC_MEASUREMENT_AND_PRESENTATION"
+	"ASU 2025-04" in cust_from_718.authority_pointers
+
+	# 3. Reverse direction: ASC 606 delegates customer share-based award measurement to ASC 718
+	cust_from_606 := precedence.decision with input as {
+		"event": {"federated_port": "measure_customer_share_based_award"},
+		"claiming_topics": ["ASC_606", "ASC_718"],
+	}
+	cust_from_606.tier == 2
+	cust_from_606.status == "RESOLVED_WITH_HANDOFF"
+	cust_from_606.primary_topic == "ASC_606"
+	cust_from_606.callee_topic == "ASC_718"
+	cust_from_606.callee_port == "main.decision"
+	cust_from_606.handoff_type == "DUAL_TOPIC_MEASUREMENT_AND_PRESENTATION"
+
+	# 4. Reserved M&A replacement award handoff stub (ASC 718 -> ASC 805)
+	ma_stub := precedence.decision with input as {
+		"event": {"is_replacement_award_in_business_combination": true},
+		"claiming_topics": ["ASC_718", "ASC_805"],
+	}
+	ma_stub.tier == 2
+	ma_stub.status == "RESOLVED_WITH_HANDOFF"
+	ma_stub.primary_topic == "ASC_718"
+	ma_stub.callee_topic == "ASC_805"
+	ma_stub.callee_port == "replacement_award.decision"
+	ma_stub.handoff_type == "RESERVED_REPLACEMENT_AWARD_HOOK"
+}

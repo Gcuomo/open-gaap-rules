@@ -1,0 +1,22 @@
+{
+  "kb_id": "KB-ASC718-R001-GENERAL-01",
+  "node_id": "ASC718-R001",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "KC-718-01: Exogenous Valuation Boundary for Share-Based Payment",
+  "human_discovery_playbook": [
+    "Confirm that grant-date fair value, modification-date incremental fair value, and intrinsic value per unit are supplied as verified exogenous valuation outputs rather than recomputed inside deterministic policy rules.",
+    "Verify the external valuation model record (Black-Scholes, lattice, Monte Carlo simulation, or independent 409A appraisal) matches the award's contractual features—for example, Monte Carlo or lattice models when market conditions or path-dependent payoffs exist.",
+    "Document the valuation date alignment with ASC718-G003 (grant date vs. period-end remeasurement when service inception precedes grant date or when an award is liability-classified)."
+  ],
+  "agent_prompt_hint": "Never compute Black-Scholes, lattice, Monte Carlo, or Section 409A option prices inside Rego; extract valuation_inputs.exogenous_valuation_model_used and per-unit dollar values directly from approved valuation reports.",
+  "common_traps": [
+    "Attempting to approximate fair value with hardcoded volatility or expected-term formulas inside policy rules.",
+    "Applying a grant-date Black-Scholes value to a market-condition TSR award without verifying that the market condition was incorporated into the exogenous valuation model."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

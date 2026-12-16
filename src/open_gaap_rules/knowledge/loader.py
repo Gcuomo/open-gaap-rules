@@ -19,6 +19,7 @@ from typing import Any, Mapping, Sequence
 from jsonschema import Draft202012Validator
 
 from open_gaap_rules.paths import get_engine_paths
+from open_gaap_rules.topics import load_topics
 
 VALID_INDUSTRIES: frozenset[str] = frozenset(
     {
@@ -54,9 +55,8 @@ class KnowledgeBaseLoader:
             if node_index_path is not None
             else None
         )
-        self._default_node_index_paths = (
-            paths.node_index_path,
-            paths.asc842_node_index_path,
+        self._default_node_index_paths = tuple(
+            cfg.node_index_file for cfg in load_topics(status="active")
         )
         self.extra_dirs = [Path(d).resolve() for d in extra_dirs]
         self._card_schema = json.loads(
