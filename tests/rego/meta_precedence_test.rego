@@ -310,3 +310,63 @@ test_asc805_standalone_carveouts_and_live_three_topic_handoffs if {
 	rev.callee_port == "pipeline.decision"
 	"ASU 2021-08" in rev.authority_pointers
 }
+
+test_asc350_standalone_bidirectional_asc805_and_carveout_stubs if {
+	# 1. Standalone ASC 350 routing (goodwill, intangibles, IUS/CCA, crypto)
+	standalone := precedence.decision with input as {
+		"event": {"is_intangible_goodwill_software_or_crypto": true},
+		"claiming_topics": ["ASC_350"],
+	}
+	standalone.tier == 2
+	standalone.status == "RESOLVED"
+	standalone.primary_topic == "ASC_350"
+	standalone.rule_code == "TIER2_ASC350_INTANGIBLES_SOFTWARE_CRYPTO_SCOPE"
+
+	# 2. Live ASC 805 -> ASC 350 acquired goodwill & PCC pairing handoff
+	from_805 := precedence.decision with input as {
+		"event": {
+			"is_acquisition_or_transfer": true,
+			"acquired_item_class": "ACQUIRED_GOODWILL_OR_PCC_INTANGIBLE",
+		},
+		"claiming_topics": ["ASC_805", "ASC_350"],
+	}
+	from_805.tier == 2
+	from_805.status == "RESOLVED_WITH_HANDOFF"
+	from_805.primary_topic == "ASC_805"
+	from_805.callee_topic == "ASC_350"
+	from_805.callee_port == "main.decision"
+	from_805.handoff_type == "SUBROUTINE_DELEGATION"
+
+	# 3. Live ASC 350 -> ASC 805 reverse PCC goodwill pairing handoff
+	to_805 := precedence.decision with input as {
+		"event": {"federated_port": "pcc_goodwill_pairing.decision"},
+		"claiming_topics": ["ASC_350", "ASC_805"],
+	}
+	to_805.tier == 2
+	to_805.status == "RESOLVED_WITH_HANDOFF"
+	to_805.primary_topic == "ASC_350"
+	to_805.callee_topic == "ASC_805"
+	to_805.callee_port == "main.decision"
+
+	# 4. Reserved stub handoffs: ASC 350 -> ASC 360, ASC 985-20, ASC 730
+	to_360 := precedence.decision with input as {
+		"event": {"federated_port": "long_lived_asset_impairment.decision"},
+		"claiming_topics": ["ASC_350", "ASC_360"],
+	}
+	to_360.callee_topic == "ASC_360"
+	to_360.handoff_type == "SUBROUTINE_DELEGATION"
+
+	to_985 := precedence.decision with input as {
+		"event": {"software_marketed_externally": true},
+		"claiming_topics": ["ASC_350", "ASC_985_20"],
+	}
+	to_985.callee_topic == "ASC_985_20"
+	to_985.handoff_type == "CARVE_OUT_RESIDUAL"
+
+	to_730 := precedence.decision with input as {
+		"event": {"software_is_rd_pilot": true},
+		"claiming_topics": ["ASC_350", "ASC_730"],
+	}
+	to_730.callee_topic == "ASC_730"
+	to_730.handoff_type == "CARVE_OUT_RESIDUAL"
+}

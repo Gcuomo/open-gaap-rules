@@ -1,0 +1,666 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-gaap-rules.local/schemas/asc350_intangibles_core.schema.json",
+  "title": "ASC 350 Intangibles\u2014Goodwill and Other Core Observable Primitives (v0.1)",
+  "description": "Clean-room observable goodwill, general intangibles, internal-use software (legacy stages and ASU 2025-06), cloud computing arrangement, crypto asset (ASC 350-60), and non-PBE goodwill alternative primitives (6 branches, 10 deterministic gates) and verified Pass-2 judgment overrides.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "as_of_date",
+    "reporting_framework",
+    "entity_type",
+    "facts",
+    "evidence_map",
+    "computed",
+    "resolved_judgments"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "reporting_framework": {
+      "type": "string",
+      "const": "US_GAAP"
+    },
+    "entity_type": {
+      "type": "string",
+      "enum": [
+        "PBE",
+        "NON_PBE"
+      ]
+    },
+    "shared_context": {
+      "$ref": "shared_context.schema.json"
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "header",
+        "scope",
+        "goodwill",
+        "general_intangibles",
+        "internal_use_software",
+        "crypto_assets",
+        "private_entity"
+      ],
+      "properties": {
+        "header": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "asset_case_id",
+            "assessment_date_iso",
+            "policy_effective_asu_2025_06",
+            "originated_from_business_combination_asc805",
+            "has_intangible_book_tax_basis_difference",
+            "asset_subtopic_candidate"
+          ],
+          "properties": {
+            "asset_case_id": {
+              "type": "string",
+              "minLength": 1,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0030"
+            },
+            "assessment_date_iso": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0029"
+            },
+            "policy_effective_asu_2025_06": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0034"
+            },
+            "originated_from_business_combination_asc805": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0033"
+            },
+            "has_intangible_book_tax_basis_difference": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0032"
+            },
+            "asset_subtopic_candidate": {
+              "type": "string",
+              "enum": [
+                "GOODWILL_350_20",
+                "GENERAL_INTANGIBLE_350_30",
+                "INTERNAL_USE_SOFTWARE_350_40",
+                "WEBSITE_DEVELOPMENT_350_50",
+                "CRYPTO_ASSET_350_60"
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0031"
+            }
+          }
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "has_substantive_plan_to_market_software_externally",
+            "software_is_rd_pilot_or_lacks_alternative_future_use",
+            "is_cloud_computing_hosting_arrangement",
+            "is_acquired_or_recognized_goodwill"
+          ],
+          "properties": {
+            "has_substantive_plan_to_market_software_externally": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0058"
+            },
+            "software_is_rd_pilot_or_lacks_alternative_future_use": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0061"
+            },
+            "is_cloud_computing_hosting_arrangement": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC350-L0060"
+            },
+            "is_acquired_or_recognized_goodwill": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0059"
+            }
+          }
+        },
+        "goodwill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "annual_goodwill_testing_date_reached",
+            "interim_goodwill_triggering_event_occurred",
+            "elects_qualitative_step0_assessment",
+            "step0_more_likely_than_not_impaired",
+            "reporting_unit_carrying_amount_exceeds_fair_value",
+            "impairment_excess_exceeds_reporting_unit_goodwill_balance",
+            "reporting_unit_has_zero_or_negative_carrying_amount",
+            "prior_goodwill_impairment_reversal_requested",
+            "partial_reporting_unit_disposal_occurred",
+            "reporting_unit_identified_at_operating_segment_or_below"
+          ],
+          "properties": {
+            "annual_goodwill_testing_date_reached": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0019"
+            },
+            "interim_goodwill_triggering_event_occurred": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0022"
+            },
+            "elects_qualitative_step0_assessment": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0020"
+            },
+            "step0_more_likely_than_not_impaired": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0028"
+            },
+            "reporting_unit_carrying_amount_exceeds_fair_value": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0025"
+            },
+            "impairment_excess_exceeds_reporting_unit_goodwill_balance": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0021"
+            },
+            "reporting_unit_has_zero_or_negative_carrying_amount": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0026"
+            },
+            "prior_goodwill_impairment_reversal_requested": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0024"
+            },
+            "partial_reporting_unit_disposal_occurred": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC350-L0023"
+            },
+            "reporting_unit_identified_at_operating_segment_or_below": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0027"
+            }
+          }
+        },
+        "general_intangibles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "no_foreseeable_limit_on_cash_flow_generation",
+            "renewable_or_extendable_without_substantial_cost_or_mod",
+            "third_party_commitment_to_purchase_at_end_of_life",
+            "active_market_for_residual_value_exists",
+            "consumption_pattern_reliably_determinable",
+            "indefinite_intangible_annual_or_interim_test_triggered",
+            "indefinite_intangible_step0_mltn_impaired",
+            "indefinite_intangible_carrying_exceeds_fair_value",
+            "indefinite_intangible_reversal_requested",
+            "indefinite_intangible_reclassified_to_finite_lived",
+            "finite_intangible_triggers_recoverability_indicator"
+          ],
+          "properties": {
+            "no_foreseeable_limit_on_cash_flow_generation": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0016"
+            },
+            "renewable_or_extendable_without_substantial_cost_or_mod": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC350-L0017"
+            },
+            "third_party_commitment_to_purchase_at_end_of_life": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC350-L0018"
+            },
+            "active_market_for_residual_value_exists": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0008"
+            },
+            "consumption_pattern_reliably_determinable": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0009"
+            },
+            "indefinite_intangible_annual_or_interim_test_triggered": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0011"
+            },
+            "indefinite_intangible_step0_mltn_impaired": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0015"
+            },
+            "indefinite_intangible_carrying_exceeds_fair_value": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0012"
+            },
+            "indefinite_intangible_reversal_requested": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0014"
+            },
+            "indefinite_intangible_reclassified_to_finite_lived": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0013"
+            },
+            "finite_intangible_triggers_recoverability_indicator": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0010"
+            }
+          }
+        },
+        "internal_use_software": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cca_right_to_take_possession_without_significant_penalty",
+            "cca_feasible_to_run_on_own_or_third_party_hardware",
+            "cca_incurs_implementation_costs",
+            "is_website_development_initiative",
+            "legacy_software_project_stage",
+            "management_authorized_and_committed_to_funding",
+            "probable_project_completed_for_intended_use",
+            "has_novel_or_unproven_functionality_unresolved",
+            "significant_performance_requirements_unidentified_or_revising",
+            "incurs_direct_coding_configuration_or_testing_costs",
+            "incurs_external_third_party_vendor_development_fees",
+            "incurs_automated_data_conversion_software_costs",
+            "incurs_training_manual_conversion_ga_or_maintenance_costs",
+            "software_substantially_complete_and_ready_for_use",
+            "post_go_live_upgrade_adds_additional_functionality",
+            "probable_completion_ceased_mid_project",
+            "software_marketed_externally_after_internal_use_commenced"
+          ],
+          "properties": {
+            "cca_right_to_take_possession_without_significant_penalty": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC350-L0037"
+            },
+            "cca_feasible_to_run_on_own_or_third_party_hardware": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0035"
+            },
+            "cca_incurs_implementation_costs": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0036"
+            },
+            "is_website_development_initiative": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0043"
+            },
+            "legacy_software_project_stage": {
+              "type": "string",
+              "enum": [
+                "PRELIMINARY_PROJECT",
+                "APPLICATION_DEVELOPMENT",
+                "POST_IMPLEMENTATION",
+                "NOT_APPLICABLE"
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0044"
+            },
+            "management_authorized_and_committed_to_funding": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0045"
+            },
+            "probable_project_completed_for_intended_use": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0048"
+            },
+            "has_novel_or_unproven_functionality_unresolved": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0038"
+            },
+            "significant_performance_requirements_unidentified_or_revising": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0049"
+            },
+            "incurs_direct_coding_configuration_or_testing_costs": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0040"
+            },
+            "incurs_external_third_party_vendor_development_fees": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0041"
+            },
+            "incurs_automated_data_conversion_software_costs": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0039"
+            },
+            "incurs_training_manual_conversion_ga_or_maintenance_costs": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0042"
+            },
+            "software_substantially_complete_and_ready_for_use": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0051"
+            },
+            "post_go_live_upgrade_adds_additional_functionality": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0046"
+            },
+            "probable_completion_ceased_mid_project": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0047"
+            },
+            "software_marketed_externally_after_internal_use_commenced": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC350-L0050"
+            }
+          }
+        },
+        "crypto_assets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "crypto_meets_intangible_asset_definition",
+            "crypto_confers_no_enforceable_rights_to_underlying_assets",
+            "crypto_resides_on_distributed_ledger_or_blockchain",
+            "crypto_secured_through_cryptography",
+            "crypto_asset_is_fungible",
+            "crypto_not_created_or_issued_by_entity_or_related_party",
+            "crypto_fair_value_changes_tracked_separately_in_net_income"
+          ],
+          "properties": {
+            "crypto_meets_intangible_asset_definition": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0004"
+            },
+            "crypto_confers_no_enforceable_rights_to_underlying_assets": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC350-L0002"
+            },
+            "crypto_resides_on_distributed_ledger_or_blockchain": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0006"
+            },
+            "crypto_secured_through_cryptography": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0007"
+            },
+            "crypto_asset_is_fungible": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ENGINEERING_OR_OPS_INQUIRY",
+              "x-node-id": "ASC350-L0001"
+            },
+            "crypto_not_created_or_issued_by_entity_or_related_party": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0005"
+            },
+            "crypto_fair_value_changes_tracked_separately_in_net_income": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC350-L0003"
+            }
+          }
+        },
+        "private_entity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "elects_pcc_goodwill_straight_line_amortization_10yr",
+            "pcc_amortization_period_ten_years_or_less",
+            "elects_pcc_entity_level_impairment_testing",
+            "elects_pcc_triggering_event_only_testing",
+            "elects_asu_2021_03_period_end_trigger_evaluation",
+            "paired_with_asc805_pcc_intangible_alternative"
+          ],
+          "properties": {
+            "elects_pcc_goodwill_straight_line_amortization_10yr": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0054"
+            },
+            "pcc_amortization_period_ten_years_or_less": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0057"
+            },
+            "elects_pcc_entity_level_impairment_testing": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0053"
+            },
+            "elects_pcc_triggering_event_only_testing": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0055"
+            },
+            "elects_asu_2021_03_period_end_trigger_evaluation": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0052"
+            },
+            "paired_with_asc805_pcc_intangible_alternative": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC350-L0056"
+            }
+          }
+        }
+      }
+    },
+    "evidence_map": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fact_id",
+          "source_doc_id",
+          "section_or_page",
+          "verbatim_quote"
+        ],
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_doc_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "section_or_page": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verbatim_quote": {
+            "type": "string",
+            "minLength": 5
+          }
+        }
+      }
+    },
+    "computed": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "resolved_judgments": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "asc350_to_asc805_pcc_and_goodwill_origin": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        },
+        "asc350_to_asc360_finite_and_stalled_software": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        },
+        "asc350_to_asc985_20_external_software": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        },
+        "asc350_to_asc730_rd_software": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        },
+        "asc350_to_asc740_tax_basis_stubs": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "triStateOrLegacyBool": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNCLEAR"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "nullableTriStateOrLegacyBool": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNCLEAR"
+          ]
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "verifiedJudgmentSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

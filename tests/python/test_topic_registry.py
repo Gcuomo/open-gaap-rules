@@ -64,6 +64,7 @@ def test_topics_json_conforms_to_schema_with_unique_ids_and_order() -> None:
     assert (by_id["asc842"].category, by_id["asc842"].maturity) == ("Broad Transactions", "v0.1_draft")
     assert (by_id["asc718"].category, by_id["asc718"].maturity) == ("Expenses", "v0.1_draft")
     assert (by_id["asc805"].category, by_id["asc805"].maturity) == ("Broad Transactions", "v0.1_draft")
+    assert (by_id["asc350"].category, by_id["asc350"].maturity) == ("Assets", "v0.1_draft")
 
     # Invalid category or maturity is rejected by schema
     for field, bad_val in (("category", "Invalid Area"), ("maturity", "beta")):

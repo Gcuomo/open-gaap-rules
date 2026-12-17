@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC350-G010-GENERAL-01",
+  "node_id": "ASC350-G010",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS",
+    "INDUSTRIAL_MANUFACTURING"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "KC-350-05: Nonpublic Goodwill Alternatives and Business-Combination Pairing",
+  "human_discovery_playbook": [
+    "Confirm nonpublic entity status in shared entity context before permitting straight-line goodwill amortization, entity-level impairment testing, triggering-event-only testing, or period-end trigger evaluation.",
+    "Verify that any elected private-company goodwill amortization period does not exceed the ten-year statutory ceiling.",
+    "Coordinate with the business-combination engine whenever the nonpublic entity elects to subsume noncompete agreements and non-separable customer intangibles into goodwill, as that election requires paired goodwill amortization."
+  ],
+  "agent_prompt_hint": "Gate all private-company goodwill alternatives on nonpublic entity status, enforce the ten-year amortization cap, and emit the cross-topic business-combination pairing hook when paired elections apply.",
+  "common_traps": [
+    "Allowing a public business entity or SEC registrant to retain private-company goodwill amortization elections.",
+    "Electing an amortization period longer than ten years under the private-company goodwill alternative."
+  ],
+  "ip_provenance": "AI_DRAFT_SEED",
+  "status": "ACTIVE"
+}

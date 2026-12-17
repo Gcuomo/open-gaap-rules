@@ -797,3 +797,190 @@ def route_asc805_leaf_to_gate_path(json_path: str, schema_name: str = "") -> str
     if p.startswith("/facts/measurement_period/"):
         return "asc805.measurement_period.cutoff_and_pushdown"
     return "asc805.private_entity.pcc_intangible_alternative"
+
+
+# ---------------------------------------------------------------------------
+# ASC 350 Intangibles—Goodwill and Other v0.1 Topology (Strictly Isolated Topic #5)
+# 6 Branches (B001..B006), 10 Deterministic Gates (G001..G010), 5 Handoffs
+# ---------------------------------------------------------------------------
+
+ASC350_ROOT_CANONICAL_PATH = "asc350"
+ASC350_ROOT_LABEL = "U.S. GAAP ASC 350 Intangibles, Goodwill, Software & Crypto Engine (v0.1)"
+ASC350_ROOT_PACKAGE = "usgaap.asc350.main"
+ASC350_ROOT_ASC_POINTERS: tuple[str, ...] = (
+    "ASC 350-20-35-1",
+    "ASC 350-30-35-1",
+    "ASC 350-40-25-1",
+    "ASC 350-60-15-1",
+)
+
+# 6 Decision Branch Hubs (ASC350-B001..B006)
+ASC350_BRANCH_SPECS: tuple[tuple[str, str, str], ...] = (
+    ("asc350.scope", "Branch 1: Scope, Subtopic Routing & Software Carve-Outs", "usgaap.asc350.scope"),
+    ("asc350.goodwill", "Branch 2: Goodwill Triggering, Step 0 & Quantitative Impairment", "usgaap.asc350.goodwill"),
+    ("asc350.general_intangibles", "Branch 3: General Intangibles Useful Life, Impairment & Reclass", "usgaap.asc350.general_intangibles"),
+    ("asc350.internal_use_software", "Branch 4: Internal-Use Software, CCA Hosting & ASU 2025-06", "usgaap.asc350.internal_use_software"),
+    ("asc350.crypto_assets", "Branch 5: Crypto Assets Scope & Fair Value (ASC 350-60)", "usgaap.asc350.crypto_assets"),
+    ("asc350.private_entity", "Branch 6: Non-PBE Goodwill Alternatives (350-20 & ASU 2021-03)", "usgaap.asc350.private_entity"),
+)
+
+# 10 Deterministic Gates (ASC350-G001..G010)
+ASC350_GATE_SPECS: tuple[tuple[str, str, str, str], ...] = (
+    (
+        "scope",
+        "asc350.scope",
+        "asc350.scope.subtopic_routing_and_carveouts",
+        "Scope & Subtopic Routing (350-20/30/40/60 vs. ASC 985-20 / 730)",
+    ),
+    (
+        "goodwill",
+        "asc350.goodwill",
+        "asc350.goodwill.trigger_and_step0",
+        "Goodwill Testing Trigger & Qualitative Step 0 Screen",
+    ),
+    (
+        "goodwill",
+        "asc350.goodwill",
+        "asc350.goodwill.quantitative_impairment",
+        "Goodwill Quantitative Impairment Cap, Reversal Prohibition & Disposal",
+    ),
+    (
+        "general_intangibles",
+        "asc350.general_intangibles",
+        "asc350.general_intangibles.useful_life_and_amortization",
+        "Useful Life, Renewal Costs & Residual Value Classification",
+    ),
+    (
+        "general_intangibles",
+        "asc350.general_intangibles",
+        "asc350.general_intangibles.indefinite_impairment_and_reclass",
+        "Indefinite-Lived Impairment, Reversal Prohibition & Finite Reclass",
+    ),
+    (
+        "internal_use_software",
+        "asc350.internal_use_software",
+        "asc350.internal_use_software.cca_scoping",
+        "Cloud Computing Arrangement (License vs. Hosting Service Contract)",
+    ),
+    (
+        "internal_use_software",
+        "asc350.internal_use_software",
+        "asc350.internal_use_software.capitalization_start_gate",
+        "Capitalization Start Gate (Legacy Stages vs. ASU 2025-06 Uncertainty)",
+    ),
+    (
+        "internal_use_software",
+        "asc350.internal_use_software",
+        "asc350.internal_use_software.cost_eligibility_upgrades_cessation",
+        "Cost Eligibility, Post-Go-Live Upgrades & Capitalization Cessation",
+    ),
+    (
+        "crypto_assets",
+        "asc350.crypto_assets",
+        "asc350.crypto_assets.scope_six_criteria_fvni",
+        "Crypto Asset 6-Criteria Scope Bright Lines (ASC 350-60 / ASU 2023-08)",
+    ),
+    (
+        "private_entity",
+        "asc350.private_entity",
+        "asc350.private_entity.non_pbe_goodwill_alternatives",
+        "Non-PBE Goodwill Alternatives (<=10yr Amort, ASU 2021-03 & ASC 805 Link)",
+    ),
+)
+
+# 5 Ordered Handoffs: H001->ASC805, H002->ASC360, H003->ASC985-20, H004->ASC730, H005->ASC740
+ASC350_HANDOFF_ORDER: tuple[str, ...] = (
+    "asc350_to_asc805_pcc_and_goodwill_origin",
+    "asc350_to_asc360_finite_and_stalled_software",
+    "asc350_to_asc985_20_external_software",
+    "asc350_to_asc730_rd_software",
+    "asc350_to_asc740_tax_basis_stubs",
+)
+
+ASC350_HANDOFF_TO_GATE: dict[str, str] = {
+    "asc350_to_asc805_pcc_and_goodwill_origin": "asc350.private_entity.non_pbe_goodwill_alternatives",
+    "asc350_to_asc360_finite_and_stalled_software": "asc350.general_intangibles.indefinite_impairment_and_reclass",
+    "asc350_to_asc985_20_external_software": "asc350.scope.subtopic_routing_and_carveouts",
+    "asc350_to_asc730_rd_software": "asc350.scope.subtopic_routing_and_carveouts",
+    "asc350_to_asc740_tax_basis_stubs": "asc350.goodwill.quantitative_impairment",
+}
+
+ASC350_GATE_ALLOWED_VERDICTS: dict[str, tuple[str, ...]] = {
+    "asc350_to_asc805_pcc_and_goodwill_origin": (
+        "NON_PBE_PCC_GOODWILL_ALTERNATIVES_APPLIED",
+        "NON_PBE_STANDARD_GOODWILL_MODEL",
+    ),
+    "asc350_to_asc360_finite_and_stalled_software": (
+        "RECLASSIFY_TO_FINITE_LIVED_AND_HANDOFF_ASC360",
+        "IMPAIRMENT_LOSS_NO_REVERSAL",
+        "NO_IMPAIRMENT_IDENTIFIED",
+    ),
+    "asc350_to_asc985_20_external_software": (
+        "CARVE_OUT_EXTERNAL_USE_SOFTWARE_ASC985_20",
+        "ROUTE_INTERNAL_USE_SOFTWARE_350_40",
+    ),
+    "asc350_to_asc730_rd_software": (
+        "CARVE_OUT_RD_SOFTWARE_ASC730",
+        "ROUTE_INTERNAL_USE_SOFTWARE_350_40",
+    ),
+    "asc350_to_asc740_tax_basis_stubs": (
+        "RECOGNIZE_GOODWILL_IMPAIRMENT_CAPPED_AT_BALANCE",
+        "RECOGNIZE_GOODWILL_IMPAIRMENT_LOSS",
+        "NO_GOODWILL_IMPAIRMENT",
+    ),
+}
+
+
+def route_asc350_leaf_to_gate_path(json_path: str, schema_name: str = "") -> str:
+    """Assign each ASC 350 schema leaf deterministically to its primary Rego gate path."""
+    del schema_name
+    p = json_path
+    if p == "/facts/header/policy_effective_asu_2025_06":
+        return "asc350.internal_use_software.capitalization_start_gate"
+    if p == "/facts/header/originated_from_business_combination_asc805":
+        return "asc350.private_entity.non_pbe_goodwill_alternatives"
+    if p == "/facts/header/has_intangible_book_tax_basis_difference":
+        return "asc350.goodwill.quantitative_impairment"
+    if p.startswith("/facts/header/") or p.startswith("/facts/scope/"):
+        return "asc350.scope.subtopic_routing_and_carveouts"
+    if p in {
+        "/facts/goodwill/annual_goodwill_testing_date_reached",
+        "/facts/goodwill/interim_goodwill_triggering_event_occurred",
+        "/facts/goodwill/elects_qualitative_step0_assessment",
+        "/facts/goodwill/step0_more_likely_than_not_impaired",
+        "/facts/goodwill/reporting_unit_identified_at_operating_segment_or_below",
+    }:
+        return "asc350.goodwill.trigger_and_step0"
+    if p.startswith("/facts/goodwill/"):
+        return "asc350.goodwill.quantitative_impairment"
+    if p in {
+        "/facts/general_intangibles/no_foreseeable_limit_on_cash_flow_generation",
+        "/facts/general_intangibles/renewable_or_extendable_without_substantial_cost_or_mod",
+        "/facts/general_intangibles/third_party_commitment_to_purchase_at_end_of_life",
+        "/facts/general_intangibles/active_market_for_residual_value_exists",
+        "/facts/general_intangibles/consumption_pattern_reliably_determinable",
+        "/facts/general_intangibles/finite_intangible_triggers_recoverability_indicator",
+    }:
+        return "asc350.general_intangibles.useful_life_and_amortization"
+    if p.startswith("/facts/general_intangibles/"):
+        return "asc350.general_intangibles.indefinite_impairment_and_reclass"
+    if p in {
+        "/facts/internal_use_software/cca_right_to_take_possession_without_significant_penalty",
+        "/facts/internal_use_software/cca_feasible_to_run_on_own_or_third_party_hardware",
+        "/facts/internal_use_software/cca_incurs_implementation_costs",
+    }:
+        return "asc350.internal_use_software.cca_scoping"
+    if p in {
+        "/facts/internal_use_software/is_website_development_initiative",
+        "/facts/internal_use_software/legacy_software_project_stage",
+        "/facts/internal_use_software/management_authorized_and_committed_to_funding",
+        "/facts/internal_use_software/probable_project_completed_for_intended_use",
+        "/facts/internal_use_software/has_novel_or_unproven_functionality_unresolved",
+        "/facts/internal_use_software/significant_performance_requirements_unidentified_or_revising",
+    }:
+        return "asc350.internal_use_software.capitalization_start_gate"
+    if p.startswith("/facts/internal_use_software/"):
+        return "asc350.internal_use_software.cost_eligibility_upgrades_cessation"
+    if p.startswith("/facts/crypto_assets/"):
+        return "asc350.crypto_assets.scope_six_criteria_fvni"
+    return "asc350.private_entity.non_pbe_goodwill_alternatives"

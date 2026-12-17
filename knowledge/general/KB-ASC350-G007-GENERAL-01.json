@@ -1,0 +1,22 @@
+{
+  "kb_id": "KB-ASC350-G007-GENERAL-01",
+  "node_id": "ASC350-G007",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "KC-350-02: Updated Software Uncertainty Gate vs. Legacy Stage Model",
+  "human_discovery_playbook": [
+    "Confirm the reporting entity's adoption status for the updated internal-use software standard before testing capitalization start criteria.",
+    "Under the updated model, inspect engineering sprint backlogs and architecture reviews for unresolved novel or unproven functionality or unstable performance requirements; either uncertainty acts as an override-first block to capitalization even when budgets are approved.",
+    "Confirm that website development initiatives are evaluated under the unified internal-use software capitalization threshold once the updated policy toggle is active."
+  ],
+  "agent_prompt_hint": "Check policy_effective_asu_2025_06 first; when active, ignore legacy project-stage labels and test significant development uncertainty overrides before evaluating funding commitment and probable completion.",
+  "common_traps": [
+    "Capitalizing early agile or AI prototype coding under the updated policy toggle while novel functionality remains unproven through coding and testing.",
+    "Continuing to apply legacy website-stage separation after activating the unified updated software capitalization toggle."
+  ],
+  "ip_provenance": "AI_DRAFT_SEED",
+  "status": "ACTIVE"
+}

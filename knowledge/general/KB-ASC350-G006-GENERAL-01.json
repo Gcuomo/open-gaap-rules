@@ -1,0 +1,22 @@
+{
+  "kb_id": "KB-ASC350-G006-GENERAL-01",
+  "node_id": "ASC350-G006",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "KC-350-03: Cloud Computing Arrangements — Software License vs. Hosting Service",
+  "human_discovery_playbook": [
+    "Inspect the SaaS or hosting master services agreement for a contractual right to take possession of the software at any time during the hosting period without significant penalty.",
+    "Confirm with IT infrastructure engineering whether running the software on the entity's own hardware or contracting with an unrelated third party to host it is technically and economically feasible.",
+    "When either prong fails, classify the arrangement as a hosting service contract and evaluate implementation costs for deferral and amortization over the hosting term."
+  ],
+  "agent_prompt_hint": "Both contractual possession without significant penalty and independent hosting feasibility must be YES to classify a cloud arrangement as a software license; otherwise evaluate deferred implementation costs under hosting-service rules.",
+  "common_traps": [
+    "Treating a standard multi-year SaaS subscription with no source-code or executable possession right as a capitalized software license.",
+    "Capitalizing end-user training, manual data cleansing, or post-go-live maintenance fees as cloud hosting implementation costs."
+  ],
+  "ip_provenance": "AI_DRAFT_SEED",
+  "status": "ACTIVE"
+}

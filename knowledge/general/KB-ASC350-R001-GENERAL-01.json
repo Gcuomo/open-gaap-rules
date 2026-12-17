@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC350-R001-GENERAL-01",
+  "node_id": "ASC350-R001",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS",
+    "INDUSTRIAL_MANUFACTURING"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "KC-350-01: Exogenous Valuation and Amortization Schedule Boundary",
+  "human_discovery_playbook": [
+    "Confirm that reporting-unit DCF fair-value models, relief-from-royalty trade-name valuations, crypto market pricing feeds, and finite-lived amortization schedules are prepared externally and supplied as verified boolean or enum conclusions.",
+    "Use the deterministic engine strictly to resolve subtopic routing, qualitative screen cutoffs, impairment cap and reversal bars, capitalization start gates, and cross-topic handoffs.",
+    "Verify that goodwill and indefinite-lived intangible impairment reversal requests are immediately flagged as policy violations rather than netted against current-period adjustments."
+  ],
+  "agent_prompt_hint": "Never encode DCF, relief-from-royalty, MPEEM, or amortization schedule math in Rego; extract verified exogenous boolean flags and subtopic indicators from valuation memos and engineering records.",
+  "common_traps": [
+    "Recording a goodwill impairment loss that exceeds the carrying amount of goodwill allocated to the reporting unit.",
+    "Attempting to reverse a previously recognized goodwill or indefinite-lived intangible impairment loss in a subsequent recovery period."
+  ],
+  "ip_provenance": "AI_DRAFT_SEED",
+  "status": "ACTIVE"
+}

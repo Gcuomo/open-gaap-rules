@@ -1,0 +1,937 @@
+{
+  "schema_version": "1.0.0",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "namespace": "ASC350",
+  "gates": {
+    "ASC350-G001": {
+      "gate_id": "ASC350-G001",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc350_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g001_carveout_external_software",
+          "label": "Software has a substantive plan to be marketed externally",
+          "verdict": "CARVE_OUT_EXTERNAL_USE_SOFTWARE_ASC985_20",
+          "emitted_handoff_id": "ASC350-H003",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0058",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g001_carveout_rd_software",
+          "label": "Software is a research pilot or lacks alternative future use",
+          "verdict": "CARVE_OUT_RD_SOFTWARE_ASC730",
+          "emitted_handoff_id": "ASC350-H004",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0061",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g001_route_goodwill",
+          "label": "Asset is acquired or recognized goodwill",
+          "verdict": "ROUTE_GOODWILL_350_20",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0031",
+                "comparator": "EQ",
+                "value": "GOODWILL_350_20"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0059",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_route_crypto",
+          "label": "Asset is a candidate crypto asset",
+          "verdict": "ROUTE_CRYPTO_ASSET_350_60",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0031",
+            "comparator": "EQ",
+            "value": "CRYPTO_ASSET_350_60"
+          }
+        },
+        {
+          "branch_id": "g001_route_internal_use_software",
+          "label": "Asset is internal-use software, website development, or cloud hosting",
+          "verdict": "ROUTE_INTERNAL_USE_SOFTWARE_350_40",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0031",
+                "comparator": "IN",
+                "value": [
+                  "INTERNAL_USE_SOFTWARE_350_40",
+                  "WEBSITE_DEVELOPMENT_350_50"
+                ]
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0060",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g001_route_general_intangible",
+          "label": "Default route to general intangible asset guidance",
+          "verdict": "ROUTE_GENERAL_INTANGIBLE_350_30",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC350-G002": {
+      "gate_id": "ASC350-G002",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc350_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g002_no_testing_trigger",
+          "label": "Neither annual testing date nor interim triggering event occurred",
+          "verdict": "NO_TESTING_TRIGGER_THIS_PERIOD",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0019",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0022",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_step0_qualitative_passed",
+          "label": "Testing triggered and qualitative screen concludes impairment is not more likely than not",
+          "verdict": "STEP0_QUALITATIVE_PASSED_NO_QUANT_TEST",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC350-L0019",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC350-L0022",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  }
+                ]
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0020",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0028",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_proceed_to_quantitative",
+          "label": "Qualitative screen bypassed or failed; proceed to quantitative test",
+          "verdict": "PROCEED_TO_QUANTITATIVE_IMPAIRMENT_TEST",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC350-G003": {
+      "gate_id": "ASC350-G003",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc350_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g003_reversal_prohibited_violation",
+          "label": "Attempt to reverse previously recognized goodwill impairment is prohibited",
+          "verdict": "IMPAIRMENT_REVERSAL_PROHIBITED_VIOLATION",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0024",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g003_impairment_capped_at_balance",
+          "label": "Carrying amount exceeds fair value and excess exceeds reporting-unit goodwill balance",
+          "verdict": "RECOGNIZE_GOODWILL_IMPAIRMENT_CAPPED_AT_BALANCE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0025",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0021",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_impairment_loss_recognized",
+          "label": "Reporting-unit carrying amount exceeds fair value within goodwill balance",
+          "verdict": "RECOGNIZE_GOODWILL_IMPAIRMENT_LOSS",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0025",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g003_no_goodwill_impairment",
+          "label": "Reporting-unit fair value equals or exceeds carrying amount",
+          "verdict": "NO_GOODWILL_IMPAIRMENT",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC350-G004": {
+      "gate_id": "ASC350-G004",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc350_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g004_indefinite_lived_no_amort",
+          "label": "No foreseeable cash flow limit and renewal without substantial cost or modification",
+          "verdict": "INDEFINITE_LIVED_NO_AMORTIZATION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0016",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0017",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_finite_amortize_pattern",
+          "label": "Finite-lived intangible with reliably determinable consumption pattern",
+          "verdict": "FINITE_LIVED_AMORTIZE_PATTERN",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0009",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g004_finite_amortize_straight_line",
+          "label": "Finite-lived intangible amortized straight-line over useful life",
+          "verdict": "FINITE_LIVED_AMORTIZE_STRAIGHT_LINE",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC350-G005": {
+      "gate_id": "ASC350-G005",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc350_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g005_reversal_prohibited_violation",
+          "label": "Reversal of prior indefinite-lived intangible impairment is prohibited",
+          "verdict": "IMPAIRMENT_REVERSAL_PROHIBITED_VIOLATION",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0014",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g005_reclassify_to_finite_lived",
+          "label": "Indefinite-lived intangible reclassified to finite-lived with long-lived impairment handoff",
+          "verdict": "RECLASSIFY_TO_FINITE_LIVED_AND_HANDOFF_ASC360",
+          "emitted_handoff_id": "ASC350-H002",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0013",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g005_indefinite_impairment_loss",
+          "label": "Indefinite-lived intangible carrying amount exceeds fair value",
+          "verdict": "IMPAIRMENT_LOSS_NO_REVERSAL",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0012",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g005_finite_recoverability_handoff",
+          "label": "Finite-lived intangible triggers recoverability testing under long-lived asset guidance",
+          "verdict": "FINITE_INTANGIBLE_HANDOFF_ASC360",
+          "emitted_handoff_id": "ASC350-H002",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0010",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g005_no_impairment_identified",
+          "label": "No impairment loss or reclassification indicator present",
+          "verdict": "NO_IMPAIRMENT_IDENTIFIED",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC350-G006": {
+      "gate_id": "ASC350-G006",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc350_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g006_not_a_cca",
+          "label": "Software arrangement is not a cloud computing hosting arrangement",
+          "verdict": "NOT_A_CLOUD_COMPUTING_ARRANGEMENT",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0060",
+            "comparator": "EQ",
+            "value": "NO"
+          }
+        },
+        {
+          "branch_id": "g006_cca_software_license",
+          "label": "Cloud arrangement conveys contractual right to take possession and run independently",
+          "verdict": "CCA_SOFTWARE_LICENSE_350_40",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0060",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0037",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0035",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_cca_hosting_defer_implementation",
+          "label": "Cloud hosting service contract incurring deferrable implementation costs",
+          "verdict": "CCA_HOSTING_SERVICE_DEFER_IMPLEMENTATION_350_40",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0060",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0036",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_cca_hosting_expense_as_incurred",
+          "label": "Cloud hosting service contract without capitalizable implementation costs",
+          "verdict": "CCA_HOSTING_SERVICE_EXPENSE_AS_INCURRED",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC350-G007": {
+      "gate_id": "ASC350-G007",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc350_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g007_modern_blocked_novel_functionality",
+          "label": "Updated software standard blocks capitalization due to unresolved novel or unproven functionality",
+          "verdict": "EXPENSE_BLOCKED_NOVEL_FUNCTIONALITY_UNCERTAINTY",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0034",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0038",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_modern_blocked_unstable_requirements",
+          "label": "Updated software standard blocks capitalization due to unidentified or revising performance requirements",
+          "verdict": "EXPENSE_BLOCKED_UNSTABLE_REQUIREMENTS_UNCERTAINTY",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0034",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0049",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_modern_capitalize_website_absorbed",
+          "label": "Updated software standard absorbs website development costs and authorizes capitalization",
+          "verdict": "ASU2025_06_CAPITALIZE_WEBSITE_ABSORBED_350_40",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0034",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0045",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0048",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0043",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_modern_capitalize_software",
+          "label": "Updated software standard authorizes capitalization with funding commitment and probable completion",
+          "verdict": "ASU2025_06_CAPITALIZE_SOFTWARE_350_40",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0034",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0045",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0048",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_modern_expense_threshold_unmet",
+          "label": "Updated software standard requires expensing because authorization or probable completion is unmet",
+          "verdict": "ASU2025_06_EXPENSE_COMMITMENT_OR_PROBABILITY_UNMET",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0034",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g007_legacy_preliminary_expense",
+          "label": "Legacy stage model expenses preliminary project stage costs",
+          "verdict": "LEGACY_STAGE_EXPENSE_PRELIMINARY",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0044",
+            "comparator": "EQ",
+            "value": "PRELIMINARY_PROJECT"
+          }
+        },
+        {
+          "branch_id": "g007_legacy_post_implementation_expense",
+          "label": "Legacy stage model expenses post-implementation stage costs",
+          "verdict": "LEGACY_STAGE_EXPENSE_POST_IMPLEMENTATION",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0044",
+            "comparator": "EQ",
+            "value": "POST_IMPLEMENTATION"
+          }
+        },
+        {
+          "branch_id": "g007_legacy_app_dev_capitalize",
+          "label": "Legacy stage model capitalizes application development stage with funding commitment and probable completion",
+          "verdict": "LEGACY_STAGE_CAPITALIZE_APP_DEV",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0044",
+                "comparator": "EQ",
+                "value": "APPLICATION_DEVELOPMENT"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0045",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0048",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_legacy_expense_unmet",
+          "label": "Legacy stage model expenses costs when capitalization criteria are not met",
+          "verdict": "LEGACY_STAGE_EXPENSE_CRITERIA_UNMET",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC350-G008": {
+      "gate_id": "ASC350-G008",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc350_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g008_later_external_marketing",
+          "label": "Software marketed externally after internal use commenced routes to external software cost recoupment",
+          "verdict": "LATER_EXTERNAL_MARKETING_RECOUP_COSTS_ASC985_20",
+          "emitted_handoff_id": "ASC350-H003",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0050",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g008_stalled_mid_project_impairment",
+          "label": "Probable completion ceased mid-project triggering long-lived asset impairment test",
+          "verdict": "STALLED_MID_PROJECT_IMPAIRMENT_ASC360",
+          "emitted_handoff_id": "ASC350-H002",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0047",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g008_post_go_live_functionality_upgrade",
+          "label": "Post-go-live upgrade adds additional functionality and is eligible for capitalization",
+          "verdict": "CAPITALIZE_POST_GO_LIVE_FUNCTIONALITY_UPGRADE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0051",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0046",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g008_cease_capitalization_ready_for_use",
+          "label": "Software substantially complete and ready for intended use; cease capitalization",
+          "verdict": "CEASE_CAPITALIZATION_READY_FOR_USE",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC350-L0051",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g008_capitalize_eligible_dev_costs",
+          "label": "Capitalize direct coding, external vendor fees, or automated conversion software while expensing training and maintenance",
+          "verdict": "CAPITALIZE_ELIGIBLE_DEV_COSTS_EXPENSE_INELIGIBLE",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0040",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0041",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0039",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g008_expense_ineligible_costs",
+          "label": "Only ineligible training, manual conversion, overhead, or maintenance costs incurred",
+          "verdict": "EXPENSE_INELIGIBLE_COSTS_ONLY",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC350-G009": {
+      "gate_id": "ASC350-G009",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc350_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g009_crypto_all_six_criteria_met",
+          "label": "All six bright-line crypto asset scope criteria are satisfied for mandatory fair value measurement",
+          "verdict": "IN_SCOPE_ASC350_60_MANDATORY_FVNI",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0004",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0002",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0006",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0007",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0001",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0005",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g009_crypto_fallback_general_intangible",
+          "label": "Fails one or more bright-line criteria; falls back to general intangible cost-less-impairment model",
+          "verdict": "FALLBACK_ASC350_30_COST_LESS_IMPAIRMENT",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC350-G010": {
+      "gate_id": "ASC350-G010",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc350_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g010_pbe_pcc_violation",
+          "label": "Public entity attempting to elect private-company goodwill alternatives",
+          "verdict": "PBE_PCC_GOODWILL_INELIGIBLE_VIOLATION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "SHARED_CONTEXT",
+                "path": "shared_context.entity.entity_is_pbe",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC350-L0054",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC350-L0053",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC350-L0055",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC350-L0052",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC350-L0056",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g010_pbe_not_eligible",
+          "label": "Public entity not eligible for private-company goodwill alternatives",
+          "verdict": "PBE_NOT_ELIGIBLE",
+          "when": {
+            "op": "SHARED_CONTEXT",
+            "path": "shared_context.entity.entity_is_pbe",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g010_pcc_amortization_exceeds_10yr",
+          "label": "Private-company goodwill amortization election exceeds ten-year statutory cap",
+          "verdict": "PCC_AMORTIZATION_EXCEEDS_10YR_VIOLATION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0054",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0057",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g010_non_pbe_pcc_applied",
+          "label": "Nonpublic entity applies private-company goodwill amortization and trigger alternatives",
+          "verdict": "NON_PBE_PCC_GOODWILL_ALTERNATIVES_APPLIED",
+          "emitted_handoff_id": "ASC350-H001",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0054",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0053",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0055",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0052",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC350-L0056",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g010_non_pbe_standard_default",
+          "label": "Nonpublic entity applying standard goodwill impairment model",
+          "verdict": "NON_PBE_STANDARD_GOODWILL_MODEL",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    }
+  }
+}

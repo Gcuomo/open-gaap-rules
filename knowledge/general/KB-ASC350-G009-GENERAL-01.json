@@ -1,0 +1,22 @@
+{
+  "kb_id": "KB-ASC350-G009-GENERAL-01",
+  "node_id": "ASC350-G009",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "KC-350-04: Crypto Asset Six-Criteria Bright Lines and General Intangible Fallback",
+  "human_discovery_playbook": [
+    "Verify all six scope prerequisites independently: intangible asset definition, absence of enforceable rights to underlying goods/services/assets, distributed-ledger residence, cryptographic security, fungibility, and issuance by an unrelated third party.",
+    "Check token legal wrappers and smart-contract terms for redemption rights or wrapped-token claims that disqualify mandatory fair value measurement.",
+    "When any single prerequisite fails—such as non-fungible tokens or entity-created tokens—route the digital asset to the general intangible cost-less-impairment branch."
+  ],
+  "agent_prompt_hint": "All six crypto scope leaves must equal YES for mandatory fair-value-through-net-income treatment; a single NO triggers fallback to general intangible cost-less-impairment rules.",
+  "common_traps": [
+    "Applying mandatory fair-value-through-net-income accounting to non-fungible tokens (NFTs) or tokens created by a related party.",
+    "Omitting separate income-statement tracking for fair-value remeasurement changes on in-scope crypto assets."
+  ],
+  "ip_provenance": "AI_DRAFT_SEED",
+  "status": "ACTIVE"
+}

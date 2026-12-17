@@ -1,0 +1,132 @@
+{
+  "example_id": "EX-350-07-IUS-ASU2025-06-BLOCKED-NOVEL-FUNCTIONALITY",
+  "title": "ASU 2025-06 Override-First Blocks Capitalization Due to Unresolved Novel Functionality",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "target_entrypoint": "asc350_main",
+  "expected_outcome": {
+    "pipeline_status": "RESOLVED_END_TO_END",
+    "scope_subtopic_status": "ROUTE_INTERNAL_USE_SOFTWARE_350_40",
+    "software_capitalization_gate_status": "EXPENSE_BLOCKED_NOVEL_FUNCTIONALITY_UNCERTAINTY",
+    "asu_2025_06_active": true
+  },
+  "linked_asc_pointers": [
+    "ASC 350-40-25-1",
+    "ASU 2025-06"
+  ],
+  "shared_context": {
+    "entity": {
+      "entity_id": "ENT-PBE-350-01",
+      "entity_is_pbe": "YES",
+      "functional_currency": "USD",
+      "reporting_basis": "US_GAAP",
+      "industry_classification": "ENTERPRISE_SAAS",
+      "company_policy_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "transaction": {
+      "transaction_id": "ASSET-350-007",
+      "transaction_date": "2026-06-30",
+      "counterparty_is_related_party": "NO",
+      "entities_under_common_control": "NO",
+      "total_consideration_usd": 1000000,
+      "contains_noncash_equity_consideration": "NO",
+      "involves_identified_physical_asset": "NO",
+      "counterparty_entity_id": "COUNTERPARTY-350-01"
+    },
+    "cohorts": {
+      "asset_class_id": "INTANGIBLES-AND-SOFTWARE-2026"
+    }
+  },
+  "input": {
+    "case_id": "EX-350-07-IUS-ASU2025-06-BLOCKED-NOVEL-FUNCTIONALITY",
+    "as_of_date": "2026-06-30",
+    "reporting_framework": "US_GAAP",
+    "entity_type": "PBE",
+    "facts": {
+      "header": {
+        "asset_case_id": "ASSET-350-007",
+        "assessment_date_iso": "2026-06-30",
+        "policy_effective_asu_2025_06": "YES",
+        "originated_from_business_combination_asc805": "NO",
+        "has_intangible_book_tax_basis_difference": "NO",
+        "asset_subtopic_candidate": "INTERNAL_USE_SOFTWARE_350_40"
+      },
+      "scope": {
+        "has_substantive_plan_to_market_software_externally": "NO",
+        "software_is_rd_pilot_or_lacks_alternative_future_use": "NO",
+        "is_cloud_computing_hosting_arrangement": "NO",
+        "is_acquired_or_recognized_goodwill": "NO"
+      },
+      "goodwill": {
+        "annual_goodwill_testing_date_reached": "NO",
+        "interim_goodwill_triggering_event_occurred": "NO",
+        "elects_qualitative_step0_assessment": "NO",
+        "step0_more_likely_than_not_impaired": "NO",
+        "reporting_unit_carrying_amount_exceeds_fair_value": "NO",
+        "impairment_excess_exceeds_reporting_unit_goodwill_balance": "NO",
+        "reporting_unit_has_zero_or_negative_carrying_amount": "NO",
+        "prior_goodwill_impairment_reversal_requested": "NO",
+        "partial_reporting_unit_disposal_occurred": "NO",
+        "reporting_unit_identified_at_operating_segment_or_below": "YES"
+      },
+      "general_intangibles": {
+        "no_foreseeable_limit_on_cash_flow_generation": "NO",
+        "renewable_or_extendable_without_substantial_cost_or_mod": "NO",
+        "third_party_commitment_to_purchase_at_end_of_life": "NO",
+        "active_market_for_residual_value_exists": "NO",
+        "consumption_pattern_reliably_determinable": "NO",
+        "indefinite_intangible_annual_or_interim_test_triggered": "NO",
+        "indefinite_intangible_step0_mltn_impaired": "NO",
+        "indefinite_intangible_carrying_exceeds_fair_value": "NO",
+        "indefinite_intangible_reversal_requested": "NO",
+        "indefinite_intangible_reclassified_to_finite_lived": "NO",
+        "finite_intangible_triggers_recoverability_indicator": "NO"
+      },
+      "internal_use_software": {
+        "cca_right_to_take_possession_without_significant_penalty": "NO",
+        "cca_feasible_to_run_on_own_or_third_party_hardware": "NO",
+        "cca_incurs_implementation_costs": "NO",
+        "is_website_development_initiative": "NO",
+        "legacy_software_project_stage": "NOT_APPLICABLE",
+        "management_authorized_and_committed_to_funding": "YES",
+        "probable_project_completed_for_intended_use": "YES",
+        "has_novel_or_unproven_functionality_unresolved": "YES",
+        "significant_performance_requirements_unidentified_or_revising": "NO",
+        "incurs_direct_coding_configuration_or_testing_costs": "YES",
+        "incurs_external_third_party_vendor_development_fees": "NO",
+        "incurs_automated_data_conversion_software_costs": "NO",
+        "incurs_training_manual_conversion_ga_or_maintenance_costs": "NO",
+        "software_substantially_complete_and_ready_for_use": "NO",
+        "post_go_live_upgrade_adds_additional_functionality": "NO",
+        "probable_completion_ceased_mid_project": "NO",
+        "software_marketed_externally_after_internal_use_commenced": "NO"
+      },
+      "crypto_assets": {
+        "crypto_meets_intangible_asset_definition": "NO",
+        "crypto_confers_no_enforceable_rights_to_underlying_assets": "NO",
+        "crypto_resides_on_distributed_ledger_or_blockchain": "NO",
+        "crypto_secured_through_cryptography": "NO",
+        "crypto_asset_is_fungible": "NO",
+        "crypto_not_created_or_issued_by_entity_or_related_party": "NO",
+        "crypto_fair_value_changes_tracked_separately_in_net_income": "NO"
+      },
+      "private_entity": {
+        "elects_pcc_goodwill_straight_line_amortization_10yr": "NO",
+        "pcc_amortization_period_ten_years_or_less": "YES",
+        "elects_pcc_entity_level_impairment_testing": "NO",
+        "elects_pcc_triggering_event_only_testing": "NO",
+        "elects_asu_2021_03_period_end_trigger_evaluation": "NO",
+        "paired_with_asc805_pcc_intangible_alternative": "NO"
+      }
+    },
+    "evidence_map": [
+      {
+        "fact_id": "F-01",
+        "source_doc_id": "TECHNICAL-MEMO-350",
+        "section_or_page": "Section 1",
+        "verbatim_quote": "Internal AI routing engine uses unproven architecture not yet resolved through coding and testing; costs must be expensed."
+      }
+    ],
+    "computed": {},
+    "resolved_judgments": {}
+  }
+}

@@ -151,6 +151,41 @@
         "usgaap/asc805/main/proof_trace"
       ],
       "opa_extra_entrypoints": []
+    },
+    {
+      "id": "asc350",
+      "namespace": "ASC350",
+      "code": "ASC 350",
+      "title": "Intangibles—Goodwill and Other",
+      "short_title": "Intangibles & Software",
+      "category": "Assets",
+      "maturity": "v0.1_draft",
+      "status": "active",
+      "order": 5,
+      "root_node_id": "ASC350-R001",
+      "policy_dir": "rego/usgaap/asc350",
+      "node_index_path": "metadata/asc350_node_index.json",
+      "gate_logic_path": "metadata/asc350_gate_logic.json",
+      "descriptions_path": "metadata/asc350_descriptions.json",
+      "bundle_dir": "dist/asc350-bundle",
+      "conformance_dir": "examples/conformance/asc350",
+      "core_schema_path": "schemas/asc350_intangibles_core.schema.json",
+      "schema_paths": [
+        "schemas/asc350_intangibles_core.schema.json"
+      ],
+      "policy_roots": [
+        "asc350"
+      ],
+      "bundle_scope": "usgaap.asc350",
+      "opa_source_paths": [
+        "data/",
+        "rego/usgaap/asc350/"
+      ],
+      "opa_entrypoints": [
+        "usgaap/asc350/main/decision",
+        "usgaap/asc350/main/proof_trace"
+      ],
+      "opa_extra_entrypoints": []
     }
   ]
 }

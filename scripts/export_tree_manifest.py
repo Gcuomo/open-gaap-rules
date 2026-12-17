@@ -23,6 +23,8 @@ from open_gaap_rules.knowledge.loader import KnowledgeBaseLoader
 from open_gaap_rules.paths import get_engine_paths, get_engine_version
 from open_gaap_rules.topics import active_topic_ids, get_topic
 from open_gaap_rules.topology import (
+    ASC350_GATE_ALLOWED_VERDICTS,
+    ASC350_GATE_SPECS,
     ASC718_GATE_ALLOWED_VERDICTS,
     ASC718_GATE_SPECS,
     ASC805_GATE_ALLOWED_VERDICTS,
@@ -48,6 +50,7 @@ _TOPIC_TOPOLOGY_HOOKS: dict[str, tuple[Mapping[str, Any] | tuple[tuple[str, str,
     "asc842": (ASC842_REGO_MODULE_TO_GATE, ASC842_GATE_ALLOWED_VERDICTS),
     "asc718": (ASC718_GATE_SPECS, ASC718_GATE_ALLOWED_VERDICTS),
     "asc805": (ASC805_GATE_SPECS, ASC805_GATE_ALLOWED_VERDICTS),
+    "asc350": (ASC350_GATE_SPECS, ASC350_GATE_ALLOWED_VERDICTS),
 }
 
 # Canonical calculator metadata mapping: computed field name -> (source_calculator, input_leaf_ids)
@@ -235,6 +238,36 @@ TOPIC_HANDOFF_PORTS: dict[str, tuple[dict[str, str], ...]] = {
             "direction": "OUTBOUND",
             "authority_pointer": "ASC 805-50-30-1",
             "label": "Carve Out Asset Acquisitions and Common-Control Carryover Transfers",
+        },
+    ),
+    "asc350": (
+        {
+            "port_id": "pcc_goodwill_pairing.decision",
+            "target_topic": "ASC_805",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 350-20-15-4",
+            "label": "Coordinate Private-Company Goodwill Amortization and Business-Combination Intangible Pairing",
+        },
+        {
+            "port_id": "long_lived_asset_impairment.decision",
+            "target_topic": "ASC_360",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 350-30-35-14",
+            "label": "Delegate Finite-Lived Intangible and Stalled Software Impairment Testing",
+        },
+        {
+            "port_id": "external_software.decision",
+            "target_topic": "ASC_985_20",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 350-40-15-7",
+            "label": "Carve Out External-Use Software Costs to External Software Guidance",
+        },
+        {
+            "port_id": "rd_software.decision",
+            "target_topic": "ASC_730",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 350-40-15-7",
+            "label": "Carve Out Research Pilot and No-Alternative-Future-Use Software",
         },
     ),
 }

@@ -97,6 +97,7 @@ _is_tier2_805_exception if {
 		"ACQUIRED_DEFERRED_TAX",
 		"REPLACEMENT_SHARE_BASED_AWARD",
 		"ACQUIRED_LEASE",
+		"ACQUIRED_GOODWILL_OR_PCC_INTANGIBLE",
 	}
 }
 
@@ -138,6 +139,47 @@ _is_standalone_asc718_award if {
 	object.get(_event, "involves_equity_or_share_indexed_for_goods_or_services", false) == true
 	not _is_customer_share_based_award
 	not _is_asc805_replacement_hook
+	not _is_tier2_805_exception
+}
+
+_is_asc350_to_asc805_pcc_pairing if {
+	object.get(_event, "federated_port", "") == "pcc_goodwill_pairing.decision"
+}
+
+_is_asc350_to_asc805_pcc_pairing if {
+	object.get(_event, "is_pcc_goodwill_paired_with_asc805", false) == true
+}
+
+_is_asc350_to_asc985_20_carveout if {
+	object.get(_event, "software_marketed_externally", false) == true
+}
+
+_is_asc350_to_asc985_20_carveout if {
+	object.get(_event, "federated_port", "") == "external_software.decision"
+}
+
+_is_asc350_to_asc730_carveout if {
+	object.get(_event, "software_is_rd_pilot", false) == true
+}
+
+_is_asc350_to_asc730_carveout if {
+	object.get(_event, "federated_port", "") == "rd_software.decision"
+}
+
+_is_asc350_to_asc360_handoff if {
+	object.get(_event, "federated_port", "") == "long_lived_asset_impairment.decision"
+}
+
+_is_asc350_to_asc360_handoff if {
+	object.get(_event, "triggers_asc360_long_lived_impairment", false) == true
+}
+
+_is_standalone_asc350_asset if {
+	object.get(_event, "is_intangible_goodwill_software_or_crypto", false) == true
+	not _is_asc350_to_asc805_pcc_pairing
+	not _is_asc350_to_asc985_20_carveout
+	not _is_asc350_to_asc730_carveout
+	not _is_asc350_to_asc360_handoff
 	not _is_tier2_805_exception
 }
 
@@ -248,6 +290,73 @@ _tier2_resolution := {
 	"rule_code": "TIER2_ASC718_SHARE_BASED_PAYMENT_SCOPE",
 } if {
 	_is_standalone_asc718_award
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_805",
+	"handoff_type": "SUBROUTINE_DELEGATION",
+	"callee_topic": "ASC_350",
+	"callee_port": "main.decision",
+	"authority_pointers": ["ASC 805-20-15-2", "ASC 350-20-15-4", "ASC 350-20-35-1"],
+	"rule_code": "TIER2_ASC805_YIELDS_TO_ASC350_GOODWILL_AND_PCC",
+} if {
+	object.get(_event, "is_acquisition_or_transfer", false) == true
+	object.get(_event, "acquired_item_class", "") == "ACQUIRED_GOODWILL_OR_PCC_INTANGIBLE"
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_350",
+	"handoff_type": "SUBROUTINE_DELEGATION",
+	"callee_topic": "ASC_805",
+	"callee_port": "main.decision",
+	"authority_pointers": ["ASC 350-20-15-4", "ASC 805-20-15-2"],
+	"rule_code": "TIER2_ASC350_DELEGATES_PCC_PAIRING_TO_ASC805",
+} if {
+	_is_asc350_to_asc805_pcc_pairing
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_350",
+	"handoff_type": "CARVE_OUT_RESIDUAL",
+	"callee_topic": "ASC_985_20",
+	"callee_port": "external_software.decision",
+	"authority_pointers": ["ASC 350-40-15-7", "ASC 985-20-15-1"],
+	"rule_code": "TIER2_ASC350_CARVES_OUT_EXTERNAL_SOFTWARE_ASC985_20",
+} if {
+	_is_asc350_to_asc985_20_carveout
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_350",
+	"handoff_type": "CARVE_OUT_RESIDUAL",
+	"callee_topic": "ASC_730",
+	"callee_port": "rd_software.decision",
+	"authority_pointers": ["ASC 350-40-15-7", "ASC 730-10-15-4"],
+	"rule_code": "TIER2_ASC350_CARVES_OUT_RD_SOFTWARE_ASC730",
+} if {
+	_is_asc350_to_asc730_carveout
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_350",
+	"handoff_type": "SUBROUTINE_DELEGATION",
+	"callee_topic": "ASC_360",
+	"callee_port": "long_lived_asset_impairment.decision",
+	"authority_pointers": ["ASC 350-30-35-14", "ASC 350-40-35-1", "ASC 360-10-35-17"],
+	"rule_code": "TIER2_ASC350_DELEGATES_FINITE_IMPAIRMENT_TO_ASC360",
+} if {
+	_is_asc350_to_asc360_handoff
+} else := {
+	"tier": 2,
+	"status": "RESOLVED",
+	"primary_topic": "ASC_350",
+	"handoff_type": null,
+	"callee_topic": null,
+	"callee_port": null,
+	"authority_pointers": ["ASC 350-20-15-1", "ASC 350-30-15-1", "ASC 350-40-15-2", "ASC 350-60-15-1"],
+	"rule_code": "TIER2_ASC350_INTANGIBLES_SOFTWARE_CRYPTO_SCOPE",
+} if {
+	_is_standalone_asc350_asset
 } else := {
 	"tier": 2,
 	"status": "RESOLVED_WITH_HANDOFF",

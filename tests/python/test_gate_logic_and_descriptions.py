@@ -58,6 +58,7 @@ def test_active_topic_self_scaling_invariants(topic: str) -> None:
         ("asc842", 30),
         ("asc718", 100),
         ("asc805", 120),
+        ("asc350", 50),
     ],
 )
 def test_gate_logic_live_rego_parity_across_all_conformance_examples(
@@ -83,6 +84,7 @@ def test_gate_logic_live_rego_parity_across_all_conformance_examples(
         ("asc842", 180, 9),
         ("asc718", 81, 10),
         ("asc805", 84, 10),
+        ("asc350", 83, 10),
     ],
 )
 def test_pointer_blind_descriptions_active_node_parity_and_zero_ip_violations(
@@ -128,6 +130,7 @@ def test_pointer_blind_descriptions_active_node_parity_and_zero_ip_violations(
         ("asc842", 180, 9),
         ("asc718", 81, 10),
         ("asc805", 84, 10),
+        ("asc350", 83, 10),
     ],
 )
 def test_tree_manifest_embeds_descriptions_and_gate_decision_logic(

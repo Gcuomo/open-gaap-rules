@@ -1,0 +1,754 @@
+{
+  "schema_version": "1.0.0",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "namespace": "ASC350",
+  "nodes": {
+    "ASC350-R001": {
+      "display_label": "Intangibles and Software Engine",
+      "predicate_label": null,
+      "what_it_is": "Top-level deterministic rules engine orchestrating goodwill, general intangibles, internal-use software, cloud hosting, crypto assets, and private-company goodwill alternatives.",
+      "why_it_matters": "Separates accounting scoping, capitalization triggers, and impairment cutoffs from exogenous valuation and amortization schedules while preserving strict cross-topic isolation.",
+      "goal": "Deliver reproducible intangible, software, and crypto accounting conclusions with explicit cross-topic handoffs and audit traces.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "5058cc95fdb1a23c3b157ae3943a551509535ea60b2836a2e8f794c37c2e91e4"
+    },
+    "ASC350-B001": {
+      "display_label": "Scope and Subtopic Routing",
+      "predicate_label": null,
+      "what_it_is": "Decision branch screening external software marketing plans and research pilots before routing assets to goodwill, general intangibles, internal-use software, or crypto rules.",
+      "why_it_matters": "Short-circuits external-use software and research software carve-outs before applying internal-use capitalization or intangible models.",
+      "goal": "Route each asset cleanly to the authoritative intangible subtopic or an external scope handoff.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cf6750c712e87e18d8c6bd9bc97d63f3add200ae8c97d9d40997dcf8dac67d83"
+    },
+    "ASC350-B002": {
+      "display_label": "Goodwill Impairment Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch evaluating annual or interim goodwill testing triggers, optional qualitative screening, quantitative impairment caps, reversal prohibitions, and partial disposals.",
+      "why_it_matters": "Prevents unauthorized impairment reversals and caps quantitative losses at reporting-unit goodwill carrying amounts.",
+      "goal": "Determine whether quantitative testing is required and assign the exact goodwill impairment conclusion.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-B003": {
+      "display_label": "General Intangibles Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch distinguishing indefinite-lived from finite-lived intangibles, residual value thresholds, impairment reversal bars, and finite-lived reclassifications.",
+      "why_it_matters": "Controls whether an intangible amortizes over its useful life and routes finite-lived recoverability triggers to long-lived asset testing.",
+      "goal": "Assign useful-life classification, residual-value basis, and impairment or reclassification treatment.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-B004": {
+      "display_label": "Internal-Use Software Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch scoping cloud hosting arrangements, toggling legacy project stages against updated uncertainty gates, and separating capitalizable development from expensed costs.",
+      "why_it_matters": "Blocks capitalization during unresolved novel functionality or unstable requirements and absorbs website development under the updated policy toggle.",
+      "goal": "Resolve cloud license status, capitalization start eligibility, post-go-live upgrades, and capitalization cessation.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-B005": {
+      "display_label": "Crypto Assets Scope Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch testing all six bright-line crypto asset scope criteria for mandatory fair value measurement through net income versus general intangible fallback.",
+      "why_it_matters": "Prevents non-fungible tokens, entity-issued tokens, or asset-backed rights from entering mandatory fair value measurement.",
+      "goal": "Classify each digital asset into mandatory fair value measurement or general intangible cost-less-impairment fallback.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6d8e50186fc7d5339d6e47ab4ca74e4b70ad6509b077d98c00f853cc831429e4"
+    },
+    "ASC350-B006": {
+      "display_label": "Nonpublic Goodwill Alternatives Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch gating private-company goodwill amortization, entity-level testing, period-end trigger evaluation, and business-combination pairing on nonpublic status.",
+      "why_it_matters": "Blocks public entities and amortization periods exceeding ten years while tracking valid private-company elections.",
+      "goal": "Validate nonpublic goodwill alternative eligibility and coordinate cross-topic business-combination pairing.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "bb6aa71f8f3048851ad29a73bc73b18facac57e853360c15c05395af06a9d2aa"
+    },
+    "ASC350-G001": {
+      "display_label": "Subtopic Routing Carveouts Gate",
+      "predicate_label": "subtopic routing and carveouts",
+      "what_it_is": "Deterministic rule gate evaluating subtopic routing and carveouts across 6 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (CARVE_OUT_EXTERNAL_USE_SOFTWARE_ASC985_20, CARVE_OUT_RD_SOFTWARE_ASC730, ROUTE_CRYPTO_ASSET_350_60, ROUTE_GENERAL_INTANGIBLE_350_30) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable subtopic routing and carveouts outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cf6750c712e87e18d8c6bd9bc97d63f3add200ae8c97d9d40997dcf8dac67d83"
+    },
+    "ASC350-G002": {
+      "display_label": "Trigger Qualitative Gate",
+      "predicate_label": "trigger and qualitative",
+      "what_it_is": "Deterministic rule gate evaluating trigger and qualitative across 3 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (NO_TESTING_TRIGGER_THIS_PERIOD, PROCEED_TO_QUANTITATIVE_IMPAIRMENT_TEST, STEP0_QUALITATIVE_PASSED_NO_QUANT_TEST) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable trigger and qualitative outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-G003": {
+      "display_label": "Quantitative Impairment Gate",
+      "predicate_label": "quantitative impairment",
+      "what_it_is": "Deterministic rule gate evaluating quantitative impairment across 4 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (IMPAIRMENT_REVERSAL_PROHIBITED_VIOLATION, NO_GOODWILL_IMPAIRMENT, RECOGNIZE_GOODWILL_IMPAIRMENT_CAPPED_AT_BALANCE, RECOGNIZE_GOODWILL_IMPAIRMENT_LOSS) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable quantitative impairment outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-G004": {
+      "display_label": "Useful Life Amortization Gate",
+      "predicate_label": "useful life and amortization",
+      "what_it_is": "Deterministic rule gate evaluating useful life and amortization across 3 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (FINITE_LIVED_AMORTIZE_PATTERN, FINITE_LIVED_AMORTIZE_STRAIGHT_LINE, INDEFINITE_LIVED_NO_AMORTIZATION) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable useful life and amortization outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-G005": {
+      "display_label": "Indefinite Impairment Reclass Gate",
+      "predicate_label": "indefinite impairment and reclass",
+      "what_it_is": "Deterministic rule gate evaluating indefinite impairment and reclass across 5 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (FINITE_INTANGIBLE_HANDOFF_ASC360, IMPAIRMENT_LOSS_NO_REVERSAL, IMPAIRMENT_REVERSAL_PROHIBITED_VIOLATION, NO_IMPAIRMENT_IDENTIFIED) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable indefinite impairment and reclass outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-G006": {
+      "display_label": "Cloud Hosting Scoping Gate",
+      "predicate_label": "cloud hosting scoping",
+      "what_it_is": "Deterministic rule gate evaluating cloud hosting scoping across 4 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (CCA_HOSTING_SERVICE_DEFER_IMPLEMENTATION_350_40, CCA_HOSTING_SERVICE_EXPENSE_AS_INCURRED, CCA_SOFTWARE_LICENSE_350_40, NOT_A_CLOUD_COMPUTING_ARRANGEMENT) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable cloud hosting scoping outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-G007": {
+      "display_label": "Capitalization Start Gate Gate",
+      "predicate_label": "capitalization start gate",
+      "what_it_is": "Deterministic rule gate evaluating capitalization start gate across 9 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (ASU2025_06_CAPITALIZE_SOFTWARE_350_40, ASU2025_06_CAPITALIZE_WEBSITE_ABSORBED_350_40, ASU2025_06_EXPENSE_COMMITMENT_OR_PROBABILITY_UNMET, EXPENSE_BLOCKED_NOVEL_FUNCTIONALITY_UNCERTAINTY) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable capitalization start gate outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-G008": {
+      "display_label": "Cost Eligibility Upgrades Cessation Gate",
+      "predicate_label": "cost eligibility upgrades cessation",
+      "what_it_is": "Deterministic rule gate evaluating cost eligibility upgrades cessation across 6 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (CAPITALIZE_ELIGIBLE_DEV_COSTS_EXPENSE_INELIGIBLE, CAPITALIZE_POST_GO_LIVE_FUNCTIONALITY_UPGRADE, CEASE_CAPITALIZATION_READY_FOR_USE, EXPENSE_INELIGIBLE_COSTS_ONLY) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable cost eligibility upgrades cessation outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-G009": {
+      "display_label": "Scope Six Criteria Fair Value",
+      "predicate_label": "scope six criteria fair value",
+      "what_it_is": "Deterministic rule gate evaluating scope six criteria fair value across 2 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (FALLBACK_ASC350_30_COST_LESS_IMPAIRMENT, IN_SCOPE_ASC350_60_MANDATORY_FVNI) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable scope six criteria fair value outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6d8e50186fc7d5339d6e47ab4ca74e4b70ad6509b077d98c00f853cc831429e4"
+    },
+    "ASC350-G010": {
+      "display_label": "Non Public Entity Goodwill Alternatives",
+      "predicate_label": "non public entity goodwill alternatives",
+      "what_it_is": "Deterministic rule gate evaluating non public entity goodwill alternatives across 5 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (NON_PBE_PCC_GOODWILL_ALTERNATIVES_APPLIED, NON_PBE_STANDARD_GOODWILL_MODEL, PBE_NOT_ELIGIBLE, PBE_PCC_GOODWILL_INELIGIBLE_VIOLATION) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable non public entity goodwill alternatives outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "bb6aa71f8f3048851ad29a73bc73b18facac57e853360c15c05395af06a9d2aa"
+    },
+    "ASC350-H001": {
+      "display_label": "Goodwill Business Combination Private Company",
+      "predicate_label": "verified judgment for goodwill to business combination private company and goodwill origin",
+      "what_it_is": "Scoped judgment handoff slot emitted when the non public entity goodwill alternatives gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific goodwill to business combination private company and goodwill origin ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "bb6aa71f8f3048851ad29a73bc73b18facac57e853360c15c05395af06a9d2aa"
+    },
+    "ASC350-H002": {
+      "display_label": "Goodwill Capitalized Finite Stalled Software",
+      "predicate_label": "verified judgment for goodwill to capitalized finite and stalled software",
+      "what_it_is": "Scoped judgment handoff slot emitted when the indefinite impairment and reclass gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific goodwill to capitalized finite and stalled software ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-H003": {
+      "display_label": "Goodwill External Software External Software",
+      "predicate_label": "verified judgment for goodwill to external software external software",
+      "what_it_is": "Scoped judgment handoff slot emitted when the subtopic routing and carveouts gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific goodwill to external software external software ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cf6750c712e87e18d8c6bd9bc97d63f3add200ae8c97d9d40997dcf8dac67d83"
+    },
+    "ASC350-H004": {
+      "display_label": "Goodwill Research Research Software Handoff",
+      "predicate_label": "verified judgment for goodwill to research research software",
+      "what_it_is": "Scoped judgment handoff slot emitted when the subtopic routing and carveouts gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific goodwill to research research software ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cf6750c712e87e18d8c6bd9bc97d63f3add200ae8c97d9d40997dcf8dac67d83"
+    },
+    "ASC350-H005": {
+      "display_label": "Goodwill Income Tax Tax Basis",
+      "predicate_label": "verified judgment for goodwill to income tax tax basis stubs",
+      "what_it_is": "Scoped judgment handoff slot emitted when the quantitative impairment gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific goodwill to income tax tax basis stubs ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-L0001": {
+      "display_label": "Crypto Asset Fungible",
+      "predicate_label": "crypto asset is fungible",
+      "what_it_is": "Objective verifiable input attribute recording crypto asset is fungible sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the scope six criteria fair value gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate crypto asset is fungible values with clear evidence grounding so the scope six criteria fair value gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6d8e50186fc7d5339d6e47ab4ca74e4b70ad6509b077d98c00f853cc831429e4"
+    },
+    "ASC350-L0002": {
+      "display_label": "Crypto Confers No Enforceable Rights",
+      "predicate_label": "crypto confers no enforceable rights to underlying assets",
+      "what_it_is": "Objective verifiable input attribute recording crypto confers no enforceable rights to underlying assets sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the scope six criteria fair value gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate crypto confers no enforceable rights to underlying assets values with clear evidence grounding so the scope six criteria fair value gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6d8e50186fc7d5339d6e47ab4ca74e4b70ad6509b077d98c00f853cc831429e4"
+    },
+    "ASC350-L0003": {
+      "display_label": "Crypto Fair Value Changes Tracked",
+      "predicate_label": "crypto fair value changes tracked separately in net income",
+      "what_it_is": "Objective verifiable input attribute recording crypto fair value changes tracked separately in net income sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the scope six criteria fair value gate and downstream decimal calculations.",
+      "goal": "Capture accurate crypto fair value changes tracked separately in net income values with clear evidence grounding so the scope six criteria fair value gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6d8e50186fc7d5339d6e47ab4ca74e4b70ad6509b077d98c00f853cc831429e4"
+    },
+    "ASC350-L0004": {
+      "display_label": "Crypto Meets Intangible Asset Definition",
+      "predicate_label": "crypto meets intangible asset definition",
+      "what_it_is": "Objective verifiable input attribute recording crypto meets intangible asset definition sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the scope six criteria fair value gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate crypto meets intangible asset definition values with clear evidence grounding so the scope six criteria fair value gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6d8e50186fc7d5339d6e47ab4ca74e4b70ad6509b077d98c00f853cc831429e4"
+    },
+    "ASC350-L0005": {
+      "display_label": "Crypto Not Created Issued Entity",
+      "predicate_label": "crypto not created or issued by entity or related party",
+      "what_it_is": "Objective verifiable input attribute recording crypto not created or issued by entity or related party sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the scope six criteria fair value gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate crypto not created or issued by entity or related party values with clear evidence grounding so the scope six criteria fair value gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6d8e50186fc7d5339d6e47ab4ca74e4b70ad6509b077d98c00f853cc831429e4"
+    },
+    "ASC350-L0006": {
+      "display_label": "Crypto Resides Distributed Ledger Blockchain",
+      "predicate_label": "crypto resides on distributed ledger or blockchain",
+      "what_it_is": "Objective verifiable input attribute recording crypto resides on distributed ledger or blockchain sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the scope six criteria fair value gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate crypto resides on distributed ledger or blockchain values with clear evidence grounding so the scope six criteria fair value gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6d8e50186fc7d5339d6e47ab4ca74e4b70ad6509b077d98c00f853cc831429e4"
+    },
+    "ASC350-L0007": {
+      "display_label": "Crypto Secured Through Cryptography",
+      "predicate_label": "crypto secured through cryptography",
+      "what_it_is": "Objective verifiable input attribute recording crypto secured through cryptography sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the scope six criteria fair value gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate crypto secured through cryptography values with clear evidence grounding so the scope six criteria fair value gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "6d8e50186fc7d5339d6e47ab4ca74e4b70ad6509b077d98c00f853cc831429e4"
+    },
+    "ASC350-L0008": {
+      "display_label": "Active Market Residual Value Exists",
+      "predicate_label": "active market for residual value exists",
+      "what_it_is": "Structured assessment input attribute recording active market for residual value exists sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the useful life and amortization gate and downstream decimal calculations.",
+      "goal": "Capture accurate active market for residual value exists values with clear evidence grounding so the useful life and amortization gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-L0009": {
+      "display_label": "Consumption Pattern Reliably Determinable",
+      "predicate_label": "consumption pattern reliably determinable",
+      "what_it_is": "Structured assessment input attribute recording consumption pattern reliably determinable sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the useful life and amortization gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate consumption pattern reliably determinable values with clear evidence grounding so the useful life and amortization gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-L0010": {
+      "display_label": "Finite Intangible Triggers Recoverability Indicator",
+      "predicate_label": "finite intangible triggers recoverability indicator",
+      "what_it_is": "Structured assessment input attribute recording finite intangible triggers recoverability indicator sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the useful life and amortization gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate finite intangible triggers recoverability indicator values with clear evidence grounding so the useful life and amortization gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-L0011": {
+      "display_label": "Indefinite Intangible Annual Interim Test",
+      "predicate_label": "indefinite intangible annual or interim test triggered",
+      "what_it_is": "Objective verifiable input attribute recording indefinite intangible annual or interim test triggered sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the indefinite impairment and reclass gate and downstream decimal calculations.",
+      "goal": "Capture accurate indefinite intangible annual or interim test triggered values with clear evidence grounding so the indefinite impairment and reclass gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-L0012": {
+      "display_label": "Indefinite Intangible Carrying Exceeds Fair",
+      "predicate_label": "indefinite intangible carrying exceeds fair value",
+      "what_it_is": "Objective verifiable input attribute recording indefinite intangible carrying exceeds fair value sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the indefinite impairment and reclass gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate indefinite intangible carrying exceeds fair value values with clear evidence grounding so the indefinite impairment and reclass gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-L0013": {
+      "display_label": "Indefinite Intangible Reclassified Finite Lived",
+      "predicate_label": "indefinite intangible reclassified to finite lived",
+      "what_it_is": "Objective verifiable input attribute recording indefinite intangible reclassified to finite lived sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the indefinite impairment and reclass gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate indefinite intangible reclassified to finite lived values with clear evidence grounding so the indefinite impairment and reclass gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-L0014": {
+      "display_label": "Indefinite Intangible Reversal Requested",
+      "predicate_label": "indefinite intangible reversal requested",
+      "what_it_is": "Objective verifiable input attribute recording indefinite intangible reversal requested sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the indefinite impairment and reclass gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate indefinite intangible reversal requested values with clear evidence grounding so the indefinite impairment and reclass gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-L0015": {
+      "display_label": "Indefinite Intangible Qualitative Probable Impaired",
+      "predicate_label": "indefinite intangible qualitative probable impaired",
+      "what_it_is": "Structured assessment input attribute recording indefinite intangible qualitative probable impaired sourced from credit and legal records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the indefinite impairment and reclass gate and downstream decimal calculations.",
+      "goal": "Capture accurate indefinite intangible qualitative probable impaired values with clear evidence grounding so the indefinite impairment and reclass gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-L0016": {
+      "display_label": "No Foreseeable Limit Cash Flow",
+      "predicate_label": "no foreseeable limit on cash flow generation",
+      "what_it_is": "Structured assessment input attribute recording no foreseeable limit on cash flow generation sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the useful life and amortization gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate no foreseeable limit on cash flow generation values with clear evidence grounding so the useful life and amortization gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-L0017": {
+      "display_label": "Renewable Extendable Without Substantial Cost",
+      "predicate_label": "renewable or extendable without substantial cost or modification",
+      "what_it_is": "Structured assessment input attribute recording renewable or extendable without substantial cost or modification sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the useful life and amortization gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate renewable or extendable without substantial cost or modification values with clear evidence grounding so the useful life and amortization gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-L0018": {
+      "display_label": "Third Party Commitment Purchase End",
+      "predicate_label": "third party commitment to purchase at end of life",
+      "what_it_is": "Objective verifiable input attribute recording third party commitment to purchase at end of life sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the useful life and amortization gate and downstream decimal calculations.",
+      "goal": "Capture accurate third party commitment to purchase at end of life values with clear evidence grounding so the useful life and amortization gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "c878b757e38154f02f13830912135ff954c8a53eceb2a694013786cf1a23059c"
+    },
+    "ASC350-L0019": {
+      "display_label": "Annual Goodwill Testing Date Reached",
+      "predicate_label": "annual goodwill testing date reached",
+      "what_it_is": "Objective verifiable input attribute recording annual goodwill testing date reached sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the trigger and qualitative gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate annual goodwill testing date reached values with clear evidence grounding so the trigger and qualitative gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-L0020": {
+      "display_label": "Elects Qualitative Qualitative Assessment",
+      "predicate_label": "elects qualitative qualitative assessment",
+      "what_it_is": "Objective verifiable input attribute recording elects qualitative qualitative assessment sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the trigger and qualitative gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects qualitative qualitative assessment values with clear evidence grounding so the trigger and qualitative gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-L0021": {
+      "display_label": "Impairment Excess Exceeds Reporting Unit",
+      "predicate_label": "impairment excess exceeds reporting unit goodwill balance",
+      "what_it_is": "Objective verifiable input attribute recording impairment excess exceeds reporting unit goodwill balance sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the quantitative impairment gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate impairment excess exceeds reporting unit goodwill balance values with clear evidence grounding so the quantitative impairment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-L0022": {
+      "display_label": "Interim Goodwill Triggering Event Occurred",
+      "predicate_label": "interim goodwill triggering event occurred",
+      "what_it_is": "Structured assessment input attribute recording interim goodwill triggering event occurred sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the trigger and qualitative gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate interim goodwill triggering event occurred values with clear evidence grounding so the trigger and qualitative gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-L0023": {
+      "display_label": "Partial Reporting Unit Disposal Occurred",
+      "predicate_label": "partial reporting unit disposal occurred",
+      "what_it_is": "Objective verifiable input attribute recording partial reporting unit disposal occurred sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the quantitative impairment gate and downstream decimal calculations.",
+      "goal": "Capture accurate partial reporting unit disposal occurred values with clear evidence grounding so the quantitative impairment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-L0024": {
+      "display_label": "Prior Goodwill Impairment Reversal Requested",
+      "predicate_label": "prior goodwill impairment reversal requested",
+      "what_it_is": "Objective verifiable input attribute recording prior goodwill impairment reversal requested sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the quantitative impairment gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate prior goodwill impairment reversal requested values with clear evidence grounding so the quantitative impairment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-L0025": {
+      "display_label": "Reporting Unit Carrying Amount Exceeds",
+      "predicate_label": "reporting unit carrying amount exceeds fair value",
+      "what_it_is": "Objective verifiable input attribute recording reporting unit carrying amount exceeds fair value sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the quantitative impairment gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate reporting unit carrying amount exceeds fair value values with clear evidence grounding so the quantitative impairment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-L0026": {
+      "display_label": "Reporting Unit Zero Negative Carrying",
+      "predicate_label": "reporting unit has zero or negative carrying amount",
+      "what_it_is": "Objective verifiable input attribute recording reporting unit has zero or negative carrying amount sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the quantitative impairment gate and downstream decimal calculations.",
+      "goal": "Capture accurate reporting unit has zero or negative carrying amount values with clear evidence grounding so the quantitative impairment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-L0027": {
+      "display_label": "Reporting Unit Identified Operating Segment",
+      "predicate_label": "reporting unit identified at operating segment or below",
+      "what_it_is": "Objective verifiable input attribute recording reporting unit identified at operating segment or below sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the trigger and qualitative gate and downstream decimal calculations.",
+      "goal": "Capture accurate reporting unit identified at operating segment or below values with clear evidence grounding so the trigger and qualitative gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-L0028": {
+      "display_label": "Qualitative More Likely Than Not",
+      "predicate_label": "qualitative more likely than not impaired",
+      "what_it_is": "Structured assessment input attribute recording qualitative more likely than not impaired sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the trigger and qualitative gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate qualitative more likely than not impaired values with clear evidence grounding so the trigger and qualitative gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-L0029": {
+      "display_label": "Assessment Date Date",
+      "predicate_label": "assessment date date",
+      "what_it_is": "Objective verifiable input attribute recording assessment date date sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the subtopic routing and carveouts gate and downstream decimal calculations.",
+      "goal": "Capture accurate assessment date date values with clear evidence grounding so the subtopic routing and carveouts gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cf6750c712e87e18d8c6bd9bc97d63f3add200ae8c97d9d40997dcf8dac67d83"
+    },
+    "ASC350-L0030": {
+      "display_label": "Asset Case Identifier",
+      "predicate_label": "asset case identifier",
+      "what_it_is": "Objective verifiable input attribute recording asset case identifier sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the subtopic routing and carveouts gate and downstream decimal calculations.",
+      "goal": "Capture accurate asset case identifier values with clear evidence grounding so the subtopic routing and carveouts gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cf6750c712e87e18d8c6bd9bc97d63f3add200ae8c97d9d40997dcf8dac67d83"
+    },
+    "ASC350-L0031": {
+      "display_label": "Asset Subtopic Candidate",
+      "predicate_label": "asset subtopic candidate",
+      "what_it_is": "Objective verifiable input attribute recording asset subtopic candidate sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the subtopic routing and carveouts gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate asset subtopic candidate values with clear evidence grounding so the subtopic routing and carveouts gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cf6750c712e87e18d8c6bd9bc97d63f3add200ae8c97d9d40997dcf8dac67d83"
+    },
+    "ASC350-L0032": {
+      "display_label": "Intangible Book Tax Basis Difference",
+      "predicate_label": "has intangible book tax basis difference",
+      "what_it_is": "Objective verifiable input attribute recording has intangible book tax basis difference sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the quantitative impairment gate and downstream decimal calculations.",
+      "goal": "Capture accurate has intangible book tax basis difference values with clear evidence grounding so the quantitative impairment gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "867a136b1fe07fb7cea0e153206e04f0e31a95de0d914ce1d4013264141c6097"
+    },
+    "ASC350-L0033": {
+      "display_label": "Originated Business Combination Business Combination",
+      "predicate_label": "originated from business combination business combination",
+      "what_it_is": "Objective verifiable input attribute recording originated from business combination business combination sourced from credit and legal records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the non public entity goodwill alternatives gate and downstream decimal calculations.",
+      "goal": "Capture accurate originated from business combination business combination values with clear evidence grounding so the non public entity goodwill alternatives gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "bb6aa71f8f3048851ad29a73bc73b18facac57e853360c15c05395af06a9d2aa"
+    },
+    "ASC350-L0034": {
+      "display_label": "Policy Effective Updated Updated Software",
+      "predicate_label": "policy effective updated updated software",
+      "what_it_is": "Objective verifiable input attribute recording policy effective updated updated software sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the capitalization start gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate policy effective updated updated software values with clear evidence grounding so the capitalization start gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0035": {
+      "display_label": "Cloud Hosting Feasible Run Own",
+      "predicate_label": "cloud hosting feasible to run on own or third party hardware",
+      "what_it_is": "Structured assessment input attribute recording cloud hosting feasible to run on own or third party hardware sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the cloud hosting scoping gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate cloud hosting feasible to run on own or third party hardware values with clear evidence grounding so the cloud hosting scoping gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0036": {
+      "display_label": "Cloud Hosting Incurs Implementation Costs",
+      "predicate_label": "cloud hosting incurs implementation costs",
+      "what_it_is": "Objective verifiable input attribute recording cloud hosting incurs implementation costs sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the cloud hosting scoping gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate cloud hosting incurs implementation costs values with clear evidence grounding so the cloud hosting scoping gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0037": {
+      "display_label": "Cloud Hosting Right Take Possession",
+      "predicate_label": "cloud hosting right to take possession without significant penalty",
+      "what_it_is": "Objective verifiable input attribute recording cloud hosting right to take possession without significant penalty sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the cloud hosting scoping gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate cloud hosting right to take possession without significant penalty values with clear evidence grounding so the cloud hosting scoping gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0038": {
+      "display_label": "Novel Unproven Functionality Unresolved",
+      "predicate_label": "has novel or unproven functionality unresolved",
+      "what_it_is": "Structured assessment input attribute recording has novel or unproven functionality unresolved sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the capitalization start gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has novel or unproven functionality unresolved values with clear evidence grounding so the capitalization start gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0039": {
+      "display_label": "Incurs Automated Data Conversion Software",
+      "predicate_label": "incurs automated data conversion software costs",
+      "what_it_is": "Objective verifiable input attribute recording incurs automated data conversion software costs sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the cost eligibility upgrades cessation gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate incurs automated data conversion software costs values with clear evidence grounding so the cost eligibility upgrades cessation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0040": {
+      "display_label": "Incurs Direct Coding Configuration Testing",
+      "predicate_label": "incurs direct coding configuration or testing costs",
+      "what_it_is": "Objective verifiable input attribute recording incurs direct coding configuration or testing costs sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the cost eligibility upgrades cessation gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate incurs direct coding configuration or testing costs values with clear evidence grounding so the cost eligibility upgrades cessation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0041": {
+      "display_label": "Incurs External Third Party Vendor",
+      "predicate_label": "incurs external third party vendor development fees",
+      "what_it_is": "Objective verifiable input attribute recording incurs external third party vendor development fees sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the cost eligibility upgrades cessation gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate incurs external third party vendor development fees values with clear evidence grounding so the cost eligibility upgrades cessation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0042": {
+      "display_label": "Incurs Training Manual Conversion Overhead",
+      "predicate_label": "incurs training manual conversion overhead or maintenance costs",
+      "what_it_is": "Objective verifiable input attribute recording incurs training manual conversion overhead or maintenance costs sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the cost eligibility upgrades cessation gate and downstream decimal calculations.",
+      "goal": "Capture accurate incurs training manual conversion overhead or maintenance costs values with clear evidence grounding so the cost eligibility upgrades cessation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0043": {
+      "display_label": "Website Development Initiative",
+      "predicate_label": "is website development initiative",
+      "what_it_is": "Objective verifiable input attribute recording is website development initiative sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the capitalization start gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate is website development initiative values with clear evidence grounding so the capitalization start gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0044": {
+      "display_label": "Legacy Software Project Stage",
+      "predicate_label": "legacy software project stage",
+      "what_it_is": "Objective verifiable input attribute recording legacy software project stage sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the capitalization start gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate legacy software project stage values with clear evidence grounding so the capitalization start gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0045": {
+      "display_label": "Management Authorized Committed Funding",
+      "predicate_label": "management authorized and committed to funding",
+      "what_it_is": "Objective verifiable input attribute recording management authorized and committed to funding sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the capitalization start gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate management authorized and committed to funding values with clear evidence grounding so the capitalization start gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0046": {
+      "display_label": "Revised Go Live Upgrade Adds",
+      "predicate_label": "revised go live upgrade adds additional functionality",
+      "what_it_is": "Structured assessment input attribute recording revised go live upgrade adds additional functionality sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the cost eligibility upgrades cessation gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate revised go live upgrade adds additional functionality values with clear evidence grounding so the cost eligibility upgrades cessation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0047": {
+      "display_label": "Probable Completion Ceased Mid Project",
+      "predicate_label": "probable completion ceased mid project",
+      "what_it_is": "Objective verifiable input attribute recording probable completion ceased mid project sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the cost eligibility upgrades cessation gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate probable completion ceased mid project values with clear evidence grounding so the cost eligibility upgrades cessation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0048": {
+      "display_label": "Probable Project Completed Intended Use",
+      "predicate_label": "probable project completed for intended use",
+      "what_it_is": "Structured assessment input attribute recording probable project completed for intended use sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the capitalization start gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate probable project completed for intended use values with clear evidence grounding so the capitalization start gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0049": {
+      "display_label": "Significant Performance Requirements Unidentified Revising",
+      "predicate_label": "significant performance requirements unidentified or revising",
+      "what_it_is": "Structured assessment input attribute recording significant performance requirements unidentified or revising sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the capitalization start gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate significant performance requirements unidentified or revising values with clear evidence grounding so the capitalization start gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0050": {
+      "display_label": "Software Marketed Externally After Internal",
+      "predicate_label": "software marketed externally after internal use commenced",
+      "what_it_is": "Objective verifiable input attribute recording software marketed externally after internal use commenced sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the cost eligibility upgrades cessation gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate software marketed externally after internal use commenced values with clear evidence grounding so the cost eligibility upgrades cessation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0051": {
+      "display_label": "Software Substantially Complete Ready Use",
+      "predicate_label": "software substantially complete and ready for use",
+      "what_it_is": "Objective verifiable input attribute recording software substantially complete and ready for use sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the cost eligibility upgrades cessation gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate software substantially complete and ready for use values with clear evidence grounding so the cost eligibility upgrades cessation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "967b894a537f7c0362aa5807593f63dd26db0427ae0076897f04168c00033b0a"
+    },
+    "ASC350-L0052": {
+      "display_label": "Elects Updated Period Election Period",
+      "predicate_label": "elects updated period election period end trigger evaluation",
+      "what_it_is": "Objective verifiable input attribute recording elects updated period election period end trigger evaluation sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity goodwill alternatives gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects updated period election period end trigger evaluation values with clear evidence grounding so the non public entity goodwill alternatives gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "bb6aa71f8f3048851ad29a73bc73b18facac57e853360c15c05395af06a9d2aa"
+    },
+    "ASC350-L0053": {
+      "display_label": "Elects Private Company Entity Level",
+      "predicate_label": "elects private company entity level impairment testing",
+      "what_it_is": "Objective verifiable input attribute recording elects private company entity level impairment testing sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity goodwill alternatives gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects private company entity level impairment testing values with clear evidence grounding so the non public entity goodwill alternatives gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "bb6aa71f8f3048851ad29a73bc73b18facac57e853360c15c05395af06a9d2aa"
+    },
+    "ASC350-L0054": {
+      "display_label": "Elects Private Company Goodwill Straight",
+      "predicate_label": "elects private company goodwill straight line amortization ten year",
+      "what_it_is": "Objective verifiable input attribute recording elects private company goodwill straight line amortization ten year sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity goodwill alternatives gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects private company goodwill straight line amortization ten year values with clear evidence grounding so the non public entity goodwill alternatives gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "bb6aa71f8f3048851ad29a73bc73b18facac57e853360c15c05395af06a9d2aa"
+    },
+    "ASC350-L0055": {
+      "display_label": "Elects Private Company Triggering Event",
+      "predicate_label": "elects private company triggering event only testing",
+      "what_it_is": "Objective verifiable input attribute recording elects private company triggering event only testing sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity goodwill alternatives gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects private company triggering event only testing values with clear evidence grounding so the non public entity goodwill alternatives gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "bb6aa71f8f3048851ad29a73bc73b18facac57e853360c15c05395af06a9d2aa"
+    },
+    "ASC350-L0056": {
+      "display_label": "Paired Business Combination Private Company",
+      "predicate_label": "paired with business combination private company intangible alternative",
+      "what_it_is": "Objective verifiable input attribute recording paired with business combination private company intangible alternative sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity goodwill alternatives gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate paired with business combination private company intangible alternative values with clear evidence grounding so the non public entity goodwill alternatives gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "bb6aa71f8f3048851ad29a73bc73b18facac57e853360c15c05395af06a9d2aa"
+    },
+    "ASC350-L0057": {
+      "display_label": "Private Company Amortization Period Ten",
+      "predicate_label": "private company amortization period ten years or less",
+      "what_it_is": "Objective verifiable input attribute recording private company amortization period ten years or less sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity goodwill alternatives gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate private company amortization period ten years or less values with clear evidence grounding so the non public entity goodwill alternatives gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "bb6aa71f8f3048851ad29a73bc73b18facac57e853360c15c05395af06a9d2aa"
+    },
+    "ASC350-L0058": {
+      "display_label": "Substantive Plan Market Software Externally",
+      "predicate_label": "has substantive plan to market software externally",
+      "what_it_is": "Structured assessment input attribute recording has substantive plan to market software externally sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the subtopic routing and carveouts gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has substantive plan to market software externally values with clear evidence grounding so the subtopic routing and carveouts gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cf6750c712e87e18d8c6bd9bc97d63f3add200ae8c97d9d40997dcf8dac67d83"
+    },
+    "ASC350-L0059": {
+      "display_label": "Acquired Recognized Goodwill",
+      "predicate_label": "is acquired or recognized goodwill",
+      "what_it_is": "Objective verifiable input attribute recording is acquired or recognized goodwill sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the subtopic routing and carveouts gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate is acquired or recognized goodwill values with clear evidence grounding so the subtopic routing and carveouts gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cf6750c712e87e18d8c6bd9bc97d63f3add200ae8c97d9d40997dcf8dac67d83"
+    },
+    "ASC350-L0060": {
+      "display_label": "Cloud Computing Hosting Arrangement",
+      "predicate_label": "is cloud computing hosting arrangement",
+      "what_it_is": "Objective verifiable input attribute recording is cloud computing hosting arrangement sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the subtopic routing and carveouts gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate is cloud computing hosting arrangement values with clear evidence grounding so the subtopic routing and carveouts gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cf6750c712e87e18d8c6bd9bc97d63f3add200ae8c97d9d40997dcf8dac67d83"
+    },
+    "ASC350-L0061": {
+      "display_label": "Software Research Pilot Lacks Alternative",
+      "predicate_label": "software is research pilot or lacks alternative future use",
+      "what_it_is": "Structured assessment input attribute recording software is research pilot or lacks alternative future use sourced from engineering and operations records.",
+      "why_it_matters": "Directly evaluated by the subtopic routing and carveouts gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate software is research pilot or lacks alternative future use values with clear evidence grounding so the subtopic routing and carveouts gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "cf6750c712e87e18d8c6bd9bc97d63f3add200ae8c97d9d40997dcf8dac67d83"
+    }
+  }
+}
