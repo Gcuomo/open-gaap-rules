@@ -1,0 +1,763 @@
+{
+  "schema_version": "1.0.0",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "namespace": "ASC810",
+  "nodes": {
+    "ASC810-R001": {
+      "display_label": "Consolidation Rules Engine",
+      "predicate_label": null,
+      "what_it_is": "Top-level deterministic rules engine orchestrating consolidation scope, variable interest qualification, primary beneficiary tests, voting interest control, ownership changes, and private-company common-control elections.",
+      "why_it_matters": "Separates legal and accounting consolidation decisions from exogenous expected-loss probability modeling and elimination schedules while preserving strict cross-topic isolation.",
+      "goal": "Deliver reproducible consolidation, deconsolidation, and initial-measurement routing conclusions with complete audit traces.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "f04c615031bae79d3144e842baf613f2ac272e6c15876568c3d9f9ac8bfd15a0"
+    },
+    "ASC810-B001": {
+      "display_label": "Scope and Subsection Exceptions",
+      "predicate_label": null,
+      "what_it_is": "Decision branch screening general consolidation carve-outs and variable interest subsection exceptions including business scope, nonprofit, grandfathering, and common-control elections.",
+      "why_it_matters": "Short-circuits excluded entities and routes qualifying variable interest exceptions directly to the voting interest model.",
+      "goal": "Route each legal entity cleanly to scope exclusion, variable interest evaluation, or voting interest evaluation.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-B002": {
+      "display_label": "Variable Interest Qualification Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch testing variable interest holdings, decision-maker fee exemptions, equity sufficiency, limited partnership kick-out rights, and anti-abuse voting tests.",
+      "why_it_matters": "Determines whether the investee is evaluated under the variable interest model or the voting interest model and exits when no variable interest exists.",
+      "goal": "Classify the reporting entity's interest and determine whether the legal entity qualifies as a variable interest entity.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-B003": {
+      "display_label": "Primary Beneficiary Determination Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch applying the dual-prong unilateral power and economics test, shared-power deadlock blocks, common-control related-party tiebreakers, and silo consolidation.",
+      "why_it_matters": "Prevents consolidation when power is shared by mutual consent while resolving common-control group tiebreakers and isolated asset silos.",
+      "goal": "Identify whether the reporting entity must consolidate the variable interest entity or silo.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8bfbf28eb28a183967b2139df26fca9a4db8bcc3d82c9c0461aa8675aab6e38e"
+    },
+    "ASC810-B004": {
+      "display_label": "Voting Interest Control Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch evaluating corporate majority voting ownership, substantive noncontrolling participating rights, and limited partnership single-partner kick-out control.",
+      "why_it_matters": "Distinguishes substantive participating rights that overcome majority voting power from protective rights and routes unconsolidated investments to downstream hooks.",
+      "goal": "Determine voting interest control and emit equity-method or fair-value investment hooks when unconsolidated.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8cbb997eb84187ed2280b6be5e7dcf0ab4b8dc65641380e8c4433adc4a2b30d1"
+    },
+    "ASC810-B005": {
+      "display_label": "Initial Consolidation and Deconsolidation",
+      "predicate_label": null,
+      "what_it_is": "Decision branch handling initial variable interest consolidation basis, parent ownership changes retaining control, and deconsolidation gain or transfer carve-outs.",
+      "why_it_matters": "Routes initial business consolidations to acquisition accounting, enforces paid-in-capital treatment for retained-control ownership shifts, and separates customer or nonfinancial asset transfers on loss of control.",
+      "goal": "Assign exact initial consolidation, equity-transaction, or deconsolidation treatment with cross-topic handoffs.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-B006": {
+      "display_label": "Private Company Common-Control Branch",
+      "predicate_label": null,
+      "what_it_is": "Decision branch gating the private-company common-control variable interest accounting alternative on nonpublic status and all four eligibility prerequisites.",
+      "why_it_matters": "Blocks public entities, nonprofits, and benefit plans while permitting qualifying nonpublic entities to bypass variable interest analysis cleanly.",
+      "goal": "Validate private-company common-control alternative eligibility deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "826601f7f068bfecc14ae1494e5331e5b234ee7bc3bb62383e0e22fcedd001b5"
+    },
+    "ASC810-G001": {
+      "display_label": "General Scope Exceptions Gate",
+      "predicate_label": "general scope exceptions",
+      "what_it_is": "Deterministic rule gate evaluating general scope exceptions across 6 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (IN_SCOPE_EVALUATE_VIE_EXCEPTIONS, OUT_OF_SCOPE_NOT_A_LEGAL_ENTITY, SCOPE_EXCEPTION_EMPLOYEE_BENEFIT_PLAN, SCOPE_EXCEPTION_GOVERNMENTAL_ENTITY) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable general scope exceptions outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-G002": {
+      "display_label": "Variable Interest Subsection Exceptions Gate",
+      "predicate_label": "variable interest subsection exceptions",
+      "what_it_is": "Deterministic rule gate evaluating variable interest subsection exceptions across 5 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (DELEGATE_NON_PBE_COMMON_CONTROL_G010, PROCEED_TO_VIE_ANALYSIS, VIE_EXCEPTION_BUSINESS_SCOPE_ROUTE_VOE, VIE_EXCEPTION_NFP_ROUTE_VOE) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable variable interest subsection exceptions outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-G003": {
+      "display_label": "Variable Interest Fee Gate Gate",
+      "predicate_label": "variable interest and fee gate",
+      "what_it_is": "Deterministic rule gate evaluating variable interest and fee gate across 3 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (DECISION_MAKER_FEE_EXEMPT_NO_VARIABLE_INTEREST, HOLDS_VARIABLE_INTEREST_EVALUATE_VIE, NO_CONSOLIDATION_NO_VARIABLE_INTEREST) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable variable interest and fee gate outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-G004": {
+      "display_label": "Variable Interest Characteristics Gate",
+      "predicate_label": "variable interest characteristics",
+      "what_it_is": "Deterministic rule gate evaluating variable interest characteristics across 5 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (VIE_ANTI_ABUSE_DISPROPORTIONATE_VOTING, VIE_EQUITY_GROUP_LACKS_CONTROL_CHARACTERISTICS, VIE_INSUFFICIENT_EQUITY_AT_RISK, VIE_LP_LACKS_KICKOUT_OR_PARTICIPATING_RIGHTS) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable variable interest characteristics outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-G005": {
+      "display_label": "Dual Prong Power Economics Gate",
+      "predicate_label": "dual prong power and economics",
+      "what_it_is": "Deterministic rule gate evaluating dual prong power and economics across 3 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (NO_PRIMARY_BENEFICIARY_SHARED_POWER_DEADLOCK, NO_SINGLE_PRIMARY_BENEFICIARY_CHECK_RELATED_PARTIES, PRIMARY_BENEFICIARY_CONSOLIDATE_VIE) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable dual prong power and economics outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8bfbf28eb28a183967b2139df26fca9a4db8bcc3d82c9c0461aa8675aab6e38e"
+    },
+    "ASC810-G006": {
+      "display_label": "Related Party Tiebreaker Silo Gate",
+      "predicate_label": "related party tiebreaker and silo",
+      "what_it_is": "Deterministic rule gate evaluating related party tiebreaker and silo across 4 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (CONSOLIDATE_SILO_DEEMED_SEPARATE_ENTITY, CONSOLIDATE_VIE_COMMON_CONTROL_TIEBREAKER, CONSOLIDATE_VIE_DE_FACTO_AGENT_TIEBREAKER, NO_PRIMARY_BENEFICIARY_DO_NOT_CONSOLIDATE) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable related party tiebreaker and silo outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8bfbf28eb28a183967b2139df26fca9a4db8bcc3d82c9c0461aa8675aab6e38e"
+    },
+    "ASC810-G007": {
+      "display_label": "Voting Interest Control Gate Gate",
+      "predicate_label": "voting interest control gate",
+      "what_it_is": "Deterministic rule gate evaluating voting interest control gate across 7 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (CONSOLIDATE_VOE_CORP_MAJORITY_VOTING, CONSOLIDATE_VOE_LP_SINGLE_LP_KICKOUT, CONSOLIDATE_VOE_LP_SINGLE_LP_PARTICIPATING, DO_NOT_CONSOLIDATE) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable voting interest control gate outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8cbb997eb84187ed2280b6be5e7dcf0ab4b8dc65641380e8c4433adc4a2b30d1"
+    },
+    "ASC810-G008": {
+      "display_label": "Initial Consolidation Business Combination Gate",
+      "predicate_label": "initial consolidation and business combination",
+      "what_it_is": "Deterministic rule gate evaluating initial consolidation and business combination across 6 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (INITIAL_VIE_BUSINESS_ACQUISITION_METHOD_ASC805, INITIAL_VIE_BUSINESS_EQUITY_EXCHANGE_ASU2025_03_ASC805, INITIAL_VIE_COMMON_CONTROL_CARRYOVER_ASC805_50, INITIAL_VIE_NONBUSINESS_NO_GOODWILL_GAIN_LOSS) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable initial consolidation and business combination outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-G009": {
+      "display_label": "Ownership Changes Deconsolidation Gate",
+      "predicate_label": "ownership changes and deconsolidation",
+      "what_it_is": "Deterministic rule gate evaluating ownership changes and deconsolidation across 5 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (DECONSOLIDATE_REMEASURE_RETAINED_FV_PNL, DECONSOLIDATE_ROUTE_ASC606_CUSTOMER_CONTRACT, DECONSOLIDATE_ROUTE_ASC610_20_NONFINANCIAL_TRANSFER, EQUITY_TRANSACTION_ADJUST_APIC_NO_PNL) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable ownership changes and deconsolidation outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-G010": {
+      "display_label": "Non Public Entity Common Control",
+      "predicate_label": "non public entity common control variable interest alternative",
+      "what_it_is": "Deterministic rule gate evaluating non public entity common control variable interest alternative across 6 ordered first-match precedence branches.",
+      "why_it_matters": "Routes transaction attributes to an explicit verdict (NFP_OR_EBP_INELIGIBLE_FOR_PCC_VIE_ALTERNATIVE, NON_PBE_COMMON_CONTROL_CRITERIA_UNMET_APPLY_VIE, NON_PBE_COMMON_CONTROL_VIE_BYPASS_TO_VOE, NON_PBE_STANDARD_VIE_EVALUATION) and isolates unresolved edge cases without silent fallback.",
+      "goal": "Produce a verifiable non public entity common control variable interest alternative outcome that downstream stages and proof verifiers can trace deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "826601f7f068bfecc14ae1494e5331e5b234ee7bc3bb62383e0e22fcedd001b5"
+    },
+    "ASC810-H001": {
+      "display_label": "Consolidation Business Combination Initial Variable",
+      "predicate_label": "verified judgment for consolidation to business combination initial variable interest and acquirer",
+      "what_it_is": "Scoped judgment handoff slot emitted when the initial consolidation and business combination gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific consolidation to business combination initial variable interest and acquirer ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-H002": {
+      "display_label": "Consolidation Business Combination Asset Common",
+      "predicate_label": "verified judgment for consolidation to business combination asset common control carryover",
+      "what_it_is": "Scoped judgment handoff slot emitted when the initial consolidation and business combination gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific consolidation to business combination asset common control carryover ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-H003": {
+      "display_label": "Consolidation Revenue Deconsolidation Handoff",
+      "predicate_label": "verified judgment for consolidation to revenue or deconsolidation",
+      "what_it_is": "Scoped judgment handoff slot emitted when the ownership changes and deconsolidation gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific consolidation to revenue or deconsolidation ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-H004": {
+      "display_label": "Consolidation Equity Method Unconsolidated Investment",
+      "predicate_label": "verified judgment for consolidation to equity method or unconsolidated investment",
+      "what_it_is": "Scoped judgment handoff slot emitted when the voting interest control gate gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific consolidation to equity method or unconsolidated investment ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8cbb997eb84187ed2280b6be5e7dcf0ab4b8dc65641380e8c4433adc4a2b30d1"
+    },
+    "ASC810-H005": {
+      "display_label": "Consolidation Investment Company Scope Lease",
+      "predicate_label": "verified judgment for consolidation to investment company or scope and lease stubs",
+      "what_it_is": "Scoped judgment handoff slot emitted when the general scope exceptions gate encounters incomplete or gray-area evidence.",
+      "why_it_matters": "Enforces the verified override lock so external judgment is accepted only after all deterministic verification gates pass.",
+      "goal": "Resolve the specific consolidation to investment company or scope and lease stubs ambiguity cleanly and allow deterministic second-pass evaluation to complete.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0001": {
+      "display_label": "Deconsolidation Scope Revenue Customer Contract",
+      "predicate_label": "deconsolidation is in scope of revenue customer contract",
+      "what_it_is": "Objective verifiable input attribute recording deconsolidation is in scope of revenue customer contract sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the ownership changes and deconsolidation gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate deconsolidation is in scope of revenue customer contract values with clear evidence grounding so the ownership changes and deconsolidation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-L0002": {
+      "display_label": "Deconsolidation Retains Noncontrolling Equity Interest",
+      "predicate_label": "deconsolidation retains noncontrolling equity interest",
+      "what_it_is": "Objective verifiable input attribute recording deconsolidation retains noncontrolling equity interest sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the ownership changes and deconsolidation gate and downstream decimal calculations.",
+      "goal": "Capture accurate deconsolidation retains noncontrolling equity interest values with clear evidence grounding so the ownership changes and deconsolidation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-L0003": {
+      "display_label": "Deconsolidation Transfers Nonfinancial Assets Noncustomer",
+      "predicate_label": "deconsolidation transfers nonfinancial assets to noncustomer nonfinancial transfer",
+      "what_it_is": "Objective verifiable input attribute recording deconsolidation transfers nonfinancial assets to noncustomer nonfinancial transfer sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the ownership changes and deconsolidation gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate deconsolidation transfers nonfinancial assets to noncustomer nonfinancial transfer values with clear evidence grounding so the ownership changes and deconsolidation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-L0004": {
+      "display_label": "Initial Variable Interest Business Exchanged",
+      "predicate_label": "initial variable interest business exchanged primarily for equity interests",
+      "what_it_is": "Objective verifiable input attribute recording initial variable interest business exchanged primarily for equity interests sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the initial consolidation and business combination gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate initial variable interest business exchanged primarily for equity interests values with clear evidence grounding so the initial consolidation and business combination gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-L0005": {
+      "display_label": "Initial Variable Interest Business Business",
+      "predicate_label": "initial variable interest is a business business combination",
+      "what_it_is": "Structured assessment input attribute recording initial variable interest is a business business combination sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the initial consolidation and business combination gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate initial variable interest is a business business combination values with clear evidence grounding so the initial consolidation and business combination gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-L0006": {
+      "display_label": "Initial Variable Interest Nonbusiness Fair",
+      "predicate_label": "initial variable interest nonbusiness fair value differs from consideration and noncontrolling",
+      "what_it_is": "Objective verifiable input attribute recording initial variable interest nonbusiness fair value differs from consideration and noncontrolling sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the initial consolidation and business combination gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate initial variable interest nonbusiness fair value differs from consideration and noncontrolling values with clear evidence grounding so the initial consolidation and business combination gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-L0007": {
+      "display_label": "Initial Variable Interest Common Control",
+      "predicate_label": "initial variable interest under common control carryover",
+      "what_it_is": "Objective verifiable input attribute recording initial variable interest under common control carryover sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the initial consolidation and business combination gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate initial variable interest under common control carryover values with clear evidence grounding so the initial consolidation and business combination gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-L0008": {
+      "display_label": "Parent Lost Controlling Financial Interest",
+      "predicate_label": "parent lost controlling financial interest deconsolidation",
+      "what_it_is": "Objective verifiable input attribute recording parent lost controlling financial interest deconsolidation sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the ownership changes and deconsolidation gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate parent lost controlling financial interest deconsolidation values with clear evidence grounding so the ownership changes and deconsolidation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-L0009": {
+      "display_label": "Parent Ownership Percentage Changed This",
+      "predicate_label": "parent ownership percentage changed this period",
+      "what_it_is": "Objective verifiable input attribute recording parent ownership percentage changed this period sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the ownership changes and deconsolidation gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate parent ownership percentage changed this period values with clear evidence grounding so the ownership changes and deconsolidation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-L0010": {
+      "display_label": "Parent Retains Controlling Financial Interest",
+      "predicate_label": "parent retains controlling financial interest after change",
+      "what_it_is": "Objective verifiable input attribute recording parent retains controlling financial interest after change sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the ownership changes and deconsolidation gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate parent retains controlling financial interest after change values with clear evidence grounding so the ownership changes and deconsolidation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-L0011": {
+      "display_label": "Subsidiary Equity Issuance Dilutes Parent",
+      "predicate_label": "subsidiary equity issuance dilutes parent without control loss",
+      "what_it_is": "Objective verifiable input attribute recording subsidiary equity issuance dilutes parent without control loss sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the ownership changes and deconsolidation gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate subsidiary equity issuance dilutes parent without control loss values with clear evidence grounding so the ownership changes and deconsolidation gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-L0012": {
+      "display_label": "Assessment Date Date",
+      "predicate_label": "assessment date date",
+      "what_it_is": "Objective verifiable input attribute recording assessment date date sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the general scope exceptions gate and downstream decimal calculations.",
+      "goal": "Capture accurate assessment date date values with clear evidence grounding so the general scope exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0013": {
+      "display_label": "Consolidation Case Identifier",
+      "predicate_label": "consolidation case identifier",
+      "what_it_is": "Objective verifiable input attribute recording consolidation case identifier sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the general scope exceptions gate and downstream decimal calculations.",
+      "goal": "Capture accurate consolidation case identifier values with clear evidence grounding so the general scope exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0014": {
+      "display_label": "Entity Legal Form",
+      "predicate_label": "entity legal form",
+      "what_it_is": "Objective verifiable input attribute recording entity legal form sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the variable interest characteristics gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate entity legal form values with clear evidence grounding so the variable interest characteristics gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-L0015": {
+      "display_label": "Related Party Lease Arrangement Lease",
+      "predicate_label": "has related party lease arrangement lease",
+      "what_it_is": "Objective verifiable input attribute recording has related party lease arrangement lease sourced from contract document.",
+      "why_it_matters": "Supplies structured evidence and audit context to the general scope exceptions gate and downstream decimal calculations.",
+      "goal": "Capture accurate has related party lease arrangement lease values with clear evidence grounding so the general scope exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0016": {
+      "display_label": "Initial Consolidation Event",
+      "predicate_label": "is initial consolidation event",
+      "what_it_is": "Objective verifiable input attribute recording is initial consolidation event sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the initial consolidation and business combination gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate is initial consolidation event values with clear evidence grounding so the initial consolidation and business combination gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-L0017": {
+      "display_label": "Policy Effective Updated Updated Acquirer",
+      "predicate_label": "policy effective updated updated acquirer",
+      "what_it_is": "Objective verifiable input attribute recording policy effective updated updated acquirer sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the initial consolidation and business combination gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate policy effective updated updated acquirer values with clear evidence grounding so the initial consolidation and business combination gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "adfef8cd61f34b625dc772e3fef468f71745a9b373b129ddf7a5eaa01296c466"
+    },
+    "ASC810-L0018": {
+      "display_label": "Potentially Significant Loss Obligation Benefit",
+      "predicate_label": "has potentially significant loss obligation or benefit right",
+      "what_it_is": "Structured assessment input attribute recording has potentially significant loss obligation or benefit right sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the dual prong power and economics gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has potentially significant loss obligation or benefit right values with clear evidence grounding so the dual prong power and economics gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8bfbf28eb28a183967b2139df26fca9a4db8bcc3d82c9c0461aa8675aab6e38e"
+    },
+    "ASC810-L0019": {
+      "display_label": "Unilateral Power Over Most Significant",
+      "predicate_label": "has unilateral power over most significant activities",
+      "what_it_is": "Structured assessment input attribute recording has unilateral power over most significant activities sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the dual prong power and economics gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate has unilateral power over most significant activities values with clear evidence grounding so the dual prong power and economics gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8bfbf28eb28a183967b2139df26fca9a4db8bcc3d82c9c0461aa8675aab6e38e"
+    },
+    "ASC810-L0020": {
+      "display_label": "Power Shared Requiring Mutual Consent",
+      "predicate_label": "power is shared requiring mutual consent deadlock",
+      "what_it_is": "Structured assessment input attribute recording power is shared requiring mutual consent deadlock sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the dual prong power and economics gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate power is shared requiring mutual consent deadlock values with clear evidence grounding so the dual prong power and economics gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8bfbf28eb28a183967b2139df26fca9a4db8bcc3d82c9c0461aa8675aab6e38e"
+    },
+    "ASC810-L0021": {
+      "display_label": "Related Party De Facto Agent",
+      "predicate_label": "related party de facto agent exists outside common control",
+      "what_it_is": "Structured assessment input attribute recording related party de facto agent exists outside common control sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the related party tiebreaker and silo gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate related party de facto agent exists outside common control values with clear evidence grounding so the related party tiebreaker and silo gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8bfbf28eb28a183967b2139df26fca9a4db8bcc3d82c9c0461aa8675aab6e38e"
+    },
+    "ASC810-L0022": {
+      "display_label": "Related Party Group Common Control",
+      "predicate_label": "related party group under common control meets primary beneficiary collectively",
+      "what_it_is": "Structured assessment input attribute recording related party group under common control meets primary beneficiary collectively sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the related party tiebreaker and silo gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate related party group under common control meets primary beneficiary collectively values with clear evidence grounding so the related party tiebreaker and silo gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8bfbf28eb28a183967b2139df26fca9a4db8bcc3d82c9c0461aa8675aab6e38e"
+    },
+    "ASC810-L0023": {
+      "display_label": "Reporting Entity Primary Beneficiary Silo",
+      "predicate_label": "reporting entity is primary beneficiary of silo",
+      "what_it_is": "Structured assessment input attribute recording reporting entity is primary beneficiary of silo sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the related party tiebreaker and silo gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate reporting entity is primary beneficiary of silo values with clear evidence grounding so the related party tiebreaker and silo gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8bfbf28eb28a183967b2139df26fca9a4db8bcc3d82c9c0461aa8675aab6e38e"
+    },
+    "ASC810-L0024": {
+      "display_label": "De Facto Agent Closely Associated",
+      "predicate_label": "reporting entity most closely associated among de facto agents",
+      "what_it_is": "Structured assessment input attribute recording reporting entity most closely associated among de facto agents sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the related party tiebreaker and silo gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate reporting entity most closely associated among de facto agents values with clear evidence grounding so the related party tiebreaker and silo gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8bfbf28eb28a183967b2139df26fca9a4db8bcc3d82c9c0461aa8675aab6e38e"
+    },
+    "ASC810-L0025": {
+      "display_label": "Common Control Closely Associated",
+      "predicate_label": "reporting entity most closely associated in common control group",
+      "what_it_is": "Structured assessment input attribute recording reporting entity most closely associated in common control group sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the related party tiebreaker and silo gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate reporting entity most closely associated in common control group values with clear evidence grounding so the related party tiebreaker and silo gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8bfbf28eb28a183967b2139df26fca9a4db8bcc3d82c9c0461aa8675aab6e38e"
+    },
+    "ASC810-L0026": {
+      "display_label": "Specified Assets Are Sole Source",
+      "predicate_label": "specified assets are sole source of payment for specified liabilities silo",
+      "what_it_is": "Objective verifiable input attribute recording specified assets are sole source of payment for specified liabilities silo sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the related party tiebreaker and silo gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate specified assets are sole source of payment for specified liabilities silo values with clear evidence grounding so the related party tiebreaker and silo gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8bfbf28eb28a183967b2139df26fca9a4db8bcc3d82c9c0461aa8675aab6e38e"
+    },
+    "ASC810-L0027": {
+      "display_label": "Common Control Exists Between Reporting",
+      "predicate_label": "common control exists between reporting and legal entity",
+      "what_it_is": "Objective verifiable input attribute recording common control exists between reporting and legal entity sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity common control variable interest alternative gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate common control exists between reporting and legal entity values with clear evidence grounding so the non public entity common control variable interest alternative gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "826601f7f068bfecc14ae1494e5331e5b234ee7bc3bb62383e0e22fcedd001b5"
+    },
+    "ASC810-L0028": {
+      "display_label": "Common Control Parent Not Public",
+      "predicate_label": "common control parent is not a public entity",
+      "what_it_is": "Objective verifiable input attribute recording common control parent is not a public entity sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity common control variable interest alternative gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate common control parent is not a public entity values with clear evidence grounding so the non public entity common control variable interest alternative gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "826601f7f068bfecc14ae1494e5331e5b234ee7bc3bb62383e0e22fcedd001b5"
+    },
+    "ASC810-L0029": {
+      "display_label": "Legal Entity Not Public Entity",
+      "predicate_label": "legal entity is not a public entity",
+      "what_it_is": "Objective verifiable input attribute recording legal entity is not a public entity sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity common control variable interest alternative gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate legal entity is not a public entity values with clear evidence grounding so the non public entity common control variable interest alternative gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "826601f7f068bfecc14ae1494e5331e5b234ee7bc3bb62383e0e22fcedd001b5"
+    },
+    "ASC810-L0030": {
+      "display_label": "Reporting Entity Direct Indirect Voting",
+      "predicate_label": "reporting entity has direct or indirect voting interest controlling interest",
+      "what_it_is": "Objective verifiable input attribute recording reporting entity has direct or indirect voting interest controlling interest sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity common control variable interest alternative gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate reporting entity has direct or indirect voting interest controlling interest values with clear evidence grounding so the non public entity common control variable interest alternative gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "826601f7f068bfecc14ae1494e5331e5b234ee7bc3bb62383e0e22fcedd001b5"
+    },
+    "ASC810-L0031": {
+      "display_label": "Reporting Entity Nonprofit Benefit Plan",
+      "predicate_label": "reporting entity is nonprofit or benefit plan excluded from private company alternative",
+      "what_it_is": "Objective verifiable input attribute recording reporting entity is nonprofit or benefit plan excluded from private company alternative sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the non public entity common control variable interest alternative gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate reporting entity is nonprofit or benefit plan excluded from private company alternative values with clear evidence grounding so the non public entity common control variable interest alternative gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "826601f7f068bfecc14ae1494e5331e5b234ee7bc3bb62383e0e22fcedd001b5"
+    },
+    "ASC810-L0032": {
+      "display_label": "Business Override Entity Participated Significantly",
+      "predicate_label": "business override entity participated significantly in design",
+      "what_it_is": "Structured assessment input attribute recording business override entity participated significantly in design sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the variable interest subsection exceptions gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate business override entity participated significantly in design values with clear evidence grounding so the variable interest subsection exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0033": {
+      "display_label": "Business Override Entity Provides Over",
+      "predicate_label": "business override entity provides over half subordinated support",
+      "what_it_is": "Objective verifiable input attribute recording business override entity provides over half subordinated support sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the variable interest subsection exceptions gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate business override entity provides over half subordinated support values with clear evidence grounding so the variable interest subsection exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0034": {
+      "display_label": "Business Override Securitization Asset Backed",
+      "predicate_label": "business override securitization asset backed or single lessee",
+      "what_it_is": "Objective verifiable input attribute recording business override securitization asset backed or single lessee sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the variable interest subsection exceptions gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate business override securitization asset backed or single lessee values with clear evidence grounding so the variable interest subsection exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0035": {
+      "display_label": "Business Override Substantially All Activities",
+      "predicate_label": "business override substantially all activities involve reporting entity",
+      "what_it_is": "Structured assessment input attribute recording business override substantially all activities involve reporting entity sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the variable interest subsection exceptions gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate business override substantially all activities involve reporting entity values with clear evidence grounding so the variable interest subsection exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0036": {
+      "display_label": "Elects Non Public Entity Common",
+      "predicate_label": "elects non public entity common control variable interest alternative",
+      "what_it_is": "Objective verifiable input attribute recording elects non public entity common control variable interest alternative sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the variable interest subsection exceptions gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate elects non public entity common control variable interest alternative values with clear evidence grounding so the variable interest subsection exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0037": {
+      "display_label": "Investee Employee Benefit Plan",
+      "predicate_label": "investee is employee benefit plan",
+      "what_it_is": "Objective verifiable input attribute recording investee is employee benefit plan sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the general scope exceptions gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate investee is employee benefit plan values with clear evidence grounding so the general scope exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0038": {
+      "display_label": "Investee Governmental Entity",
+      "predicate_label": "investee is governmental entity",
+      "what_it_is": "Objective verifiable input attribute recording investee is governmental entity sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the general scope exceptions gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate investee is governmental entity values with clear evidence grounding so the general scope exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0039": {
+      "display_label": "Investee Legal Entity",
+      "predicate_label": "investee is legal entity",
+      "what_it_is": "Objective verifiable input attribute recording investee is legal entity sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the general scope exceptions gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate investee is legal entity values with clear evidence grounding so the general scope exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0040": {
+      "display_label": "Investee Money Market Fund",
+      "predicate_label": "investee is money market fund",
+      "what_it_is": "Objective verifiable input attribute recording investee is money market fund sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the general scope exceptions gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate investee is money market fund values with clear evidence grounding so the general scope exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0041": {
+      "display_label": "Investee Not Profit Entity",
+      "predicate_label": "investee is not for profit entity",
+      "what_it_is": "Objective verifiable input attribute recording investee is not for profit entity sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the variable interest subsection exceptions gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate investee is not for profit entity values with clear evidence grounding so the variable interest subsection exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0042": {
+      "display_label": "Investee Meets Business Combination Business",
+      "predicate_label": "investee meets business combination business definition",
+      "what_it_is": "Structured assessment input attribute recording investee meets business combination business definition sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the variable interest subsection exceptions gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate investee meets business combination business definition values with clear evidence grounding so the variable interest subsection exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0043": {
+      "display_label": "Qualifies Prior Legacy Information Unavailable",
+      "predicate_label": "qualifies for prior legacy information unavailable exception",
+      "what_it_is": "Objective verifiable input attribute recording qualifies for prior legacy information unavailable exception sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the variable interest subsection exceptions gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate qualifies for prior legacy information unavailable exception values with clear evidence grounding so the variable interest subsection exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0044": {
+      "display_label": "Reporting Entity Investment Company Investment",
+      "predicate_label": "reporting entity is investment company investment company",
+      "what_it_is": "Objective verifiable input attribute recording reporting entity is investment company investment company sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the general scope exceptions gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate reporting entity is investment company investment company values with clear evidence grounding so the general scope exceptions gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "13fa7f5cf763ab2e49f897f0fbc3470749ab1ff84f25bf1d66ecf8eb229bf77e"
+    },
+    "ASC810-L0045": {
+      "display_label": "Decision Maker Fee Commensurate Market",
+      "predicate_label": "decision maker fee is commensurate and at market",
+      "what_it_is": "Structured assessment input attribute recording decision maker fee is commensurate and at market sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the variable interest and fee gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate decision maker fee is commensurate and at market values with clear evidence grounding so the variable interest and fee gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-L0046": {
+      "display_label": "Equity Group Risk Obligation Absorb",
+      "predicate_label": "equity group at risk has obligation to absorb expected losses",
+      "what_it_is": "Structured assessment input attribute recording equity group at risk has obligation to absorb expected losses sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the variable interest characteristics gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate equity group at risk has obligation to absorb expected losses values with clear evidence grounding so the variable interest characteristics gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-L0047": {
+      "display_label": "Equity Group Risk Power Direct",
+      "predicate_label": "equity group at risk has power to direct significant activities",
+      "what_it_is": "Structured assessment input attribute recording equity group at risk has power to direct significant activities sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the variable interest characteristics gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate equity group at risk has power to direct significant activities values with clear evidence grounding so the variable interest characteristics gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-L0048": {
+      "display_label": "Equity Group Risk Right Receive",
+      "predicate_label": "equity group at risk has right to receive expected residual returns",
+      "what_it_is": "Structured assessment input attribute recording equity group at risk has right to receive expected residual returns sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the variable interest characteristics gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate equity group at risk has right to receive expected residual returns values with clear evidence grounding so the variable interest characteristics gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-L0049": {
+      "display_label": "Equity Investment Risk Sufficient Expected",
+      "predicate_label": "equity investment at risk is sufficient for expected losses",
+      "what_it_is": "Structured assessment input attribute recording equity investment at risk is sufficient for expected losses sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the variable interest characteristics gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate equity investment at risk is sufficient for expected losses values with clear evidence grounding so the variable interest characteristics gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-L0050": {
+      "display_label": "Holds Contractual Ownership Variable Interest",
+      "predicate_label": "holds contractual or ownership variable interest",
+      "what_it_is": "Objective verifiable input attribute recording holds contractual or ownership variable interest sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the variable interest and fee gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate holds contractual or ownership variable interest values with clear evidence grounding so the variable interest and fee gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-L0051": {
+      "display_label": "Holds Equity Method Fair Value",
+      "predicate_label": "holds equity method or fair value investment if unconsolidated",
+      "what_it_is": "Objective verifiable input attribute recording holds equity method or fair value investment if unconsolidated sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Supplies structured evidence and audit context to the variable interest characteristics gate and downstream decimal calculations.",
+      "goal": "Capture accurate holds equity method or fair value investment if unconsolidated values with clear evidence grounding so the variable interest characteristics gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-L0052": {
+      "display_label": "Decision Maker Service Provider",
+      "predicate_label": "is decision maker or service provider",
+      "what_it_is": "Objective verifiable input attribute recording is decision maker or service provider sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the variable interest and fee gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate is decision maker or service provider values with clear evidence grounding so the variable interest and fee gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-L0053": {
+      "display_label": "Limited Partnership Substantive Simple Majority",
+      "predicate_label": "limited partnership has substantive simple majority kickout or participating rights",
+      "what_it_is": "Structured assessment input attribute recording limited partnership has substantive simple majority kickout or participating rights sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the variable interest characteristics gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate limited partnership has substantive simple majority kickout or participating rights values with clear evidence grounding so the variable interest characteristics gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-L0054": {
+      "display_label": "Other Interests Including Proportional Common",
+      "predicate_label": "other interests including proportional common control related party are insignificant",
+      "what_it_is": "Structured assessment input attribute recording other interests including proportional common control related party are insignificant sourced from ERP billing and catalog telemetry.",
+      "why_it_matters": "Directly evaluated by the variable interest and fee gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate other interests including proportional common control related party are insignificant values with clear evidence grounding so the variable interest and fee gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-L0055": {
+      "display_label": "Substantially All Activities Involve Disproportionately",
+      "predicate_label": "substantially all activities involve disproportionately few voting party",
+      "what_it_is": "Structured assessment input attribute recording substantially all activities involve disproportionately few voting party sourced from contract document.",
+      "why_it_matters": "Directly evaluated by the variable interest characteristics gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate substantially all activities involve disproportionately few voting party values with clear evidence grounding so the variable interest characteristics gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-L0056": {
+      "display_label": "Voting Rights Disproportionate Economic Obligations",
+      "predicate_label": "voting rights disproportionate to economic obligations or returns",
+      "what_it_is": "Structured assessment input attribute recording voting rights disproportionate to economic obligations or returns sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the variable interest characteristics gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate voting rights disproportionate to economic obligations or returns values with clear evidence grounding so the variable interest characteristics gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "de99822cc45d3421c08aaeef04c2c4ca58ad31ed82d1b902ba6105ad67d7164e"
+    },
+    "ASC810-L0057": {
+      "display_label": "Holds Greater Than Fifty Percent",
+      "predicate_label": "holds greater than fifty percent voting interest",
+      "what_it_is": "Objective verifiable input attribute recording holds greater than fifty percent voting interest sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the voting interest control gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate holds greater than fifty percent voting interest values with clear evidence grounding so the voting interest control gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8cbb997eb84187ed2280b6be5e7dcf0ab4b8dc65641380e8c4433adc4a2b30d1"
+    },
+    "ASC810-L0058": {
+      "display_label": "General Partner Limited Partnership",
+      "predicate_label": "is general partner of limited partnership",
+      "what_it_is": "Objective verifiable input attribute recording is general partner of limited partnership sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the voting interest control gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate is general partner of limited partnership values with clear evidence grounding so the voting interest control gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8cbb997eb84187ed2280b6be5e7dcf0ab4b8dc65641380e8c4433adc4a2b30d1"
+    },
+    "ASC810-L0059": {
+      "display_label": "Noncontrolling Holders Have Only Protective",
+      "predicate_label": "noncontrolling holders have only protective rights",
+      "what_it_is": "Structured assessment input attribute recording noncontrolling holders have only protective rights sourced from credit and legal records.",
+      "why_it_matters": "Supplies structured evidence and audit context to the voting interest control gate gate and downstream decimal calculations.",
+      "goal": "Capture accurate noncontrolling holders have only protective rights values with clear evidence grounding so the voting interest control gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8cbb997eb84187ed2280b6be5e7dcf0ab4b8dc65641380e8c4433adc4a2b30d1"
+    },
+    "ASC810-L0060": {
+      "display_label": "Noncontrolling Holders Have Substantive Participating",
+      "predicate_label": "noncontrolling holders have substantive participating rights",
+      "what_it_is": "Structured assessment input attribute recording noncontrolling holders have substantive participating rights sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the voting interest control gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate noncontrolling holders have substantive participating rights values with clear evidence grounding so the voting interest control gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8cbb997eb84187ed2280b6be5e7dcf0ab4b8dc65641380e8c4433adc4a2b30d1"
+    },
+    "ASC810-L0061": {
+      "display_label": "Single Limited Partner Holds Over",
+      "predicate_label": "single limited partner holds over majority substantive kickout rights",
+      "what_it_is": "Structured assessment input attribute recording single limited partner holds over majority substantive kickout rights sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the voting interest control gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate single limited partner holds over majority substantive kickout rights values with clear evidence grounding so the voting interest control gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8cbb997eb84187ed2280b6be5e7dcf0ab4b8dc65641380e8c4433adc4a2b30d1"
+    },
+    "ASC810-L0062": {
+      "display_label": "Single Limited Partner Holds Substantive",
+      "predicate_label": "single limited partner holds substantive participating rights",
+      "what_it_is": "Structured assessment input attribute recording single limited partner holds substantive participating rights sourced from credit and legal records.",
+      "why_it_matters": "Directly evaluated by the voting interest control gate gate decision branches to select deterministic outcomes or trigger scoped judgment handoffs.",
+      "goal": "Capture accurate single limited partner holds substantive participating rights values with clear evidence grounding so the voting interest control gate gate evaluates deterministically.",
+      "provenance": "REGO_DERIVED_AI_DRAFT",
+      "source_rego_sha256": "8cbb997eb84187ed2280b6be5e7dcf0ab4b8dc65641380e8c4433adc4a2b30d1"
+    }
+  }
+}

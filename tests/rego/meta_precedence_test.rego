@@ -310,3 +310,74 @@ test_asc805_standalone_carveouts_and_live_three_topic_handoffs if {
 	rev.callee_port == "pipeline.decision"
 	"ASU 2021-08" in rev.authority_pointers
 }
+
+test_asc810_standalone_bidirectional_asc805_and_deconsolidation_routes if {
+	# 1. Standalone ASC 810 consolidation / VIE / VOE / ownership change routing
+	standalone := precedence.decision with input as {
+		"event": {"is_consolidation_or_vie_or_deconsolidation": true},
+		"claiming_topics": ["ASC_810"],
+	}
+	standalone.tier == 2
+	standalone.status == "RESOLVED"
+	standalone.primary_topic == "ASC_810"
+	standalone.rule_code == "TIER2_ASC810_CONSOLIDATION_SCOPE"
+
+	# 2. Live ASC 805 -> ASC 810 control prerequisite handoff
+	from_805 := precedence.decision with input as {
+		"event": {
+			"is_acquisition_or_transfer": true,
+			"acquired_item_class": "CONSOLIDATION_CONTROL_PREREQUISITE",
+		},
+		"claiming_topics": ["ASC_805", "ASC_810"],
+	}
+	from_805.tier == 2
+	from_805.status == "RESOLVED_WITH_HANDOFF"
+	from_805.primary_topic == "ASC_805"
+	from_805.callee_topic == "ASC_810"
+	from_805.callee_port == "main.decision"
+
+	# 3. Live ASC 810 -> ASC 805 initial VIE business consolidation & ASU 2025-03 handoff
+	to_805 := precedence.decision with input as {
+		"event": {"is_initial_vie_business_consolidation": true},
+		"claiming_topics": ["ASC_810", "ASC_805"],
+	}
+	to_805.tier == 2
+	to_805.status == "RESOLVED_WITH_HANDOFF"
+	to_805.primary_topic == "ASC_810"
+	to_805.callee_topic == "ASC_805"
+	to_805.callee_port == "main.decision"
+	"ASU 2025-03" in to_805.authority_pointers
+
+	# 4. Live ASC 810 -> ASC 606 deconsolidation customer-contract carve-out
+	to_606 := precedence.decision with input as {
+		"event": {"deconsolidation_in_scope_of_asc606": true},
+		"claiming_topics": ["ASC_810", "ASC_606"],
+	}
+	to_606.callee_topic == "ASC_606"
+	to_606.callee_port == "pipeline.decision"
+
+	# 5. Reserved stubs: ASC 610-20, ASC 323, ASC 321, ASC 946
+	to_610 := precedence.decision with input as {
+		"event": {"deconsolidation_in_scope_of_asc610_20": true},
+		"claiming_topics": ["ASC_810", "ASC_610_20"],
+	}
+	to_610.callee_topic == "ASC_610_20"
+
+	to_323 := precedence.decision with input as {
+		"event": {"federated_port": "equity_method.decision"},
+		"claiming_topics": ["ASC_810", "ASC_323"],
+	}
+	to_323.callee_topic == "ASC_323"
+
+	to_321 := precedence.decision with input as {
+		"event": {"federated_port": "equity_security.decision"},
+		"claiming_topics": ["ASC_810", "ASC_321"],
+	}
+	to_321.callee_topic == "ASC_321"
+
+	to_946 := precedence.decision with input as {
+		"event": {"federated_port": "investment_company_scope.decision"},
+		"claiming_topics": ["ASC_810", "ASC_946"],
+	}
+	to_946.callee_topic == "ASC_946"
+}

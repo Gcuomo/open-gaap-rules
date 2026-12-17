@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC810-G008-GENERAL-01",
+  "node_id": "ASC810-G008",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS",
+    "INDUSTRIAL_MANUFACTURING"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "KC-810-05: Initial VIE Consolidation & Deconsolidation Bridges",
+  "human_discovery_playbook": [
+    "On initial consolidation of a VIE, test common-control carryover first, then distinguish whether the VIE meets the business definition—routing businesses to acquisition-method accounting (honoring the updated equity-exchange acquirer toggle) and non-businesses to initial measurement without goodwill.",
+    "For parent ownership percentage changes or subsidiary equity issuances that preserve control, record the net difference exclusively in paid-in capital with zero income-statement gain or loss.",
+    "On loss of control, screen out customer contracts and nonfinancial asset transfers to noncustomers before recognizing a deconsolidation gain or loss with fair-value remeasurement of any retained noncontrolling interest."
+  ],
+  "agent_prompt_hint": "Distinguish initial consolidation of a VIE business (acquisition accounting) from a non-business VIE (zero goodwill, earnings gain/loss), keep retained-control ownership shifts in APIC, and screen deconsolidation carve-outs before fair-value P&L recognition.",
+  "common_traps": [
+    "Recognizing goodwill upon initial consolidation of a variable interest entity that does not meet the definition of a business.",
+    "Recording a P&L gain or loss when a parent sells a minority stake in a subsidiary while retaining controlling financial interest."
+  ],
+  "ip_provenance": "AI_DRAFT_SEED",
+  "status": "ACTIVE"
+}

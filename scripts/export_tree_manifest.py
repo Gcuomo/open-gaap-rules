@@ -27,6 +27,8 @@ from open_gaap_rules.topology import (
     ASC718_GATE_SPECS,
     ASC805_GATE_ALLOWED_VERDICTS,
     ASC805_GATE_SPECS,
+    ASC810_GATE_ALLOWED_VERDICTS,
+    ASC810_GATE_SPECS,
     ASC842_GATE_ALLOWED_VERDICTS,
     ASC842_REGO_MODULE_TO_GATE,
     REGO_MODULE_TO_GATE,
@@ -48,6 +50,7 @@ _TOPIC_TOPOLOGY_HOOKS: dict[str, tuple[Mapping[str, Any] | tuple[tuple[str, str,
     "asc842": (ASC842_REGO_MODULE_TO_GATE, ASC842_GATE_ALLOWED_VERDICTS),
     "asc718": (ASC718_GATE_SPECS, ASC718_GATE_ALLOWED_VERDICTS),
     "asc805": (ASC805_GATE_SPECS, ASC805_GATE_ALLOWED_VERDICTS),
+    "asc810": (ASC810_GATE_SPECS, ASC810_GATE_ALLOWED_VERDICTS),
 }
 
 # Canonical calculator metadata mapping: computed field name -> (source_calculator, input_leaf_ids)
@@ -235,6 +238,50 @@ TOPIC_HANDOFF_PORTS: dict[str, tuple[dict[str, str], ...]] = {
             "direction": "OUTBOUND",
             "authority_pointer": "ASC 805-50-30-1",
             "label": "Carve Out Asset Acquisitions and Common-Control Carryover Transfers",
+        },
+    ),
+    "asc810": (
+        {
+            "port_id": "initial_vie_business_consolidation.decision",
+            "target_topic": "ASC_805",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 810-10-30-1",
+            "label": "Delegate Initial VIE Business Consolidation and Equity-Exchange Acquirer Rules",
+        },
+        {
+            "port_id": "consolidation_control.decision",
+            "target_topic": "ASC_805",
+            "direction": "INBOUND",
+            "authority_pointer": "ASC 810-10-15-8",
+            "label": "Receive Control Prerequisite Determination from Business Combinations Engine",
+        },
+        {
+            "port_id": "common_control_carryover.decision",
+            "target_topic": "ASC_805_50",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 805-50-30-5",
+            "label": "Carve Out Common-Control Initial VIE Consolidation to Carryover Basis",
+        },
+        {
+            "port_id": "deconsolidation_customer_contract.decision",
+            "target_topic": "ASC_606",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 810-10-40-4",
+            "label": "Route Deconsolidation Within Customer Contract Scope to Revenue Engine",
+        },
+        {
+            "port_id": "nonfinancial_transfer.decision",
+            "target_topic": "ASC_610_20",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 610-20-15-2",
+            "label": "Route Nonfinancial Asset Deconsolidation Transfer to Noncustomer Guidance",
+        },
+        {
+            "port_id": "equity_method.decision",
+            "target_topic": "ASC_323",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 323-10-15-6",
+            "label": "Route Unconsolidated Significant-Influence Investment to Equity Method Stub",
         },
     ),
 }

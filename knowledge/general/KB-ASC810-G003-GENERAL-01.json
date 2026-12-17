@@ -1,0 +1,22 @@
+{
+  "kb_id": "KB-ASC810-G003-GENERAL-01",
+  "node_id": "ASC810-G003",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "KC-810-03: Decision-Maker Fee Exemption & Related-Party Tiebreaker Mechanics",
+  "human_discovery_playbook": [
+    "Inspect asset management, servicing, or operating agreements to test whether decision-maker fees are commensurate with services rendered and include only customary terms and conditions.",
+    "When assessing whether other interests held by the decision maker are insignificant, include indirect interests held through related parties under common control strictly on a proportional basis rather than in full.",
+    "When no single party satisfies both primary beneficiary prongs alone, test whether a common-control related-party group meets both prongs collectively and apply the most-closely-associated tiebreaker factors."
+  ],
+  "agent_prompt_hint": "Verify both commensurate at-market fee terms and insignificance of direct plus proportional common-control indirect interests before concluding a decision-maker fee is not a variable interest.",
+  "common_traps": [
+    "Treating 100% of a sister entity's equity stake as the decision maker's direct interest instead of applying proportional attribution under common control.",
+    "Consolidating a shared-power joint venture VIE despite a genuine mutual-consent deadlock with unrelated parties."
+  ],
+  "ip_provenance": "AI_DRAFT_SEED",
+  "status": "ACTIVE"
+}

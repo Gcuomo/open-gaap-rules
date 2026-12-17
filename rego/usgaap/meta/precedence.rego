@@ -97,6 +97,7 @@ _is_tier2_805_exception if {
 		"ACQUIRED_DEFERRED_TAX",
 		"REPLACEMENT_SHARE_BASED_AWARD",
 		"ACQUIRED_LEASE",
+		"CONSOLIDATION_CONTROL_PREREQUISITE",
 	}
 }
 
@@ -138,6 +139,63 @@ _is_standalone_asc718_award if {
 	object.get(_event, "involves_equity_or_share_indexed_for_goods_or_services", false) == true
 	not _is_customer_share_based_award
 	not _is_asc805_replacement_hook
+	not _is_tier2_805_exception
+}
+
+_is_asc805_to_asc810_control_prereq if {
+	object.get(_event, "is_acquisition_or_transfer", false) == true
+	object.get(_event, "acquired_item_class", "") == "CONSOLIDATION_CONTROL_PREREQUISITE"
+}
+
+_is_asc805_to_asc810_control_prereq if {
+	object.get(_event, "federated_port", "") == "consolidation_control.decision"
+}
+
+_is_asc810_to_asc805_initial_vie if {
+	object.get(_event, "is_initial_vie_business_consolidation", false) == true
+}
+
+_is_asc810_to_asc805_initial_vie if {
+	object.get(_event, "federated_port", "") == "initial_vie_business_consolidation.decision"
+}
+
+_is_asc810_decon_to_asc606 if {
+	object.get(_event, "deconsolidation_in_scope_of_asc606", false) == true
+}
+
+_is_asc810_decon_to_asc606 if {
+	object.get(_event, "federated_port", "") == "deconsolidation_customer_contract.decision"
+}
+
+_is_asc810_decon_to_asc610_20 if {
+	object.get(_event, "deconsolidation_in_scope_of_asc610_20", false) == true
+}
+
+_is_asc810_decon_to_asc610_20 if {
+	object.get(_event, "federated_port", "") == "nonfinancial_transfer.decision"
+}
+
+_is_asc810_to_asc323 if {
+	object.get(_event, "federated_port", "") == "equity_method.decision"
+}
+
+_is_asc810_to_asc321 if {
+	object.get(_event, "federated_port", "") == "equity_security.decision"
+}
+
+_is_asc810_to_asc946 if {
+	object.get(_event, "federated_port", "") == "investment_company_scope.decision"
+}
+
+_is_standalone_asc810_event if {
+	object.get(_event, "is_consolidation_or_vie_or_deconsolidation", false) == true
+	not _is_asc805_to_asc810_control_prereq
+	not _is_asc810_to_asc805_initial_vie
+	not _is_asc810_decon_to_asc606
+	not _is_asc810_decon_to_asc610_20
+	not _is_asc810_to_asc323
+	not _is_asc810_to_asc321
+	not _is_asc810_to_asc946
 	not _is_tier2_805_exception
 }
 
@@ -248,6 +306,94 @@ _tier2_resolution := {
 	"rule_code": "TIER2_ASC718_SHARE_BASED_PAYMENT_SCOPE",
 } if {
 	_is_standalone_asc718_award
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_805",
+	"handoff_type": "SUBROUTINE_DELEGATION",
+	"callee_topic": "ASC_810",
+	"callee_port": "main.decision",
+	"authority_pointers": ["ASC 805-10-15-4", "ASC 810-10-15-8", "ASC 810-10-25-38A"],
+	"rule_code": "TIER2_ASC805_DELEGATES_CONTROL_PREREQUISITE_TO_ASC810",
+} if {
+	_is_asc805_to_asc810_control_prereq
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_810",
+	"handoff_type": "SUBROUTINE_DELEGATION",
+	"callee_topic": "ASC_805",
+	"callee_port": "main.decision",
+	"authority_pointers": ["ASC 810-10-30-1", "ASC 805-10-15-4", "ASU 2025-03"],
+	"rule_code": "TIER2_ASC810_DELEGATES_INITIAL_VIE_BUSINESS_TO_ASC805",
+} if {
+	_is_asc810_to_asc805_initial_vie
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_810",
+	"handoff_type": "CARVE_OUT_RESIDUAL",
+	"callee_topic": "ASC_606",
+	"callee_port": "pipeline.decision",
+	"authority_pointers": ["ASC 810-10-40-4", "ASC 606-10-15-2"],
+	"rule_code": "TIER2_ASC810_DECONSOLIDATION_CARVES_OUT_ASC606",
+} if {
+	_is_asc810_decon_to_asc606
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_810",
+	"handoff_type": "CARVE_OUT_RESIDUAL",
+	"callee_topic": "ASC_610_20",
+	"callee_port": "nonfinancial_transfer.decision",
+	"authority_pointers": ["ASC 810-10-40-4", "ASC 610-20-15-2"],
+	"rule_code": "TIER2_ASC810_DECONSOLIDATION_CARVES_OUT_ASC610_20",
+} if {
+	_is_asc810_decon_to_asc610_20
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_810",
+	"handoff_type": "SUBROUTINE_DELEGATION",
+	"callee_topic": "ASC_323",
+	"callee_port": "equity_method.decision",
+	"authority_pointers": ["ASC 810-10-15-8", "ASC 323-10-15-6"],
+	"rule_code": "TIER2_ASC810_UNCONSOLIDATED_FALLBACK_ASC323",
+} if {
+	_is_asc810_to_asc323
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_810",
+	"handoff_type": "SUBROUTINE_DELEGATION",
+	"callee_topic": "ASC_321",
+	"callee_port": "equity_security.decision",
+	"authority_pointers": ["ASC 810-10-15-8", "ASC 321-10-15-5"],
+	"rule_code": "TIER2_ASC810_UNCONSOLIDATED_FALLBACK_ASC321",
+} if {
+	_is_asc810_to_asc321
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_810",
+	"handoff_type": "CARVE_OUT_RESIDUAL",
+	"callee_topic": "ASC_946",
+	"callee_port": "investment_company_scope.decision",
+	"authority_pointers": ["ASC 810-10-15-12", "ASC 946-810-45-2"],
+	"rule_code": "TIER2_ASC810_INVESTMENT_COMPANY_CARVEOUT_ASC946",
+} if {
+	_is_asc810_to_asc946
+} else := {
+	"tier": 2,
+	"status": "RESOLVED",
+	"primary_topic": "ASC_810",
+	"handoff_type": null,
+	"callee_topic": null,
+	"callee_port": null,
+	"authority_pointers": ["ASC 810-10-15-10", "ASC 810-10-15-14", "ASC 810-10-25-38A"],
+	"rule_code": "TIER2_ASC810_CONSOLIDATION_SCOPE",
+} if {
+	_is_standalone_asc810_event
 } else := {
 	"tier": 2,
 	"status": "RESOLVED_WITH_HANDOFF",

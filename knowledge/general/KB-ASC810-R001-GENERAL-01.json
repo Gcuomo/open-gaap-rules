@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC810-R001-GENERAL-01",
+  "node_id": "ASC810-R001",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS",
+    "INDUSTRIAL_MANUFACTURING"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "KC-810-01: Exogenous Quantitative Boundary (Expected Losses, Expected Residual Returns & Elimination Schedules)",
+  "human_discovery_playbook": [
+    "Confirm that quantitative expected-loss simulations, expected-residual-return probability distributions, fee commensurability benchmarks, and consolidation elimination journal entries are prepared externally and supplied as verified boolean or enum conclusions.",
+    "Use the deterministic engine strictly to evaluate scope carve-outs, variable interest qualification, primary beneficiary power-and-economics criteria, voting-model control, and ownership change or deconsolidation routing.",
+    "Ensure technical accounting memos document the qualitative or quantitative basis supporting each exogenous equity-sufficiency and significance conclusion."
+  ],
+  "agent_prompt_hint": "Never encode Monte Carlo expected-loss simulations, expected-residual-return probability models, or consolidation elimination journal entries in Rego; extract verified boolean and enum conclusions from legal agreements and technical accounting memos.",
+  "common_traps": [
+    "Applying a mechanical 10% equity-at-risk rule of thumb without verifying whether equity at risk actually absorbs expected losses for the entity's specific risk profile.",
+    "Conflating consolidation eligibility determinations with intercompany elimination journal mechanics inside deterministic policy gates."
+  ],
+  "ip_provenance": "AI_DRAFT_SEED",
+  "status": "ACTIVE"
+}

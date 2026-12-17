@@ -1,0 +1,132 @@
+{
+  "example_id": "EX-810-13-INITIAL-VIE-NONBUSINESS-NO-GOODWILL",
+  "title": "Initial Consolidation of Non-Business VIE Prohibits Goodwill and Recognizes Net Measurement Gain or Loss",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "target_entrypoint": "asc810_main",
+  "expected_outcome": {
+    "pipeline_status": "RESOLVED_END_TO_END",
+    "consolidation_required": true,
+    "initial_consolidation_status": "INITIAL_VIE_NONBUSINESS_NO_GOODWILL_GAIN_LOSS"
+  },
+  "linked_asc_pointers": [
+    "ASC 810-10-30-1",
+    "ASC 810-10-30-4"
+  ],
+  "shared_context": {
+    "entity": {
+      "entity_id": "ENT-PBE-810-01",
+      "entity_is_pbe": "YES",
+      "functional_currency": "USD",
+      "reporting_basis": "US_GAAP",
+      "industry_classification": "ENTERPRISE_SAAS",
+      "company_policy_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "transaction": {
+      "transaction_id": "CONS-810-013",
+      "transaction_date": "2026-06-30",
+      "counterparty_is_related_party": "NO",
+      "entities_under_common_control": "NO",
+      "total_consideration_usd": 25000000,
+      "contains_noncash_equity_consideration": "NO",
+      "involves_identified_physical_asset": "NO",
+      "counterparty_entity_id": "INVESTEE-810-01"
+    },
+    "cohorts": {
+      "asset_class_id": "CONSOLIDATION-ENTITIES-2026"
+    }
+  },
+  "input": {
+    "case_id": "EX-810-13-INITIAL-VIE-NONBUSINESS-NO-GOODWILL",
+    "as_of_date": "2026-06-30",
+    "reporting_framework": "US_GAAP",
+    "entity_type": "PBE",
+    "facts": {
+      "header": {
+        "consolidation_case_id": "CONS-810-013",
+        "assessment_date_iso": "2026-06-30",
+        "entity_legal_form": "TRUST_OR_SPE",
+        "policy_effective_asu_2025_03": "YES",
+        "is_initial_consolidation_event": "YES",
+        "has_related_party_lease_arrangement_asc842": "NO"
+      },
+      "scope": {
+        "investee_is_legal_entity": "YES",
+        "investee_is_employee_benefit_plan": "NO",
+        "reporting_entity_is_investment_company_asc946": "NO",
+        "investee_is_governmental_entity": "NO",
+        "investee_is_money_market_fund": "NO",
+        "investee_is_not_for_profit_entity": "NO",
+        "qualifies_for_pre_2004_information_unavailable_exception": "NO",
+        "investee_meets_asc805_business_definition": "NO",
+        "biz_override_entity_participated_significantly_in_design": "NO",
+        "biz_override_substantially_all_activities_involve_reporting_entity": "NO",
+        "biz_override_entity_provides_over_half_subordinated_support": "NO",
+        "biz_override_securitization_asset_backed_or_single_lessee": "NO",
+        "elects_non_pbe_common_control_vie_alternative": "NO"
+      },
+      "vie_qualification": {
+        "holds_contractual_or_ownership_variable_interest": "YES",
+        "is_decision_maker_or_service_provider": "NO",
+        "decision_maker_fee_is_commensurate_and_at_market": "NO",
+        "other_interests_including_proportional_cc_related_party_are_insignificant": "NO",
+        "equity_investment_at_risk_is_sufficient_for_expected_losses": "NO",
+        "equity_group_at_risk_has_power_to_direct_significant_activities": "YES",
+        "lp_has_substantive_simple_majority_kickout_or_participating_rights": "NO",
+        "equity_group_at_risk_has_obligation_to_absorb_expected_losses": "YES",
+        "equity_group_at_risk_has_right_to_receive_expected_residual_returns": "YES",
+        "voting_rights_disproportionate_to_economic_obligations_or_returns": "NO",
+        "substantially_all_activities_involve_disproportionately_few_voting_party": "NO",
+        "holds_equity_method_or_fair_value_investment_if_unconsolidated": "NONE"
+      },
+      "primary_beneficiary": {
+        "has_unilateral_power_over_most_significant_activities": "YES",
+        "power_is_shared_requiring_mutual_consent_deadlock": "NO",
+        "has_potentially_significant_loss_obligation_or_benefit_right": "YES",
+        "related_party_group_under_common_control_meets_pb_collectively": "NO",
+        "reporting_entity_most_closely_associated_in_common_control_group": "NO",
+        "related_party_de_facto_agent_exists_outside_common_control": "NO",
+        "reporting_entity_most_closely_associated_among_de_facto_agents": "NO",
+        "specified_assets_are_sole_source_of_payment_for_specified_liabilities_silo": "NO",
+        "reporting_entity_is_primary_beneficiary_of_silo": "NO"
+      },
+      "voting_model": {
+        "holds_greater_than_fifty_percent_voting_interest": "NO",
+        "noncontrolling_holders_have_substantive_participating_rights": "NO",
+        "noncontrolling_holders_have_only_protective_rights": "NO",
+        "is_general_partner_of_limited_partnership": "NO",
+        "single_limited_partner_holds_over_50pct_substantive_kickout_rights": "NO",
+        "single_limited_partner_holds_substantive_participating_rights": "NO"
+      },
+      "changes_and_deconsolidation": {
+        "initial_vie_under_common_control_carryover": "NO",
+        "initial_vie_is_a_business_asc805": "NO",
+        "initial_vie_business_exchanged_primarily_for_equity_interests": "NO",
+        "initial_vie_nonbusiness_fv_differs_from_consideration_and_nci": "YES",
+        "parent_ownership_percentage_changed_this_period": "NO",
+        "parent_retains_controlling_financial_interest_after_change": "NO",
+        "parent_lost_controlling_financial_interest_deconsolidation": "NO",
+        "deconsolidation_retains_noncontrolling_equity_interest": "NO",
+        "deconsolidation_is_in_scope_of_asc606_customer_contract": "NO",
+        "deconsolidation_transfers_nonfinancial_assets_to_noncustomer_asc610_20": "NO",
+        "subsidiary_equity_issuance_dilutes_parent_without_control_loss": "NO"
+      },
+      "private_entity": {
+        "common_control_exists_between_reporting_and_legal_entity": "NO",
+        "legal_entity_is_not_a_pbe": "NO",
+        "common_control_parent_is_not_a_pbe": "NO",
+        "reporting_entity_has_direct_or_indirect_voe_controlling_interest": "NO",
+        "reporting_entity_is_nfp_or_ebp_excluded_from_pcc_alternative": "NO"
+      }
+    },
+    "evidence_map": [
+      {
+        "fact_id": "F-01",
+        "source_doc_id": "CONSOLIDATION-MEMO-810",
+        "section_or_page": "Section 1",
+        "verbatim_quote": "Real-estate single-asset SPE is not a business; initial consolidation recognizes zero goodwill and records measurement difference in earnings."
+      }
+    ],
+    "computed": {},
+    "resolved_judgments": {}
+  }
+}

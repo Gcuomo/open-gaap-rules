@@ -42,6 +42,14 @@ from open_gaap_rules.topology import (
     ASC805_ROOT_CANONICAL_PATH,
     ASC805_ROOT_LABEL,
     ASC805_ROOT_PACKAGE,
+    ASC810_BRANCH_SPECS,
+    ASC810_GATE_SPECS,
+    ASC810_HANDOFF_ORDER,
+    ASC810_HANDOFF_TO_GATE,
+    ASC810_ROOT_ASC_POINTERS,
+    ASC810_ROOT_CANONICAL_PATH,
+    ASC810_ROOT_LABEL,
+    ASC810_ROOT_PACKAGE,
     ASC842_BRANCH_SPECS,
     ASC842_HANDOFF_ORDER,
     ASC842_HANDOFF_TO_GATE,
@@ -62,6 +70,7 @@ from open_gaap_rules.topology import (
     human_label,
     route_asc718_leaf_to_gate_path,
     route_asc805_leaf_to_gate_path,
+    route_asc810_leaf_to_gate_path,
     route_asc842_leaf_to_gate_path,
     route_leaf_to_gate_path,
     sanitize_segment,
@@ -204,6 +213,18 @@ def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, 
         handoff_to_gate = ASC805_HANDOFF_TO_GATE
         pinned_handoff_ids = {}
         default_handoff_gate_path = "asc805.scope_business.scope_and_carveouts"
+    elif topic_norm == "asc810":
+        rego_scan_dir = tcfg.policy_dir_path
+        root_canonical_path = ASC810_ROOT_CANONICAL_PATH
+        root_label = ASC810_ROOT_LABEL
+        root_package = ASC810_ROOT_PACKAGE
+        root_asc_pointers = ASC810_ROOT_ASC_POINTERS
+        branch_specs = ASC810_BRANCH_SPECS
+        gate_specs = list(ASC810_GATE_SPECS)
+        handoff_gates = list(ASC810_HANDOFF_ORDER)
+        handoff_to_gate = ASC810_HANDOFF_TO_GATE
+        pinned_handoff_ids = {}
+        default_handoff_gate_path = "asc810.scope.general_scope_exceptions"
     else:
         rego_scan_dir = paths.rego_dir
         root_canonical_path = ROOT_CANONICAL_PATH
@@ -420,6 +441,8 @@ def mint_node_ids(*, dry_run: bool = False, topic: str = "asc606") -> dict[str, 
                 gate_path = route_asc718_leaf_to_gate_path(json_path, schema_name=sp.name)
             elif topic_norm == "asc805":
                 gate_path = route_asc805_leaf_to_gate_path(json_path, schema_name=sp.name)
+            elif topic_norm == "asc810":
+                gate_path = route_asc810_leaf_to_gate_path(json_path, schema_name=sp.name)
             else:
                 gate_path = route_leaf_to_gate_path(sp.name, json_path)
             parent_gate_id = id_by_canonical_path[gate_path]

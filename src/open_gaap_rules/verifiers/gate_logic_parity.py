@@ -683,6 +683,39 @@ def verify_conformance_parity(
     results: list[ParityCheckResult] = []
     t = topic.strip().lower()
 
+    if t == "asc810":
+        ex_dir = get_topic("asc810").conformance_dir_path
+        for ex_file in sorted(ex_dir.glob("*.json")):
+            ex = json.loads(ex_file.read_text(encoding="utf-8"))
+            eid = str(ex["example_id"])
+            inp = copy.deepcopy(ex["input"])
+            inp["shared_context"] = copy.deepcopy(ex["shared_context"])
+            pt = runner.eval_asc810_main_with_proof_trace(inp)["proof_trace"]
+            for gid, gtrace in sorted(pt["gates"].items()):
+                if gtrace["status"] == "EXPLICITLY_PRUNED":
+                    continue
+                opa_verdict = str(gtrace["effective_status"])
+                gl_verdict = str(
+                    evaluate_gate_logic(
+                        gate_logic[gid],
+                        inp,
+                        leaf_paths_by_id=leaf_paths_by_id,
+                        policy=policy,
+                        shared_context=ex["shared_context"],
+                    )
+                )
+                results.append(
+                    ParityCheckResult(
+                        topic="asc810",
+                        example_id=eid,
+                        gate_id=gid,
+                        opa_verdict=opa_verdict,
+                        gate_logic_verdict=gl_verdict,
+                        matched=(opa_verdict == gl_verdict),
+                    )
+                )
+        return results
+
     if t == "asc805":
         ex_dir = get_topic("asc805").conformance_dir_path
         for ex_file in sorted(ex_dir.glob("*.json")):

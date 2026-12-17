@@ -151,6 +151,41 @@
         "usgaap/asc805/main/proof_trace"
       ],
       "opa_extra_entrypoints": []
+    },
+    {
+      "id": "asc810",
+      "namespace": "ASC810",
+      "code": "ASC 810",
+      "title": "Consolidation",
+      "short_title": "Consolidation",
+      "category": "Broad Transactions",
+      "maturity": "v0.1_draft",
+      "status": "active",
+      "order": 6,
+      "root_node_id": "ASC810-R001",
+      "policy_dir": "rego/usgaap/asc810",
+      "node_index_path": "metadata/asc810_node_index.json",
+      "gate_logic_path": "metadata/asc810_gate_logic.json",
+      "descriptions_path": "metadata/asc810_descriptions.json",
+      "bundle_dir": "dist/asc810-bundle",
+      "conformance_dir": "examples/conformance/asc810",
+      "core_schema_path": "schemas/asc810_consolidation_core.schema.json",
+      "schema_paths": [
+        "schemas/asc810_consolidation_core.schema.json"
+      ],
+      "policy_roots": [
+        "asc810"
+      ],
+      "bundle_scope": "usgaap.asc810",
+      "opa_source_paths": [
+        "data/",
+        "rego/usgaap/asc810/"
+      ],
+      "opa_entrypoints": [
+        "usgaap/asc810/main/decision",
+        "usgaap/asc810/main/proof_trace"
+      ],
+      "opa_extra_entrypoints": []
     }
   ]
 }

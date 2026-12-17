@@ -41,6 +41,11 @@ ASC805_MAIN_PROOF_BUNDLE_QUERY = (
     '{"decision": data.usgaap.asc805.main.decision, '
     '"proof_trace": data.usgaap.asc805.main.proof_trace}'
 )
+ASC810_MAIN_DECISION_QUERY = "data.usgaap.asc810.main.decision"
+ASC810_MAIN_PROOF_BUNDLE_QUERY = (
+    '{"decision": data.usgaap.asc810.main.decision, '
+    '"proof_trace": data.usgaap.asc810.main.proof_trace}'
+)
 MODIFICATIONS_DECISION_QUERY = "data.usgaap.asc606.overlays.contract_modifications.decision"
 META_PRECEDENCE_QUERY = "data.usgaap.meta.precedence.decision"
 
@@ -354,6 +359,44 @@ class OPARunner:
         if not isinstance(value, dict) or "decision" not in value or "proof_trace" not in value:
             raise OPAExecutionError(
                 "Expected {'decision', 'proof_trace'} dict from ASC 805 main proof bundle query.",
+                command=self.opa_cmd,
+            )
+        return value
+
+    def eval_asc810_main(
+        self,
+        input_payload: Mapping[str, Any],
+        *,
+        company_policy_override: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Evaluate ``data.usgaap.asc810.main.decision``."""
+        value = self.eval_query(
+            ASC810_MAIN_DECISION_QUERY,
+            input_payload,
+            company_policy_override=company_policy_override,
+        )
+        if not isinstance(value, dict):
+            raise OPAExecutionError(
+                f"Expected dict from {ASC810_MAIN_DECISION_QUERY}, got {type(value).__name__}.",
+                command=self.opa_cmd,
+            )
+        return value
+
+    def eval_asc810_main_with_proof_trace(
+        self,
+        input_payload: Mapping[str, Any],
+        *,
+        company_policy_override: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Evaluate ``usgaap.asc810.main.decision`` and ``proof_trace`` in one OPA call."""
+        value = self.eval_query(
+            ASC810_MAIN_PROOF_BUNDLE_QUERY,
+            input_payload,
+            company_policy_override=company_policy_override,
+        )
+        if not isinstance(value, dict) or "decision" not in value or "proof_trace" not in value:
+            raise OPAExecutionError(
+                "Expected {'decision', 'proof_trace'} dict from ASC 810 main proof bundle query.",
                 command=self.opa_cmd,
             )
         return value

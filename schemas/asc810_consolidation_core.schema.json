@@ -1,0 +1,671 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-gaap-rules.local/schemas/asc810_consolidation_core.schema.json",
+  "title": "ASC 810 Consolidation Core Observable Primitives (v0.1)",
+  "description": "Clean-room observable consolidation scope, VIE qualification, decision-maker fee (ASU 2018-17), primary beneficiary, related-party tiebreaker, silo, voting interest (ASU 2015-02), initial VIE consolidation (ASC 805 / ASU 2025-03), ownership change/deconsolidation, and non-PBE common-control alternative primitives (6 branches, 10 deterministic gates).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "as_of_date",
+    "reporting_framework",
+    "entity_type",
+    "facts",
+    "evidence_map",
+    "computed",
+    "resolved_judgments"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "reporting_framework": {
+      "type": "string",
+      "const": "US_GAAP"
+    },
+    "entity_type": {
+      "type": "string",
+      "enum": [
+        "PBE",
+        "NON_PBE"
+      ]
+    },
+    "shared_context": {
+      "$ref": "shared_context.schema.json"
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "header",
+        "scope",
+        "vie_qualification",
+        "primary_beneficiary",
+        "voting_model",
+        "changes_and_deconsolidation",
+        "private_entity"
+      ],
+      "properties": {
+        "header": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "consolidation_case_id",
+            "assessment_date_iso",
+            "entity_legal_form",
+            "policy_effective_asu_2025_03",
+            "is_initial_consolidation_event",
+            "has_related_party_lease_arrangement_asc842"
+          ],
+          "properties": {
+            "consolidation_case_id": {
+              "type": "string",
+              "minLength": 1,
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC810-L0013"
+            },
+            "assessment_date_iso": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC810-L0012"
+            },
+            "entity_legal_form": {
+              "type": "string",
+              "enum": [
+                "CORPORATION",
+                "LIMITED_PARTNERSHIP",
+                "LLC_SIMILAR_TO_LP",
+                "TRUST_OR_SPE"
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0014"
+            },
+            "policy_effective_asu_2025_03": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0017"
+            },
+            "is_initial_consolidation_event": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0016"
+            },
+            "has_related_party_lease_arrangement_asc842": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC810-L0015"
+            }
+          }
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "investee_is_legal_entity",
+            "investee_is_employee_benefit_plan",
+            "reporting_entity_is_investment_company_asc946",
+            "investee_is_governmental_entity",
+            "investee_is_money_market_fund",
+            "investee_is_not_for_profit_entity",
+            "qualifies_for_pre_2004_information_unavailable_exception",
+            "investee_meets_asc805_business_definition",
+            "biz_override_entity_participated_significantly_in_design",
+            "biz_override_substantially_all_activities_involve_reporting_entity",
+            "biz_override_entity_provides_over_half_subordinated_support",
+            "biz_override_securitization_asset_backed_or_single_lessee",
+            "elects_non_pbe_common_control_vie_alternative"
+          ],
+          "properties": {
+            "investee_is_legal_entity": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0039"
+            },
+            "investee_is_employee_benefit_plan": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0037"
+            },
+            "reporting_entity_is_investment_company_asc946": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0044"
+            },
+            "investee_is_governmental_entity": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0038"
+            },
+            "investee_is_money_market_fund": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0040"
+            },
+            "investee_is_not_for_profit_entity": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0041"
+            },
+            "qualifies_for_pre_2004_information_unavailable_exception": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0043"
+            },
+            "investee_meets_asc805_business_definition": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0042"
+            },
+            "biz_override_entity_participated_significantly_in_design": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0032"
+            },
+            "biz_override_substantially_all_activities_involve_reporting_entity": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC810-L0035"
+            },
+            "biz_override_entity_provides_over_half_subordinated_support": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC810-L0033"
+            },
+            "biz_override_securitization_asset_backed_or_single_lessee": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC810-L0034"
+            },
+            "elects_non_pbe_common_control_vie_alternative": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0036"
+            }
+          }
+        },
+        "vie_qualification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "holds_contractual_or_ownership_variable_interest",
+            "is_decision_maker_or_service_provider",
+            "decision_maker_fee_is_commensurate_and_at_market",
+            "other_interests_including_proportional_cc_related_party_are_insignificant",
+            "equity_investment_at_risk_is_sufficient_for_expected_losses",
+            "equity_group_at_risk_has_power_to_direct_significant_activities",
+            "lp_has_substantive_simple_majority_kickout_or_participating_rights",
+            "equity_group_at_risk_has_obligation_to_absorb_expected_losses",
+            "equity_group_at_risk_has_right_to_receive_expected_residual_returns",
+            "voting_rights_disproportionate_to_economic_obligations_or_returns",
+            "substantially_all_activities_involve_disproportionately_few_voting_party",
+            "holds_equity_method_or_fair_value_investment_if_unconsolidated"
+          ],
+          "properties": {
+            "holds_contractual_or_ownership_variable_interest": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC810-L0050"
+            },
+            "is_decision_maker_or_service_provider": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC810-L0052"
+            },
+            "decision_maker_fee_is_commensurate_and_at_market": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC810-L0045"
+            },
+            "other_interests_including_proportional_cc_related_party_are_insignificant": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC810-L0054"
+            },
+            "equity_investment_at_risk_is_sufficient_for_expected_losses": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC810-L0049"
+            },
+            "equity_group_at_risk_has_power_to_direct_significant_activities": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0047"
+            },
+            "lp_has_substantive_simple_majority_kickout_or_participating_rights": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0053"
+            },
+            "equity_group_at_risk_has_obligation_to_absorb_expected_losses": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0046"
+            },
+            "equity_group_at_risk_has_right_to_receive_expected_residual_returns": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0048"
+            },
+            "voting_rights_disproportionate_to_economic_obligations_or_returns": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0056"
+            },
+            "substantially_all_activities_involve_disproportionately_few_voting_party": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC810-L0055"
+            },
+            "holds_equity_method_or_fair_value_investment_if_unconsolidated": {
+              "type": "string",
+              "enum": [
+                "EQUITY_METHOD_ASC323",
+                "EQUITY_SECURITY_ASC321",
+                "NONE"
+              ],
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC810-L0051"
+            }
+          }
+        },
+        "primary_beneficiary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "has_unilateral_power_over_most_significant_activities",
+            "power_is_shared_requiring_mutual_consent_deadlock",
+            "has_potentially_significant_loss_obligation_or_benefit_right",
+            "related_party_group_under_common_control_meets_pb_collectively",
+            "reporting_entity_most_closely_associated_in_common_control_group",
+            "related_party_de_facto_agent_exists_outside_common_control",
+            "reporting_entity_most_closely_associated_among_de_facto_agents",
+            "specified_assets_are_sole_source_of_payment_for_specified_liabilities_silo",
+            "reporting_entity_is_primary_beneficiary_of_silo"
+          ],
+          "properties": {
+            "has_unilateral_power_over_most_significant_activities": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0019"
+            },
+            "power_is_shared_requiring_mutual_consent_deadlock": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0020"
+            },
+            "has_potentially_significant_loss_obligation_or_benefit_right": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC810-L0018"
+            },
+            "related_party_group_under_common_control_meets_pb_collectively": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0022"
+            },
+            "reporting_entity_most_closely_associated_in_common_control_group": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0025"
+            },
+            "related_party_de_facto_agent_exists_outside_common_control": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0021"
+            },
+            "reporting_entity_most_closely_associated_among_de_facto_agents": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0024"
+            },
+            "specified_assets_are_sole_source_of_payment_for_specified_liabilities_silo": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC810-L0026"
+            },
+            "reporting_entity_is_primary_beneficiary_of_silo": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0023"
+            }
+          }
+        },
+        "voting_model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "holds_greater_than_fifty_percent_voting_interest",
+            "noncontrolling_holders_have_substantive_participating_rights",
+            "noncontrolling_holders_have_only_protective_rights",
+            "is_general_partner_of_limited_partnership",
+            "single_limited_partner_holds_over_50pct_substantive_kickout_rights",
+            "single_limited_partner_holds_substantive_participating_rights"
+          ],
+          "properties": {
+            "holds_greater_than_fifty_percent_voting_interest": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0057"
+            },
+            "noncontrolling_holders_have_substantive_participating_rights": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0060"
+            },
+            "noncontrolling_holders_have_only_protective_rights": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0059"
+            },
+            "is_general_partner_of_limited_partnership": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0058"
+            },
+            "single_limited_partner_holds_over_50pct_substantive_kickout_rights": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0061"
+            },
+            "single_limited_partner_holds_substantive_participating_rights": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0062"
+            }
+          }
+        },
+        "changes_and_deconsolidation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "initial_vie_under_common_control_carryover",
+            "initial_vie_is_a_business_asc805",
+            "initial_vie_business_exchanged_primarily_for_equity_interests",
+            "initial_vie_nonbusiness_fv_differs_from_consideration_and_nci",
+            "parent_ownership_percentage_changed_this_period",
+            "parent_retains_controlling_financial_interest_after_change",
+            "parent_lost_controlling_financial_interest_deconsolidation",
+            "deconsolidation_retains_noncontrolling_equity_interest",
+            "deconsolidation_is_in_scope_of_asc606_customer_contract",
+            "deconsolidation_transfers_nonfinancial_assets_to_noncustomer_asc610_20",
+            "subsidiary_equity_issuance_dilutes_parent_without_control_loss"
+          ],
+          "properties": {
+            "initial_vie_under_common_control_carryover": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0007"
+            },
+            "initial_vie_is_a_business_asc805": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_2_QUASI_SUBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0005"
+            },
+            "initial_vie_business_exchanged_primarily_for_equity_interests": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC810-L0004"
+            },
+            "initial_vie_nonbusiness_fv_differs_from_consideration_and_nci": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC810-L0006"
+            },
+            "parent_ownership_percentage_changed_this_period": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "ERP_CATALOG_OR_BILLING",
+              "x-node-id": "ASC810-L0009"
+            },
+            "parent_retains_controlling_financial_interest_after_change": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0010"
+            },
+            "parent_lost_controlling_financial_interest_deconsolidation": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0008"
+            },
+            "deconsolidation_retains_noncontrolling_equity_interest": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC810-L0002"
+            },
+            "deconsolidation_is_in_scope_of_asc606_customer_contract": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC810-L0001"
+            },
+            "deconsolidation_transfers_nonfinancial_assets_to_noncustomer_asc610_20": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CONTRACT_TEXT",
+              "x-node-id": "ASC810-L0003"
+            },
+            "subsidiary_equity_issuance_dilutes_parent_without_control_loss": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0011"
+            }
+          }
+        },
+        "private_entity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "common_control_exists_between_reporting_and_legal_entity",
+            "legal_entity_is_not_a_pbe",
+            "common_control_parent_is_not_a_pbe",
+            "reporting_entity_has_direct_or_indirect_voe_controlling_interest",
+            "reporting_entity_is_nfp_or_ebp_excluded_from_pcc_alternative"
+          ],
+          "properties": {
+            "common_control_exists_between_reporting_and_legal_entity": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0027"
+            },
+            "legal_entity_is_not_a_pbe": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0029"
+            },
+            "common_control_parent_is_not_a_pbe": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0028"
+            },
+            "reporting_entity_has_direct_or_indirect_voe_controlling_interest": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0030"
+            },
+            "reporting_entity_is_nfp_or_ebp_excluded_from_pcc_alternative": {
+              "$ref": "#/$defs/triStateOrLegacyBool",
+              "x-epistemic-tier": "TIER_1_OBJECTIVE",
+              "x-discovery-source": "CREDIT_OR_LEGAL_FILE",
+              "x-node-id": "ASC810-L0031"
+            }
+          }
+        }
+      }
+    },
+    "evidence_map": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fact_id",
+          "source_doc_id",
+          "section_or_page",
+          "verbatim_quote"
+        ],
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_doc_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "section_or_page": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verbatim_quote": {
+            "type": "string",
+            "minLength": 5
+          }
+        }
+      }
+    },
+    "computed": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "resolved_judgments": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "asc810_to_asc805_initial_vie_and_acquirer": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        },
+        "asc810_to_asc805_50_common_control_carryover": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        },
+        "asc810_to_asc606_or_610_20_deconsolidation": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        },
+        "asc810_to_asc323_or_321_unconsolidated_investment": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        },
+        "asc810_to_asc946_or_842_scope_and_lease_stubs": {
+          "$ref": "#/$defs/verifiedJudgmentSlot"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "triStateOrLegacyBool": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNCLEAR"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "nullableTriStateOrLegacyBool": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNCLEAR"
+          ]
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "verifiedJudgmentSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "verified_gates_passed"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verified_gates_passed": {
+          "type": "boolean"
+        },
+        "memo_id": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

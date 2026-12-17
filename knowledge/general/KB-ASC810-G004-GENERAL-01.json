@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC810-G004-GENERAL-01",
+  "node_id": "ASC810-G004",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS",
+    "INDUSTRIAL_MANUFACTURING"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "KC-810-02: VIE vs. Voting Interest Model Routing & Limited Partnership Kick-Out Rights",
+  "human_discovery_playbook": [
+    "Identify the investee's legal form early—corporations and limited partnerships (or similar LLCs) follow distinct power-and-kick-out evaluation paths.",
+    "For limited partnerships and similar LLCs, inspect the partnership agreement for substantive kick-out or participating rights exercisable by a simple majority (or lower) of unrelated limited partners; without them, the partnership defaults into the variable interest model.",
+    "Under the voting interest model for limited partnerships, remember that a general partner does not consolidate—only a single limited partner holding substantive >50% kick-out or participating rights consolidates."
+  ],
+  "agent_prompt_hint": "Test legal form first: a limited partnership lacking substantive simple-majority kick-out or participating rights is a VIE; under VOE, a general partner never consolidates and only a single limited partner with substantive kick-out or participating rights consolidates.",
+  "common_traps": [
+    "Treating a limited partnership general partner as the controlling consolidator under the voting interest model after kick-out rights remove the entity from VIE status.",
+    "Allowing protective veto rights held by minority corporate shareholders to block consolidation when they do not constitute substantive participating rights."
+  ],
+  "ip_provenance": "AI_DRAFT_SEED",
+  "status": "ACTIVE"
+}

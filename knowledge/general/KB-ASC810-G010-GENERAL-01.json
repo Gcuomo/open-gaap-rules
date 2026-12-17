@@ -1,0 +1,22 @@
+{
+  "kb_id": "KB-ASC810-G010-GENERAL-01",
+  "node_id": "ASC810-G010",
+  "industry_scope": [
+    "GENERAL",
+    "INDUSTRIAL_MANUFACTURING"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "KC-810-04: Private Company Common-Control VIE Accounting Alternative (4-Part Eligibility Gate)",
+  "human_discovery_playbook": [
+    "Confirm the reporting entity is a nonpublic business entity (not a public entity, not-for-profit organization, or employee benefit plan) before permitting the common-control VIE accounting alternative.",
+    "Verify all four bright-line criteria: common control between the reporting entity and legal entity, neither is a public business entity, the common-control parent is not a public business entity, and the reporting entity does not directly or indirectly hold a voting-model controlling financial interest.",
+    "Confirm that electing the alternative applies consistently across all eligible common-control entities and pairs with enhanced related-party disclosures (including related-party lease arrangements)."
+  ],
+  "agent_prompt_hint": "Gate the private-company common-control VIE bypass strictly on nonpublic status and all four bright-line prerequisites; if any prerequisite fails, proceed through full VIE evaluation.",
+  "common_traps": [
+    "Applying the private-company common-control VIE alternative to a single entity selectively instead of as an entity-wide accounting policy election.",
+    "Overlooking that an indirect voting-interest controlling financial interest disqualifies use of the common-control VIE bypass."
+  ],
+  "ip_provenance": "AI_DRAFT_SEED",
+  "status": "ACTIVE"
+}

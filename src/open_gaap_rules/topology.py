@@ -797,3 +797,186 @@ def route_asc805_leaf_to_gate_path(json_path: str, schema_name: str = "") -> str
     if p.startswith("/facts/measurement_period/"):
         return "asc805.measurement_period.cutoff_and_pushdown"
     return "asc805.private_entity.pcc_intangible_alternative"
+
+
+# ---------------------------------------------------------------------------
+# ASC 810 Consolidation v0.1 Topology (Strictly Isolated Topic #6)
+# 6 Branches (B001..B006), 10 Deterministic Gates (G001..G010), 5 Handoffs
+# ---------------------------------------------------------------------------
+
+ASC810_ROOT_CANONICAL_PATH = "asc810"
+ASC810_ROOT_LABEL = "U.S. GAAP ASC 810 Consolidation Engine (VIE & VOE Models, v0.1)"
+ASC810_ROOT_PACKAGE = "usgaap.asc810.main"
+ASC810_ROOT_ASC_POINTERS: tuple[str, ...] = (
+    "ASC 810-10-15-10",
+    "ASC 810-10-15-14",
+    "ASC 810-10-25-38A",
+    "ASC 810-10-40-4",
+)
+
+# 6 Decision Branch Hubs (ASC810-B001..B006)
+ASC810_BRANCH_SPECS: tuple[tuple[str, str, str], ...] = (
+    ("asc810.scope", "Branch 1: General Scope & VIE Subsection Exceptions", "usgaap.asc810.scope"),
+    ("asc810.vie_qualification", "Branch 2: Variable Interest, Decision-Maker Fee & VIE Qualification", "usgaap.asc810.vie_qualification"),
+    ("asc810.primary_beneficiary", "Branch 3: Primary Beneficiary, Related-Party Tiebreaker & Silos", "usgaap.asc810.primary_beneficiary"),
+    ("asc810.voting_model", "Branch 4: Voting Interest Control Gate (Corp & LP Kick-Out)", "usgaap.asc810.voting_model"),
+    ("asc810.changes_and_deconsolidation", "Branch 5: Initial Consolidation, Ownership Changes & Deconsolidation", "usgaap.asc810.changes_and_deconsolidation"),
+    ("asc810.private_entity", "Branch 6: Non-PBE Common-Control VIE Alternative (ASU 2018-17)", "usgaap.asc810.private_entity"),
+)
+
+# 10 Deterministic Gates (ASC810-G001..G010)
+ASC810_GATE_SPECS: tuple[tuple[str, str, str, str], ...] = (
+    (
+        "scope",
+        "asc810.scope",
+        "asc810.scope.general_scope_exceptions",
+        "General ASC 810 Scope Exceptions (Legal Entity, EBP, ASC 946, Govt, MMF)",
+    ),
+    (
+        "scope",
+        "asc810.scope",
+        "asc810.scope.vie_subsection_exceptions",
+        "VIE Subsection Scope Exceptions (Business Scope, NFP, Pre-2004, Non-PBE)",
+    ),
+    (
+        "vie_qualification",
+        "asc810.vie_qualification",
+        "asc810.vie_qualification.variable_interest_and_fee_gate",
+        "Variable Interest & Decision-Maker Fee Exemption (ASU 2018-17)",
+    ),
+    (
+        "vie_qualification",
+        "asc810.vie_qualification",
+        "asc810.vie_qualification.vie_characteristics",
+        "VIE Qualification Characteristics (Equity, Power, LP Kick-Out & Anti-Abuse)",
+    ),
+    (
+        "primary_beneficiary",
+        "asc810.primary_beneficiary",
+        "asc810.primary_beneficiary.dual_prong_power_and_economics",
+        "Primary Beneficiary Dual-Prong Test (Unilateral Power + Significant Economics)",
+    ),
+    (
+        "primary_beneficiary",
+        "asc810.primary_beneficiary",
+        "asc810.primary_beneficiary.related_party_tiebreaker_and_silo",
+        "Related-Party Common-Control Tiebreaker & Silo Consolidation",
+    ),
+    (
+        "voting_model",
+        "asc810.voting_model",
+        "asc810.voting_model.voting_interest_control_gate",
+        "Voting Interest Control Gate (Corp >50% & LP Single-LP Kick-Out, ASU 2015-02)",
+    ),
+    (
+        "changes_and_deconsolidation",
+        "asc810.changes_and_deconsolidation",
+        "asc810.changes_and_deconsolidation.initial_consolidation_and_asc805",
+        "Initial VIE Consolidation & ASC 805 / ASU 2025-03 Handoff",
+    ),
+    (
+        "changes_and_deconsolidation",
+        "asc810.changes_and_deconsolidation",
+        "asc810.changes_and_deconsolidation.ownership_changes_and_deconsolidation",
+        "Ownership Changes (APIC Equity Transaction) & Deconsolidation",
+    ),
+    (
+        "private_entity",
+        "asc810.private_entity",
+        "asc810.private_entity.non_pbe_common_control_vie_alternative",
+        "Private Company Common-Control VIE Alternative (ASU 2018-17 4-Part Gate)",
+    ),
+)
+
+# 5 Ordered Handoffs: H001->ASC805, H002->ASC805-50, H003->ASC606/610-20, H004->ASC323/321, H005->ASC946/842
+ASC810_HANDOFF_ORDER: tuple[str, ...] = (
+    "asc810_to_asc805_initial_vie_and_acquirer",
+    "asc810_to_asc805_50_common_control_carryover",
+    "asc810_to_asc606_or_610_20_deconsolidation",
+    "asc810_to_asc323_or_321_unconsolidated_investment",
+    "asc810_to_asc946_or_842_scope_and_lease_stubs",
+)
+
+ASC810_HANDOFF_TO_GATE: dict[str, str] = {
+    "asc810_to_asc805_initial_vie_and_acquirer": "asc810.changes_and_deconsolidation.initial_consolidation_and_asc805",
+    "asc810_to_asc805_50_common_control_carryover": "asc810.changes_and_deconsolidation.initial_consolidation_and_asc805",
+    "asc810_to_asc606_or_610_20_deconsolidation": "asc810.changes_and_deconsolidation.ownership_changes_and_deconsolidation",
+    "asc810_to_asc323_or_321_unconsolidated_investment": "asc810.voting_model.voting_interest_control_gate",
+    "asc810_to_asc946_or_842_scope_and_lease_stubs": "asc810.scope.general_scope_exceptions",
+}
+
+ASC810_GATE_ALLOWED_VERDICTS: dict[str, tuple[str, ...]] = {
+    "asc810_to_asc805_initial_vie_and_acquirer": (
+        "INITIAL_VIE_BUSINESS_EQUITY_EXCHANGE_ASU2025_03_ASC805",
+        "INITIAL_VIE_BUSINESS_ACQUISITION_METHOD_ASC805",
+        "INITIAL_VIE_NONBUSINESS_NO_GOODWILL_GAIN_LOSS",
+    ),
+    "asc810_to_asc805_50_common_control_carryover": (
+        "INITIAL_VIE_COMMON_CONTROL_CARRYOVER_ASC805_50",
+    ),
+    "asc810_to_asc606_or_610_20_deconsolidation": (
+        "DECONSOLIDATE_ROUTE_ASC606_CUSTOMER_CONTRACT",
+        "DECONSOLIDATE_ROUTE_ASC610_20_NONFINANCIAL_TRANSFER",
+        "DECONSOLIDATE_REMEASURE_RETAINED_FV_PNL",
+    ),
+    "asc810_to_asc323_or_321_unconsolidated_investment": (
+        "DO_NOT_CONSOLIDATE",
+    ),
+    "asc810_to_asc946_or_842_scope_and_lease_stubs": (
+        "SCOPE_EXCEPTION_INVESTMENT_COMPANY_ASC946",
+        "IN_SCOPE_EVALUATE_VIE_EXCEPTIONS",
+    ),
+}
+
+
+def route_asc810_leaf_to_gate_path(json_path: str, schema_name: str = "") -> str:
+    """Assign each ASC 810 schema leaf deterministically to its primary Rego gate path."""
+    del schema_name
+    p = json_path
+    if p == "/facts/header/policy_effective_asu_2025_03":
+        return "asc810.changes_and_deconsolidation.initial_consolidation_and_asc805"
+    if p == "/facts/header/is_initial_consolidation_event":
+        return "asc810.changes_and_deconsolidation.initial_consolidation_and_asc805"
+    if p == "/facts/header/entity_legal_form":
+        return "asc810.vie_qualification.vie_characteristics"
+    if p.startswith("/facts/header/"):
+        return "asc810.scope.general_scope_exceptions"
+    if p in {
+        "/facts/scope/investee_is_legal_entity",
+        "/facts/scope/investee_is_employee_benefit_plan",
+        "/facts/scope/reporting_entity_is_investment_company_asc946",
+        "/facts/scope/investee_is_governmental_entity",
+        "/facts/scope/investee_is_money_market_fund",
+    }:
+        return "asc810.scope.general_scope_exceptions"
+    if p.startswith("/facts/scope/"):
+        return "asc810.scope.vie_subsection_exceptions"
+    if p in {
+        "/facts/vie_qualification/holds_contractual_or_ownership_variable_interest",
+        "/facts/vie_qualification/is_decision_maker_or_service_provider",
+        "/facts/vie_qualification/decision_maker_fee_is_commensurate_and_at_market",
+        "/facts/vie_qualification/other_interests_including_proportional_cc_related_party_are_insignificant",
+    }:
+        return "asc810.vie_qualification.variable_interest_and_fee_gate"
+    if p.startswith("/facts/vie_qualification/"):
+        return "asc810.vie_qualification.vie_characteristics"
+    if p in {
+        "/facts/primary_beneficiary/has_unilateral_power_over_most_significant_activities",
+        "/facts/primary_beneficiary/power_is_shared_requiring_mutual_consent_deadlock",
+        "/facts/primary_beneficiary/has_potentially_significant_loss_obligation_or_benefit_right",
+    }:
+        return "asc810.primary_beneficiary.dual_prong_power_and_economics"
+    if p.startswith("/facts/primary_beneficiary/"):
+        return "asc810.primary_beneficiary.related_party_tiebreaker_and_silo"
+    if p.startswith("/facts/voting_model/"):
+        return "asc810.voting_model.voting_interest_control_gate"
+    if p in {
+        "/facts/changes_and_deconsolidation/initial_vie_under_common_control_carryover",
+        "/facts/changes_and_deconsolidation/initial_vie_is_a_business_asc805",
+        "/facts/changes_and_deconsolidation/initial_vie_business_exchanged_primarily_for_equity_interests",
+        "/facts/changes_and_deconsolidation/initial_vie_nonbusiness_fv_differs_from_consideration_and_nci",
+    }:
+        return "asc810.changes_and_deconsolidation.initial_consolidation_and_asc805"
+    if p.startswith("/facts/changes_and_deconsolidation/"):
+        return "asc810.changes_and_deconsolidation.ownership_changes_and_deconsolidation"
+    return "asc810.private_entity.non_pbe_common_control_vie_alternative"

@@ -1,0 +1,933 @@
+{
+  "schema_version": "1.0.0",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "namespace": "ASC810",
+  "gates": {
+    "ASC810-G001": {
+      "gate_id": "ASC810-G001",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc810_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g001_not_legal_entity",
+          "label": "Investee is not a separate legal entity",
+          "verdict": "OUT_OF_SCOPE_NOT_A_LEGAL_ENTITY",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0039",
+            "comparator": "EQ",
+            "value": "NO"
+          }
+        },
+        {
+          "branch_id": "g001_employee_benefit_plan",
+          "label": "Investee is an employee benefit plan carved out from consolidation",
+          "verdict": "SCOPE_EXCEPTION_EMPLOYEE_BENEFIT_PLAN",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0037",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g001_investment_company",
+          "label": "Reporting entity is an investment company applying fair value measurement",
+          "verdict": "SCOPE_EXCEPTION_INVESTMENT_COMPANY_ASC946",
+          "emitted_handoff_id": "ASC810-H005",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0044",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g001_governmental_entity",
+          "label": "Investee is a governmental organization excluded from consolidation",
+          "verdict": "SCOPE_EXCEPTION_GOVERNMENTAL_ENTITY",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0038",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g001_money_market_fund",
+          "label": "Investee is a qualifying money market fund excluded from consolidation",
+          "verdict": "SCOPE_EXCEPTION_MONEY_MARKET_FUND",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0040",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g001_in_scope",
+          "label": "Legal entity enters consolidation scope for VIE subsection screening",
+          "verdict": "IN_SCOPE_EVALUATE_VIE_EXCEPTIONS",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC810-G002": {
+      "gate_id": "ASC810-G002",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc810_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g002_nfp_exception",
+          "label": "Not-for-profit investee excluded from VIE subsection and routed to voting model",
+          "verdict": "VIE_EXCEPTION_NFP_ROUTE_VOE",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0041",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g002_pre_2004_exception",
+          "label": "Pre-2004 grandfathering or exhaustive information-unavailable exception routes to voting model",
+          "verdict": "VIE_EXCEPTION_PRE_2004_ROUTE_VOE",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0043",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g002_delegate_non_pbe_common_control",
+          "label": "Entity elects private-company common-control VIE alternative delegated to Gate G010",
+          "verdict": "DELEGATE_NON_PBE_COMMON_CONTROL_G010",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0036",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g002_business_scope_exception",
+          "label": "Investee meets business definition with zero override conditions; bypasses VIE model to voting model",
+          "verdict": "VIE_EXCEPTION_BUSINESS_SCOPE_ROUTE_VOE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0042",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0032",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0035",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0033",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0034",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_proceed_to_vie",
+          "label": "No VIE subsection scope exception applies; proceed to variable interest evaluation",
+          "verdict": "PROCEED_TO_VIE_ANALYSIS",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC810-G003": {
+      "gate_id": "ASC810-G003",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc810_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g003_decision_maker_fee_exempt",
+          "label": "Decision-maker fee is commensurate and at-market with insignificant direct and proportional indirect interests",
+          "verdict": "DECISION_MAKER_FEE_EXEMPT_NO_VARIABLE_INTEREST",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0052",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0045",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0054",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_no_variable_interest",
+          "label": "Reporting entity holds no contractual or ownership variable interest",
+          "verdict": "NO_CONSOLIDATION_NO_VARIABLE_INTEREST",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0050",
+            "comparator": "EQ",
+            "value": "NO"
+          }
+        },
+        {
+          "branch_id": "g003_holds_variable_interest",
+          "label": "Reporting entity holds a variable interest; proceed to VIE qualification gate",
+          "verdict": "HOLDS_VARIABLE_INTEREST_EVALUATE_VIE",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC810-G004": {
+      "gate_id": "ASC810-G004",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc810_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g004_insufficient_equity_at_risk",
+          "label": "Total equity investment at risk is insufficient to finance expected losses without subordinated support",
+          "verdict": "VIE_INSUFFICIENT_EQUITY_AT_RISK",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0049",
+            "comparator": "EQ",
+            "value": "NO"
+          }
+        },
+        {
+          "branch_id": "g004_lp_lacks_kickout_or_participating",
+          "label": "Limited partnership or similar entity lacks substantive simple-majority kick-out or participating rights",
+          "verdict": "VIE_LP_LACKS_KICKOUT_OR_PARTICIPATING_RIGHTS",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0014",
+                "comparator": "IN",
+                "value": [
+                  "LIMITED_PARTNERSHIP",
+                  "LLC_SIMILAR_TO_LP"
+                ]
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0053",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_equity_group_lacks_control",
+          "label": "Equity holders at risk as a group lack power, expected loss obligation, or expected residual return right",
+          "verdict": "VIE_EQUITY_GROUP_LACKS_CONTROL_CHARACTERISTICS",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0047",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0046",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0048",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_anti_abuse_disproportionate_voting",
+          "label": "Disproportionate voting rights paired with substantially-all activities trigger VIE status",
+          "verdict": "VIE_ANTI_ABUSE_DISPROPORTIONATE_VOTING",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0056",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0055",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_voting_interest_entity",
+          "label": "No VIE characteristic triggered; evaluate under Voting Interest Model",
+          "verdict": "VOTING_INTEREST_ENTITY",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC810-G005": {
+      "gate_id": "ASC810-G005",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc810_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g005_shared_power_deadlock",
+          "label": "Power over most significant activities is shared requiring mutual consent deadlock",
+          "verdict": "NO_PRIMARY_BENEFICIARY_SHARED_POWER_DEADLOCK",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0020",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g005_primary_beneficiary_dual_prong",
+          "label": "Reporting entity holds both unilateral power and potentially significant economics",
+          "verdict": "PRIMARY_BENEFICIARY_CONSOLIDATE_VIE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0019",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0018",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g005_no_single_pb",
+          "label": "No single party satisfies both prongs alone; evaluate related-party tiebreaker and silos",
+          "verdict": "NO_SINGLE_PRIMARY_BENEFICIARY_CHECK_RELATED_PARTIES",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC810-G006": {
+      "gate_id": "ASC810-G006",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc810_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g006_silo_consolidation",
+          "label": "Specified assets are sole source of payment for specified liabilities and reporting entity is silo primary beneficiary",
+          "verdict": "CONSOLIDATE_SILO_DEEMED_SEPARATE_ENTITY",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0026",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0023",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_common_control_tiebreaker",
+          "label": "Common-control related-party group meets primary beneficiary criteria collectively and reporting entity is most closely associated",
+          "verdict": "CONSOLIDATE_VIE_COMMON_CONTROL_TIEBREAKER",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0022",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0025",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_de_facto_agent_tiebreaker",
+          "label": "Related-party de facto agent group meets primary beneficiary criteria and reporting entity is most closely associated",
+          "verdict": "CONSOLIDATE_VIE_DE_FACTO_AGENT_TIEBREAKER",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0021",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0024",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_no_pb_do_not_consolidate",
+          "label": "Reporting entity is neither primary beneficiary nor silo consolidator",
+          "verdict": "NO_PRIMARY_BENEFICIARY_DO_NOT_CONSOLIDATE",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC810-G007": {
+      "gate_id": "ASC810-G007",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc810_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g007_lp_gp_no_voe_control",
+          "label": "General partner of a voting-interest limited partnership does not consolidate under voting model",
+          "verdict": "DO_NOT_CONSOLIDATE_LP_GP_NO_VOE_CONTROL",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0014",
+                "comparator": "IN",
+                "value": [
+                  "LIMITED_PARTNERSHIP",
+                  "LLC_SIMILAR_TO_LP"
+                ]
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0058",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_lp_single_lp_kickout",
+          "label": "Single limited partner holding majority substantive kick-out rights consolidates",
+          "verdict": "CONSOLIDATE_VOE_LP_SINGLE_LP_KICKOUT",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0014",
+                "comparator": "IN",
+                "value": [
+                  "LIMITED_PARTNERSHIP",
+                  "LLC_SIMILAR_TO_LP"
+                ]
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0061",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_lp_single_lp_participating",
+          "label": "Single limited partner holding substantive participating rights consolidates",
+          "verdict": "CONSOLIDATE_VOE_LP_SINGLE_LP_PARTICIPATING",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0014",
+                "comparator": "IN",
+                "value": [
+                  "LIMITED_PARTNERSHIP",
+                  "LLC_SIMILAR_TO_LP"
+                ]
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0062",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_lp_default_no_consolidate",
+          "label": "Voting-interest limited partnership without single-partner kick-out or participating rights is not consolidated",
+          "verdict": "DO_NOT_CONSOLIDATE",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0014",
+            "comparator": "IN",
+            "value": [
+              "LIMITED_PARTNERSHIP",
+              "LLC_SIMILAR_TO_LP"
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_corp_substantive_participating_blocks",
+          "label": "Substantive noncontrolling participating rights overcome majority corporate voting ownership",
+          "verdict": "DO_NOT_CONSOLIDATE_SUBSTANTIVE_PARTICIPATING_RIGHTS",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0057",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0060",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_corp_majority_voting_consolidate",
+          "label": "Majority voting ownership without substantive noncontrolling participating rights consolidates",
+          "verdict": "CONSOLIDATE_VOE_CORP_MAJORITY_VOTING",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0057",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g007_default_do_not_consolidate",
+          "label": "Voting interest control threshold is not met",
+          "verdict": "DO_NOT_CONSOLIDATE",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC810-G008": {
+      "gate_id": "ASC810-G008",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc810_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g008_not_initial_consolidation",
+          "label": "Not an initial consolidation event",
+          "verdict": "NOT_INITIAL_CONSOLIDATION_EVENT",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0016",
+            "comparator": "EQ",
+            "value": "NO"
+          }
+        },
+        {
+          "branch_id": "g008_common_control_carryover",
+          "label": "Initial VIE consolidation under common control applies carryover basis",
+          "verdict": "INITIAL_VIE_COMMON_CONTROL_CARRYOVER_ASC805_50",
+          "emitted_handoff_id": "ASC810-H002",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0007",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g008_vie_business_equity_exchange",
+          "label": "Initial VIE business exchanged primarily for equity routes to business combination acquirer evaluation",
+          "verdict": "INITIAL_VIE_BUSINESS_EQUITY_EXCHANGE_ASU2025_03_ASC805",
+          "emitted_handoff_id": "ASC810-H001",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0005",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0017",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0004",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g008_vie_business_standard",
+          "label": "Initial consolidation of a VIE business routes to acquisition-method accounting",
+          "verdict": "INITIAL_VIE_BUSINESS_ACQUISITION_METHOD_ASC805",
+          "emitted_handoff_id": "ASC810-H001",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0005",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g008_vie_nonbusiness_gain_loss",
+          "label": "Initial consolidation of a non-business VIE recognizes no goodwill and records net difference in earnings",
+          "verdict": "INITIAL_VIE_NONBUSINESS_NO_GOODWILL_GAIN_LOSS",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0006",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g008_vie_nonbusiness_no_gain_loss",
+          "label": "Initial consolidation of a non-business VIE with zero goodwill and zero initial gain or loss",
+          "verdict": "INITIAL_VIE_NONBUSINESS_NO_GOODWILL_NO_GAIN_LOSS",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC810-G009": {
+      "gate_id": "ASC810-G009",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc810_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g009_deconsolidate_customer_contract",
+          "label": "Loss of control in a customer contract routes to revenue recognition guidance",
+          "verdict": "DECONSOLIDATE_ROUTE_ASC606_CUSTOMER_CONTRACT",
+          "emitted_handoff_id": "ASC810-H003",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0008",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0001",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g009_deconsolidate_nonfinancial_transfer",
+          "label": "Loss of control transferring nonfinancial assets to a noncustomer routes to nonfinancial transfer guidance",
+          "verdict": "DECONSOLIDATE_ROUTE_ASC610_20_NONFINANCIAL_TRANSFER",
+          "emitted_handoff_id": "ASC810-H003",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0008",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0003",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g009_deconsolidate_fv_pnl",
+          "label": "Loss of control derecognizes subsidiary and remeasures any retained interest at fair value through earnings",
+          "verdict": "DECONSOLIDATE_REMEASURE_RETAINED_FV_PNL",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0008",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g009_ownership_change_equity_txn",
+          "label": "Ownership percentage change retaining control is accounted for as an equity transaction in paid-in capital",
+          "verdict": "EQUITY_TRANSACTION_ADJUST_APIC_NO_PNL",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC810-L0009",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC810-L0011",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  }
+                ]
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0010",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g009_no_change_or_deconsolidation",
+          "label": "No parent ownership change or deconsolidation occurred",
+          "verdict": "NO_OWNERSHIP_CHANGE_OR_DECONSOLIDATION",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC810-G010": {
+      "gate_id": "ASC810-G010",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc810_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g010_pbe_violation",
+          "label": "Public entity attempting to elect private-company common-control VIE alternative",
+          "verdict": "PBE_COMMON_CONTROL_VIE_ALTERNATIVE_VIOLATION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "SHARED_CONTEXT",
+                "path": "shared_context.entity.entity_is_pbe",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0036",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g010_pbe_not_eligible",
+          "label": "Public entity not eligible for private-company common-control VIE alternative",
+          "verdict": "PBE_NOT_ELIGIBLE",
+          "when": {
+            "op": "SHARED_CONTEXT",
+            "path": "shared_context.entity.entity_is_pbe",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g010_nfp_or_ebp_ineligible",
+          "label": "Not-for-profit entity or employee benefit plan is excluded from private-company alternative",
+          "verdict": "NFP_OR_EBP_INELIGIBLE_FOR_PCC_VIE_ALTERNATIVE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0036",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0031",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g010_non_pbe_four_part_bypass",
+          "label": "Nonpublic entity satisfies all four bright-line criteria and bypasses VIE model to voting model",
+          "verdict": "NON_PBE_COMMON_CONTROL_VIE_BYPASS_TO_VOE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0036",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0027",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0029",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0028",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC810-L0030",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g010_non_pbe_criteria_unmet",
+          "label": "Nonpublic entity elected alternative but failed one or more criteria; must apply VIE model",
+          "verdict": "NON_PBE_COMMON_CONTROL_CRITERIA_UNMET_APPLY_VIE",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC810-L0036",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g010_non_pbe_standard_default",
+          "label": "Nonpublic entity applying standard VIE evaluation",
+          "verdict": "NON_PBE_STANDARD_VIE_EVALUATION",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    }
+  }
+}
