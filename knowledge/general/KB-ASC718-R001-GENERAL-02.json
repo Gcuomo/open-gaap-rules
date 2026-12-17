@@ -18,6 +18,6 @@
     "Hardcoding business-combination allocation or diluted EPS formulas directly inside ASC 718 modules instead of emitting structured cross-topic hook signals.",
     "Omitting tax-deduction or dilutive-share flags on equity-classified employee RSU and stock option grants."
   ],
-  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "ip_provenance": "AI_DRAFT_SEED",
   "status": "ACTIVE"
 }

@@ -25,6 +25,8 @@
           "code",
           "title",
           "short_title",
+          "category",
+          "maturity",
           "status",
           "order",
           "root_node_id",
@@ -61,6 +63,28 @@
           "short_title": {
             "type": "string",
             "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "General Principles",
+              "Presentation",
+              "Assets",
+              "Liabilities",
+              "Equity",
+              "Revenue",
+              "Expenses",
+              "Broad Transactions",
+              "Industry"
+            ]
+          },
+          "maturity": {
+            "type": "string",
+            "enum": [
+              "v0.1_draft",
+              "cpa_reviewed",
+              "production"
+            ]
           },
           "status": {
             "type": "string",

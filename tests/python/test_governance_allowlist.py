@@ -11,7 +11,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from open_gaap_rules.paths import get_engine_paths
+from open_gaap_rules.paths import active_topic_ids, get_engine_paths
 from open_gaap_rules.verifiers.governance import (
     ACCESS_REQUEST_URL,
     check_tier_a_moderator,
@@ -117,7 +117,7 @@ def test_repo_contributors_json_conforms_to_schema_and_seeds_gcuomo() -> None:
         "tier_a_moderator",
         "schema_maintainer",
     }
-    assert set(gcuomo["topics"]) == {"asc606", "asc842", "asc718"}
+    assert set(gcuomo["topics"]) == set(active_topic_ids(repo_root=REPO_ROOT))
 
 
 def test_submitter_authorized_and_case_insensitive_matching() -> None:
