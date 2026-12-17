@@ -604,3 +604,196 @@ def route_asc718_leaf_to_gate_path(json_path: str, schema_name: str = "") -> str
     if p.startswith("/facts/modifications/"):
         return "asc718.modifications.type_matrix_and_reclassification"
     return "asc718.private_entity.non_pbe_expedients"
+
+
+# ---------------------------------------------------------------------------
+# ASC 805 Business Combinations v0.1 Topology (Strictly Isolated Topic #4)
+# 6 Branches (B001..B006), 10 Deterministic Gates (G001..G010), 5 Handoffs
+# ---------------------------------------------------------------------------
+
+ASC805_ROOT_CANONICAL_PATH = "asc805"
+ASC805_ROOT_LABEL = "U.S. GAAP ASC 805 Business Combinations Engine (v0.1)"
+ASC805_ROOT_PACKAGE = "usgaap.asc805.main"
+ASC805_ROOT_ASC_POINTERS: tuple[str, ...] = (
+    "ASC 805-10-15-4",
+    "ASC 805-10-25-1",
+    "ASC 805-20-25-1",
+)
+
+# 6 Decision Branch Hubs (ASC805-B001..B006)
+ASC805_BRANCH_SPECS: tuple[tuple[str, str, str], ...] = (
+    ("asc805.scope_business", "Branch 1: Scope, Carve-Outs & Business Definition", "usgaap.asc805.scope_business"),
+    ("asc805.acquirer", "Branch 2: Accounting Acquirer & VIE Override", "usgaap.asc805.acquirer"),
+    ("asc805.consideration", "Branch 3: Consideration, Earnouts & Replacement Awards", "usgaap.asc805.consideration"),
+    ("asc805.recognition_exceptions", "Branch 4: Intangibles, Goodwill & Recognition Exceptions", "usgaap.asc805.recognition_exceptions"),
+    ("asc805.measurement_period", "Branch 5: Measurement Period Cutoff & Pushdown Election", "usgaap.asc805.measurement_period"),
+    ("asc805.private_entity", "Branch 6: Non-PBE Intangible Accounting Alternative", "usgaap.asc805.private_entity"),
+)
+
+# 10 Deterministic Gates (ASC805-G001..G010)
+# Tuple of (rego_module_stem, branch_canonical_path, gate_canonical_path, label)
+ASC805_GATE_SPECS: tuple[tuple[str, str, str, str], ...] = (
+    (
+        "scope_business",
+        "asc805.scope_business",
+        "asc805.scope_business.scope_and_carveouts",
+        "Scope & Carve-Outs (Control, Common Control, JV ASU 2023-05, NFP)",
+    ),
+    (
+        "scope_business",
+        "asc805.scope_business",
+        "asc805.scope_business.screen_test_and_substantive_process",
+        "Screen Test & Substantive Process (ASU 2017-01 vs. ASC 805-50)",
+    ),
+    (
+        "acquirer",
+        "asc805.acquirer",
+        "asc805.acquirer.accounting_acquirer_and_vie",
+        "Accounting Acquirer & VIE Override (incl. ASU 2025-03)",
+    ),
+    (
+        "consideration",
+        "asc805.consideration",
+        "asc805.consideration.separate_transactions_and_earnout",
+        "Separate Transactions, Acquisition Costs & Contingent Consideration",
+    ),
+    (
+        "consideration",
+        "asc805.consideration",
+        "asc805.consideration.replacement_share_based_awards",
+        "Replacement Share-Based Awards (Obligated Split vs. Voluntary ASC 718)",
+    ),
+    (
+        "recognition_exceptions",
+        "asc805.recognition_exceptions",
+        "asc805.recognition_exceptions.intangibles_goodwill_and_bargain",
+        "Identifiable Intangibles, Goodwill, Step Acquisition & Bargain Purchase",
+    ),
+    (
+        "recognition_exceptions",
+        "asc805.recognition_exceptions",
+        "asc805.recognition_exceptions.acquired_leases_asc842",
+        "Acquired Leases Recognition Exception (ASC 842)",
+    ),
+    (
+        "recognition_exceptions",
+        "asc805.recognition_exceptions",
+        "asc805.recognition_exceptions.acquired_revenue_asu2021_08",
+        "Acquired Revenue Contracts Exception (ASU 2021-08 / ASC 606)",
+    ),
+    (
+        "measurement_period",
+        "asc805.measurement_period",
+        "asc805.measurement_period.cutoff_and_pushdown",
+        "Measurement Period 12-Month Cutoff & Pushdown Election",
+    ),
+    (
+        "private_entity",
+        "asc805.private_entity",
+        "asc805.private_entity.pcc_intangible_alternative",
+        "Non-PBE PCC Intangible Accounting Alternative (ASC 350-20 Pairing)",
+    ),
+)
+
+# 5 Ordered Handoffs: H001->ASC718, H002->ASC842, H003->ASC606, H004->ASC805-50, H005->Downstream/PPA
+ASC805_HANDOFF_ORDER: tuple[str, ...] = (
+    "asc805_to_asc718_replacement_awards",
+    "asc805_to_asc842_acquired_leases",
+    "asc805_to_asc606_acquired_revenue",
+    "asc805_to_asc805_50_asset_or_carryover",
+    "asc805_downstream_and_ppa_judgment",
+)
+
+ASC805_HANDOFF_TO_GATE: dict[str, str] = {
+    "asc805_to_asc718_replacement_awards": "asc805.consideration.replacement_share_based_awards",
+    "asc805_to_asc842_acquired_leases": "asc805.recognition_exceptions.acquired_leases_asc842",
+    "asc805_to_asc606_acquired_revenue": "asc805.recognition_exceptions.acquired_revenue_asu2021_08",
+    "asc805_to_asc805_50_asset_or_carryover": "asc805.scope_business.screen_test_and_substantive_process",
+    "asc805_downstream_and_ppa_judgment": "asc805.recognition_exceptions.intangibles_goodwill_and_bargain",
+}
+
+ASC805_GATE_ALLOWED_VERDICTS: dict[str, tuple[str, ...]] = {
+    "asc805_to_asc718_replacement_awards": (
+        "OBLIGATED_SPLIT_CONSIDERATION_AND_ASC718",
+        "VOLUNTARY_100PCT_POST_COMBO_ASC718",
+        "NO_REPLACEMENT_AWARDS",
+    ),
+    "asc805_to_asc842_acquired_leases": (
+        "RETAIN_CLASSIFICATION_REMEASURE_ACQUIRER_IBR",
+        "SHORT_TERM_LEASE_EXEMPTION_APPLIED",
+        "MODIFIED_LEASE_REASSESS_UNDER_ASC842",
+        "NO_ACQUIRED_LEASES",
+    ),
+    "asc805_to_asc606_acquired_revenue": (
+        "MEASURE_CONTRACT_BALANCES_UNDER_ASC606_ASU2021_08",
+        "NO_ACQUIRED_REVENUE_CONTRACTS",
+    ),
+    "asc805_to_asc805_50_asset_or_carryover": (
+        "BUSINESS_COMBINATION_IN_SCOPE",
+        "ROUTE_ASSET_ACQUISITION_ASC805_50",
+    ),
+    "asc805_downstream_and_ppa_judgment": (
+        "RECOGNIZE_GOODWILL_RESIDUAL",
+        "RECOGNIZE_BARGAIN_PURCHASE_GAIN_AFTER_REASSESSMENT",
+        "BARGAIN_PURCHASE_REASSESSMENT_REQUIRED",
+    ),
+}
+
+
+def route_asc805_leaf_to_gate_path(json_path: str, schema_name: str = "") -> str:
+    """Assign each ASC 805 schema leaf deterministically to its primary Rego gate path."""
+    del schema_name
+    p = json_path
+    if p == "/facts/header/policy_effective_asu_2025_03":
+        return "asc805.acquirer.accounting_acquirer_and_vie"
+    if p == "/facts/header/elects_short_term_acquired_lease_policy":
+        return "asc805.recognition_exceptions.acquired_leases_asc842"
+    if p == "/facts/header/has_measurement_period_adjustment_event":
+        return "asc805.measurement_period.cutoff_and_pushdown"
+    if p in {
+        "/facts/header/has_acquisition_deferred_tax_impact",
+        "/facts/header/triggers_asc810_consolidation_entry",
+        "/facts/header/meets_sec_reg_sx_rule_3_05_significance",
+    }:
+        return "asc805.recognition_exceptions.intangibles_goodwill_and_bargain"
+    if p in {
+        "/facts/header/transaction_id",
+        "/facts/header/transaction_date_iso",
+        "/facts/scope_business/acquirer_obtains_control_over_target",
+        "/facts/scope_business/entities_under_common_control_transfer",
+        "/facts/scope_business/is_joint_venture_formation_entity",
+        "/facts/scope_business/is_not_for_profit_combination",
+    }:
+        return "asc805.scope_business.scope_and_carveouts"
+    if p.startswith("/facts/scope_business/"):
+        return "asc805.scope_business.screen_test_and_substantive_process"
+    if p.startswith("/facts/acquirer/"):
+        return "asc805.acquirer.accounting_acquirer_and_vie"
+    if p in {
+        "/facts/consideration/has_replacement_share_based_awards",
+        "/facts/consideration/acquirer_obligated_to_replace_acquiree_awards",
+        "/facts/consideration/replacement_award_has_pre_combination_service_portion",
+        "/facts/consideration/replacement_award_fv_exceeds_acquiree_award_fv",
+    }:
+        return "asc805.consideration.replacement_share_based_awards"
+    if p.startswith("/facts/consideration/"):
+        return "asc805.consideration.separate_transactions_and_earnout"
+    if p in {
+        "/facts/recognition/has_acquired_leases",
+        "/facts/recognition/acquired_lease_role",
+        "/facts/recognition/acquired_lease_modified_at_acquisition",
+        "/facts/recognition/acquired_lease_remaining_term_12m_or_less",
+        "/facts/recognition/acquired_lease_has_off_market_terms",
+    }:
+        return "asc805.recognition_exceptions.acquired_leases_asc842"
+    if p in {
+        "/facts/recognition/has_acquired_customer_revenue_contracts",
+        "/facts/recognition/elects_asu_2021_08_aggregate_modifications_expedient",
+        "/facts/recognition/elects_asu_2021_08_acquisition_date_ssp_expedient",
+    }:
+        return "asc805.recognition_exceptions.acquired_revenue_asu2021_08"
+    if p.startswith("/facts/recognition/"):
+        return "asc805.recognition_exceptions.intangibles_goodwill_and_bargain"
+    if p.startswith("/facts/measurement_period/"):
+        return "asc805.measurement_period.cutoff_and_pushdown"
+    return "asc805.private_entity.pcc_intangible_alternative"

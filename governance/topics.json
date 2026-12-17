@@ -116,6 +116,41 @@
         "usgaap/asc718/main/proof_trace"
       ],
       "opa_extra_entrypoints": []
+    },
+    {
+      "id": "asc805",
+      "namespace": "ASC805",
+      "code": "ASC 805",
+      "title": "Business Combinations",
+      "short_title": "Business Combinations",
+      "category": "Broad Transactions",
+      "maturity": "v0.1_draft",
+      "status": "active",
+      "order": 4,
+      "root_node_id": "ASC805-R001",
+      "policy_dir": "rego/usgaap/asc805",
+      "node_index_path": "metadata/asc805_node_index.json",
+      "gate_logic_path": "metadata/asc805_gate_logic.json",
+      "descriptions_path": "metadata/asc805_descriptions.json",
+      "bundle_dir": "dist/asc805-bundle",
+      "conformance_dir": "examples/conformance/asc805",
+      "core_schema_path": "schemas/asc805_transaction_core.schema.json",
+      "schema_paths": [
+        "schemas/asc805_transaction_core.schema.json"
+      ],
+      "policy_roots": [
+        "asc805"
+      ],
+      "bundle_scope": "usgaap.asc805",
+      "opa_source_paths": [
+        "data/",
+        "rego/usgaap/asc805/"
+      ],
+      "opa_entrypoints": [
+        "usgaap/asc805/main/decision",
+        "usgaap/asc805/main/proof_trace"
+      ],
+      "opa_extra_entrypoints": []
     }
   ]
 }

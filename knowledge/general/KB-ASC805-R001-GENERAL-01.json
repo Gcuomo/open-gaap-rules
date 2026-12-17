@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC805-R001-GENERAL-01",
+  "node_id": "ASC805-R001",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS",
+    "INDUSTRIAL_MANUFACTURING"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "KC-805-02: Exogenous Purchase Price Allocation Valuation Boundary",
+  "human_discovery_playbook": [
+    "Confirm that all fair-value measurements—such as MPEEM customer-relationship models, relief-from-royalty trade-name valuations, Monte Carlo earnout simulations, and Black-Scholes replacement award values—are performed externally by qualified valuation specialists and supplied as verified boolean/cutoff inputs.",
+    "Keep deterministic rules strictly focused on accounting classification, recognition exceptions, goodwill versus bargain-purchase reassessment gates, and cross-topic handoffs rather than re-implementing valuation math.",
+    "Ensure any preliminary purchase price allocation open at period end is tracked against the strict 12-month / 365-day measurement period cutoff in ASC805-G009."
+  ],
+  "agent_prompt_hint": "Never encode MPEEM, relief-from-royalty, Monte Carlo, Black-Scholes, or present-value math in ASC 805 Rego; extract verified exogenous boolean flags and cutoff integers from the valuation report and transaction agreement.",
+  "common_traps": [
+    "Recording a bargain purchase gain directly from an unreviewed preliminary valuation model without completing the mandatory reassessment gate in ASC805-G006.",
+    "Treating post-acquisition valuation adjustments triggered by post-close operational events as measurement-period goodwill adjustments."
+  ],
+  "ip_provenance": "AI_DRAFT_SEED",
+  "status": "ACTIVE"
+}

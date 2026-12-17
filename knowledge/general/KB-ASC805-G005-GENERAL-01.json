@@ -1,0 +1,22 @@
+{
+  "kb_id": "KB-ASC805-G005-GENERAL-01",
+  "node_id": "ASC805-G005",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS"
+  ],
+  "entry_type": "PRACTICE_TRAP",
+  "title": "KC-805-03: Replacement Share-Based Awards & Continuing-Employment Earnouts (ASC 805 -> ASC 718)",
+  "human_discovery_playbook": [
+    "Inspect every seller earnout agreement for an automatic-forfeiture-upon-termination clause: under the OVERRIDE_FIRST bright line in ASC805-G004, automatic forfeiture upon employment termination forces 100% post-combination compensation expense regardless of purchase-agreement labeling.",
+    "For replacement share-based awards in ASC805-G005, verify whether the acquirer was obligated under the acquiree plan or merger agreement to issue replacements (split pre-combination service value into purchase consideration and post-combination/excess fair value into ASC 718 compensation) versus voluntary replacements (100% post-combination compensation under ASC 718).",
+    "Route post-combination measurement, classification, and attribution cleanly via outbound handoff ASC805-H001 to the ASC 718 engine."
+  ],
+  "agent_prompt_hint": "Check earnout_automatically_forfeited_upon_employment_termination first with OVERRIDE_FIRST precedence, and separate obligated vs. voluntary replacement share-based awards before delegating to ASC 718 via ASC805-H001.",
+  "common_traps": [
+    "Treating a founder earnout that forfeits upon voluntary resignation as contingent purchase consideration instead of post-combination compensation.",
+    "Including voluntary replacement share-based awards or excess replacement fair value inside goodwill purchase consideration."
+  ],
+  "ip_provenance": "AI_DRAFT_SEED",
+  "status": "ACTIVE"
+}

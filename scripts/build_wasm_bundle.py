@@ -304,6 +304,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Target output directory for ASC 718 bundle (default: dist/asc718-bundle).",
     )
     parser.add_argument(
+        "--asc805-output-dir",
+        default=None,
+        help="Target output directory for ASC 805 bundle (default: dist/asc805-bundle).",
+    )
+    parser.add_argument(
         "--meta-output-dir",
         default=None,
         help="Target output directory for Meta Router bundle (default: dist/meta-router-bundle).",
@@ -325,6 +330,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Skip building the ASC 718 bundle.",
     )
     parser.add_argument(
+        "--skip-asc805",
+        action="store_true",
+        help="Skip building the ASC 805 bundle.",
+    )
+    parser.add_argument(
         "--skip-meta-router",
         action="store_true",
         help="Skip building the Meta Router bundle.",
@@ -341,6 +351,7 @@ def main(argv: list[str] | None = None) -> int:
         "asc606": args.output_dir,
         "asc842": args.asc842_output_dir,
         "asc718": args.asc718_output_dir,
+        "asc805": args.asc805_output_dir,
     }
     for tcfg in load_topics(status="active"):
         if selected_topics is not None and tcfg.id not in selected_topics:
@@ -348,6 +359,8 @@ def main(argv: list[str] | None = None) -> int:
         if tcfg.id == "asc842" and args.skip_asc842:
             continue
         if tcfg.id == "asc718" and args.skip_asc718:
+            continue
+        if tcfg.id == "asc805" and args.skip_asc805:
             continue
         tmeta = build_topic_wasm_bundle(
             tcfg.id,

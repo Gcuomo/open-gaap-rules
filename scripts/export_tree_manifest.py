@@ -25,6 +25,8 @@ from open_gaap_rules.topics import active_topic_ids, get_topic
 from open_gaap_rules.topology import (
     ASC718_GATE_ALLOWED_VERDICTS,
     ASC718_GATE_SPECS,
+    ASC805_GATE_ALLOWED_VERDICTS,
+    ASC805_GATE_SPECS,
     ASC842_GATE_ALLOWED_VERDICTS,
     ASC842_REGO_MODULE_TO_GATE,
     REGO_MODULE_TO_GATE,
@@ -45,6 +47,7 @@ _TOPIC_TOPOLOGY_HOOKS: dict[str, tuple[Mapping[str, Any] | tuple[tuple[str, str,
     "asc606": (REGO_MODULE_TO_GATE, GATE_ALLOWED_VERDICTS),
     "asc842": (ASC842_REGO_MODULE_TO_GATE, ASC842_GATE_ALLOWED_VERDICTS),
     "asc718": (ASC718_GATE_SPECS, ASC718_GATE_ALLOWED_VERDICTS),
+    "asc805": (ASC805_GATE_SPECS, ASC805_GATE_ALLOWED_VERDICTS),
 }
 
 # Canonical calculator metadata mapping: computed field name -> (source_calculator, input_leaf_ids)
@@ -202,6 +205,36 @@ TOPIC_HANDOFF_PORTS: dict[str, tuple[dict[str, str], ...]] = {
             "direction": "OUTBOUND",
             "authority_pointer": "ASC 805-30-30-9",
             "label": "Reserved Business Combination Replacement Award Hook",
+        },
+    ),
+    "asc805": (
+        {
+            "port_id": "main.decision",
+            "target_topic": "ASC_718",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 805-30-30-9",
+            "label": "Delegate Replacement Share-Based Awards and Continuing-Employment Earnouts",
+        },
+        {
+            "port_id": "pipeline.decision",
+            "target_topic": "ASC_842",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 805-20-25-28A",
+            "label": "Delegate Acquired Lease Recognition and Remeasurement Exception",
+        },
+        {
+            "port_id": "pipeline.decision",
+            "target_topic": "ASC_606",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASU 2021-08",
+            "label": "Delegate Acquired Customer Revenue Contract Measurement Exception",
+        },
+        {
+            "port_id": "asset_acquisition.decision",
+            "target_topic": "ASC_805_50",
+            "direction": "OUTBOUND",
+            "authority_pointer": "ASC 805-50-30-1",
+            "label": "Carve Out Asset Acquisitions and Common-Control Carryover Transfers",
         },
     ),
 }

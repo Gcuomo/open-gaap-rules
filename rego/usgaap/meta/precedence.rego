@@ -40,6 +40,32 @@ _tier1_resolution := {
 } else := {
 	"tier": 1,
 	"status": "RESOLVED",
+	"primary_topic": "ASC_805_60",
+	"handoff_type": null,
+	"callee_topic": null,
+	"callee_port": null,
+	"authority_pointers": ["ASU 2023-05", "ASC 805-60-15-2"],
+	"rule_code": "TIER1_JV_FORMATION_ASU2023_05",
+} if {
+	object.get(_event, "is_joint_venture_formation", false) == true
+} else := {
+	"tier": 1,
+	"status": "RESOLVED",
+	"primary_topic": "ASC_805",
+	"handoff_type": null,
+	"callee_topic": null,
+	"callee_port": null,
+	"authority_pointers": ["ASC 805-10-15-4", "ASC 805-10-55-4"],
+	"rule_code": "TIER1_BUSINESS_COMBINATION",
+} if {
+	object.get(_event, "is_acquisition_or_transfer", false) == true
+	object.get(_event, "acquired_set_is_business", "NO") == "YES"
+	"ASC_805" in _claims
+	not "ASC_805_10" in _claims
+	not _is_tier2_805_exception
+} else := {
+	"tier": 1,
+	"status": "RESOLVED",
 	"primary_topic": "ASC_805_10",
 	"handoff_type": null,
 	"callee_topic": null,
@@ -70,7 +96,12 @@ _is_tier2_805_exception if {
 		"ACQUIRED_CONTRACT_ASSET_OR_LIABILITY",
 		"ACQUIRED_DEFERRED_TAX",
 		"REPLACEMENT_SHARE_BASED_AWARD",
+		"ACQUIRED_LEASE",
 	}
+}
+
+_is_tier2_805_exception if {
+	object.get(_event, "federated_port", "") == "evaluate_acquired_lease_asc842"
 }
 
 _is_ssp_delegation_request if {
@@ -141,11 +172,34 @@ _tier2_resolution := {
 } else := {
 	"tier": 2,
 	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_805",
+	"handoff_type": "SUBROUTINE_DELEGATION",
+	"callee_topic": "ASC_842",
+	"callee_port": "pipeline.decision",
+	"authority_pointers": ["ASC 805-20-25-28A", "ASC 805-20-30-24", "ASC 842-10-55-11"],
+	"rule_code": "TIER2_ASC805_YIELDS_TO_ASC842_ACQUIRED_LEASES",
+} if {
+	object.get(_event, "is_acquisition_or_transfer", false) == true
+	object.get(_event, "acquired_item_class", "") == "ACQUIRED_LEASE"
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
+	"primary_topic": "ASC_805",
+	"handoff_type": "SUBROUTINE_DELEGATION",
+	"callee_topic": "ASC_842",
+	"callee_port": "pipeline.decision",
+	"authority_pointers": ["ASC 805-20-25-28A", "ASC 805-20-30-24", "ASC 842-10-55-11"],
+	"rule_code": "TIER2_ASC805_YIELDS_TO_ASC842_ACQUIRED_LEASES",
+} if {
+	object.get(_event, "federated_port", "") == "evaluate_acquired_lease_asc842"
+} else := {
+	"tier": 2,
+	"status": "RESOLVED_WITH_HANDOFF",
 	"primary_topic": "ASC_805_20",
 	"handoff_type": "SUBROUTINE_DELEGATION",
 	"callee_topic": "ASC_718",
-	"callee_port": "replacement_award.decision",
-	"authority_pointers": ["ASC 805-20-30-21", "ASC 718-10-30-2"],
+	"callee_port": "main.decision",
+	"authority_pointers": ["ASC 805-20-30-21", "ASC 805-30-30-9", "ASC 718-10-30-2"],
 	"rule_code": "TIER2_ASC805_YIELDS_TO_ASC718",
 } if {
 	object.get(_event, "is_acquisition_or_transfer", false) == true
@@ -154,11 +208,11 @@ _tier2_resolution := {
 	"tier": 2,
 	"status": "RESOLVED_WITH_HANDOFF",
 	"primary_topic": "ASC_718",
-	"handoff_type": "RESERVED_REPLACEMENT_AWARD_HOOK",
+	"handoff_type": "SUBROUTINE_DELEGATION",
 	"callee_topic": "ASC_805",
-	"callee_port": "replacement_award.decision",
+	"callee_port": "main.decision",
 	"authority_pointers": ["ASC 805-30-30-9", "ASC 718-10-30-2"],
-	"rule_code": "TIER2_ASC718_RESERVED_ASC805_REPLACEMENT_AWARD",
+	"rule_code": "TIER2_ASC718_DELEGATES_REPLACEMENT_AWARD_TO_ASC805",
 } if {
 	_is_asc805_replacement_hook
 } else := {

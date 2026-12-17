@@ -200,6 +200,7 @@ def test_starter_knowledge_cards_validate_link_and_pass_ip_linter() -> None:
     assert len(loader.get_all_active_cards(namespace="ASC606")) == 5
     assert len(loader.get_all_active_cards(namespace="ASC842")) == 6
     assert len(loader.get_all_active_cards(namespace="ASC718")) == 5
+    assert len(loader.get_all_active_cards(namespace="ASC805")) == 5
 
     card_schema = json.loads(PATHS.knowledge_card_schema.read_text(encoding="utf-8"))
     allowed_provenance = set(card_schema["properties"]["ip_provenance"]["enum"])
