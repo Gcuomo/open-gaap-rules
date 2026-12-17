@@ -1,0 +1,22 @@
+{
+  "kb_id": "KB-ASC805-G003-GENERAL-01",
+  "node_id": "ASC805-G003",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS"
+  ],
+  "entry_type": "SEC_STAFF_THEME",
+  "title": "KC-805-05: VIE Accounting Acquirer Changes (ASU 2025-03) & SEC Reg S-X 11-01(d) Divergence",
+  "human_discovery_playbook": [
+    "When the legal acquiree is a variable interest entity (VIE) that meets the definition of a business and the transaction is effected primarily by exchanging equity interests, check policy_effective_asu_2025_03: when active, bypass the legacy automatic primary-beneficiary-as-acquirer rule and evaluate general voting, governance, and shell indicators to test for a reverse acquisition.",
+    "When the VIE business is acquired primarily for cash or assets (not primarily equity-exchanged), or when ASU 2025-03 is not yet effective, the VIE's primary beneficiary remains the accounting acquirer.",
+    "Separately alert SEC reporting teams via hooks.sec_sx_rule_3_05_note whenever an acquisition fails the ASU 2017-01 business definition (asset acquisition) yet still meets SEC Regulation S-X Rule 11-01(d)'s continuity-of-revenue-producing-activity test requiring Rule 3-05 historical financial statements."
+  ],
+  "agent_prompt_hint": "Check policy_effective_asu_2025_03 alongside legal_acquiree_is_vie and transaction_effected_primarily_by_exchanging_equity in ASC805-G003, and flag sec_sx_rule_3_05_note separately because SEC Rule 11-01(d) diverges from ASU 2017-01.",
+  "common_traps": [
+    "Automatically assigning the primary beneficiary as accounting acquirer in a post-ASU 2025-03 equity-exchanged SPAC or Up-C acquisition of a VIE business.",
+    "Assuming an ASU 2017-01 asset acquisition conclusion automatically exempts an SEC registrant from Reg S-X Rule 3-05 financial statements."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

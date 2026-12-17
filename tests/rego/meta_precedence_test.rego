@@ -232,15 +232,81 @@ test_asc718_standalone_dual_customer_and_asc805_replacement_routes if {
 	cust_from_606.callee_port == "main.decision"
 	cust_from_606.handoff_type == "DUAL_TOPIC_MEASUREMENT_AND_PRESENTATION"
 
-	# 4. Reserved M&A replacement award handoff stub (ASC 718 -> ASC 805)
-	ma_stub := precedence.decision with input as {
+	# 4. Live M&A replacement award handoff (ASC 718 -> ASC 805)
+	ma_handoff := precedence.decision with input as {
 		"event": {"is_replacement_award_in_business_combination": true},
 		"claiming_topics": ["ASC_718", "ASC_805"],
 	}
-	ma_stub.tier == 2
-	ma_stub.status == "RESOLVED_WITH_HANDOFF"
-	ma_stub.primary_topic == "ASC_718"
-	ma_stub.callee_topic == "ASC_805"
-	ma_stub.callee_port == "replacement_award.decision"
-	ma_stub.handoff_type == "RESERVED_REPLACEMENT_AWARD_HOOK"
+	ma_handoff.tier == 2
+	ma_handoff.status == "RESOLVED_WITH_HANDOFF"
+	ma_handoff.primary_topic == "ASC_718"
+	ma_handoff.callee_topic == "ASC_805"
+	ma_handoff.callee_port == "main.decision"
+	ma_handoff.handoff_type == "SUBROUTINE_DELEGATION"
+}
+
+test_asc805_standalone_carveouts_and_live_three_topic_handoffs if {
+	# 1. Standalone ASC 805 business combination
+	bc := precedence.decision with input as {
+		"shared_context": {"transaction": {"entities_under_common_control": "NO"}},
+		"event": {"is_acquisition_or_transfer": true, "acquired_set_is_business": "YES"},
+		"claiming_topics": ["ASC_805"],
+	}
+	bc.tier == 1
+	bc.status == "RESOLVED"
+	bc.primary_topic == "ASC_805"
+	bc.rule_code == "TIER1_BUSINESS_COMBINATION"
+
+	# 2. Asset acquisition carve-out -> ASC 805-50
+	asset_acq := precedence.decision with input as {
+		"shared_context": {"transaction": {"entities_under_common_control": "NO"}},
+		"event": {"is_acquisition_or_transfer": true, "acquired_set_is_business": "NO"},
+		"claiming_topics": ["ASC_805", "ASC_805_50"],
+	}
+	asset_acq.tier == 1
+	asset_acq.primary_topic == "ASC_805_50"
+	asset_acq.rule_code == "TIER1_ASSET_ACQUISITION"
+
+	# 3. JV formation carve-out -> ASC 805-60 (ASU 2023-05)
+	jv := precedence.decision with input as {
+		"event": {"is_joint_venture_formation": true},
+		"claiming_topics": ["ASC_805", "ASC_805_60"],
+	}
+	jv.tier == 1
+	jv.primary_topic == "ASC_805_60"
+	"ASU 2023-05" in jv.authority_pointers
+
+	# 4. Live ASC 805 -> ASC 718 replacement share-based awards
+	rep := precedence.decision with input as {
+		"event": {"is_acquisition_or_transfer": true, "acquired_item_class": "REPLACEMENT_SHARE_BASED_AWARD"},
+		"claiming_topics": ["ASC_805", "ASC_718"],
+	}
+	rep.tier == 2
+	rep.status == "RESOLVED_WITH_HANDOFF"
+	rep.callee_topic == "ASC_718"
+	rep.callee_port == "main.decision"
+	rep.handoff_type == "SUBROUTINE_DELEGATION"
+
+	# 5. Live ASC 805 -> ASC 842 acquired leases exception
+	leases := precedence.decision with input as {
+		"event": {"is_acquisition_or_transfer": true, "acquired_item_class": "ACQUIRED_LEASE"},
+		"claiming_topics": ["ASC_805", "ASC_842"],
+	}
+	leases.tier == 2
+	leases.status == "RESOLVED_WITH_HANDOFF"
+	leases.primary_topic == "ASC_805"
+	leases.callee_topic == "ASC_842"
+	leases.callee_port == "pipeline.decision"
+	leases.rule_code == "TIER2_ASC805_YIELDS_TO_ASC842_ACQUIRED_LEASES"
+
+	# 6. Live ASC 805 -> ASC 606 acquired revenue contracts (ASU 2021-08)
+	rev := precedence.decision with input as {
+		"event": {"is_acquisition_or_transfer": true, "acquired_item_class": "ACQUIRED_CONTRACT_ASSET_OR_LIABILITY"},
+		"claiming_topics": ["ASC_805", "ASC_606"],
+	}
+	rev.tier == 2
+	rev.status == "RESOLVED_WITH_HANDOFF"
+	rev.callee_topic == "ASC_606"
+	rev.callee_port == "pipeline.decision"
+	"ASU 2021-08" in rev.authority_pointers
 }

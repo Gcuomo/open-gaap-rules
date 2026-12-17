@@ -110,7 +110,7 @@ def test_asc842_six_knowledge_cards_validate_link_ip_clean_and_format_hints() ->
     asc606_cards = loader.get_all_active_cards(namespace="ASC606")
     asc842_cards = loader.get_all_active_cards(namespace="ASC842")
 
-    assert len(all_cards) == 16
+    assert len(all_cards) == 21
     assert len(asc606_cards) == 5
     assert len(asc842_cards) == 6
 
@@ -222,7 +222,10 @@ def test_build_isolated_asc842_wasm_bundle_and_static_topic_isolation(tmp_path: 
             str(asc842_dir),
             "--meta-output-dir",
             str(meta_dir),
-            "--skip-asc718",
+            "--topic",
+            "asc606",
+            "--topic",
+            "asc842",
         ],
         cwd=str(PATHS.engine_root),
         capture_output=True,

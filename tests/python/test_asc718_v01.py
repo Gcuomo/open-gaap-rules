@@ -187,12 +187,13 @@ def test_meta_router_live_asc718_and_dual_customer_routes() -> None:
     assert dual_customer["callee_topic"] == "ASC_606"
     assert dual_customer["handoff_type"] == "DUAL_TOPIC_MEASUREMENT_AND_PRESENTATION"
 
-    ma_stub = runner.eval_meta_precedence(
+    ma_handoff = runner.eval_meta_precedence(
         {
             "event": {"is_replacement_award_in_business_combination": True},
             "claiming_topics": ["ASC_718", "ASC_805"],
         }
     )
-    assert ma_stub["status"] == "RESOLVED_WITH_HANDOFF"
-    assert ma_stub["callee_topic"] == "ASC_805"
-    assert ma_stub["handoff_type"] == "RESERVED_REPLACEMENT_AWARD_HOOK"
+    assert ma_handoff["status"] == "RESOLVED_WITH_HANDOFF"
+    assert ma_handoff["callee_topic"] == "ASC_805"
+    assert ma_handoff["callee_port"] == "main.decision"
+    assert ma_handoff["handoff_type"] == "SUBROUTINE_DELEGATION"

@@ -40,6 +40,9 @@ _SLUG_TOKEN_REPLACEMENTS: dict[str, str] = {
     "asc480": "mandatory redemption",
     "asc815": "derivative",
     "asc805": "business combination",
+    "asc810": "consolidation",
+    "asc350": "goodwill",
+    "asc250": "error",
     "asc740": "income tax",
     "asc260": "earnings per share",
     "asc340": "acquisition",
@@ -48,12 +51,26 @@ _SLUG_TOKEN_REPLACEMENTS: dict[str, str] = {
     "asc944": "insurance",
     "asc310": "financial",
     "asu": "updated",
-    "asu2021": "variable",
+    "asu2021": "acquired contract",
     "asu2023": "common",
     "asu2024": "profits interest",
     "asu2025": "customer award",
-    "2025": "customer",
+    "2021": "acquired",
+    "08": "contracts",
+    "2025": "updated",
+    "03": "acquirer",
     "04": "rules",
+    "50": "asset",
+    "20": "",
+    "350": "",
+    "810": "",
+    "sec": "regulatory",
+    "sx": "filing",
+    "pcc": "private company",
+    "vie": "variable interest",
+    "spac": "SPAC",
+    "mgmt": "management",
+    "ppa": "purchase allocation",
     "409a": "tax appraisal",
     "pi": "profits interest",
     "perf": "performance",
@@ -305,6 +322,55 @@ _CUSTOM_NODE_SUMMARIES: dict[str, tuple[str, str, str, str]] = {
         "Blocks public entities from electing private-company valuation expedients while tracking valid nonpublic elections.",
         "Validate nonpublic practical expedient eligibility and adjust measurement basis accordingly.",
     ),
+    # ASC 805 Root & Branches
+    "ASC805-R001": (
+        "Business Combinations Engine",
+        "Top-level deterministic rules engine orchestrating acquisition scope, business definition, acquirer identification, consideration, recognition exceptions, and measurement period cutoffs.",
+        "Separates acquisition-method legal and accounting rule routing from exogenous purchase price allocation models while preserving strict cross-topic isolation.",
+        "Deliver reproducible business combination accounting conclusions with explicit cross-topic handoffs and audit traces.",
+    ),
+    "ASC805-B001": (
+        "Scope and Business Definition",
+        "Decision branch screening control transfers, common-control and joint-venture carve-outs, concentration screen tests, and substantive process tests.",
+        "Short-circuits asset acquisitions and carved-out transfers before acquisition-method accounting executes.",
+        "Route each transaction cleanly to business combination accounting, asset acquisition, or an excluded scope.",
+    ),
+    "ASC805-B002": (
+        "Accounting Acquirer Branch",
+        "Decision branch identifying the accounting acquirer across voting control, governance, shell structures, and variable interest equity-exchange overrides.",
+        "Determines which entity's assets and liabilities are measured at fair value and whether reverse acquisition accounting applies.",
+        "Assign a deterministic accounting acquirer conclusion.",
+    ),
+    "ASC805-B003": (
+        "Consideration and Awards Branch",
+        "Decision branch separating transaction costs, preexisting settlements, earnout forfeiture triggers, and replacement share-based awards.",
+        "Prevents post-combination compensation and separate transactions from contaminating purchase consideration transferred.",
+        "Classify contingent consideration and route replacement awards cleanly to the share-based payment engine.",
+    ),
+    "ASC805-B004": (
+        "Recognition Exceptions Branch",
+        "Decision branch evaluating identifiable intangibles, goodwill versus bargain purchase reassessment, acquired leases, and acquired customer contracts.",
+        "Enforces recognition exceptions for leases and customer contracts while gating bargain purchase gains on mandatory reassessment.",
+        "Determine recognition treatment and emit scoped cross-topic delegation handoffs.",
+    ),
+    "ASC805-B005": (
+        "Measurement Period Cutoff Branch",
+        "Decision branch testing the twelve-month measurement period cap, acquisition-date fact availability, error routing, and standalone pushdown elections.",
+        "Separates qualifying goodwill adjustments from post-acquisition earnings items and prior-period error corrections.",
+        "Assign exact measurement-period adjustment treatment and pushdown status.",
+    ),
+    "ASC805-B006": (
+        "Private Company Alternative Branch",
+        "Decision branch gating the private-company intangible accounting alternative on nonpublic status and paired goodwill amortization elections.",
+        "Blocks public entities and unpaired elections while tracking noncompete and customer intangible subsumption into goodwill.",
+        "Validate private-company intangible alternative eligibility deterministically.",
+    ),
+}
+
+
+_CUSTOM_LEAF_LABELS: dict[str, str] = {
+    "ASC805-L0061": "Similar Group Concentration Screen",
+    "ASC805-L0062": "Single Asset Concentration Screen",
 }
 
 
@@ -540,7 +606,7 @@ def draft_topic_descriptions(topic: str) -> dict[str, Any]:
 
         prop_name = str(leaf["json_path"]).split("/")[-1]
         words = _clean_identifier_words(prop_name)
-        dlabel = _format_display_label(words)
+        dlabel = _CUSTOM_LEAF_LABELS.get(lid, _format_display_label(words))
         plabel = _format_predicate_label(words)
 
         tier = _TIER_READABLE.get(str(leaf["x_epistemic_tier"]), "observable")

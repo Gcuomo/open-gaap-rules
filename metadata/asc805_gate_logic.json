@@ -1,0 +1,954 @@
+{
+  "schema_version": "1.0.0",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "namespace": "ASC805",
+  "gates": {
+    "ASC805-G001": {
+      "gate_id": "ASC805-G001",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc805_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g001_common_control_carryover",
+          "label": "Common-control transfer carved out to carryover basis",
+          "verdict": "CARVE_OUT_COMMON_CONTROL_ASC805_50_CARRYOVER",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC805-L0050",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g001_jv_formation_new_basis",
+          "label": "Joint venture formation carved out to new basis accounting",
+          "verdict": "CARVE_OUT_JV_FORMATION_ASU2023_05_NEW_BASIS",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC805-L0058",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g001_nfp_carveout",
+          "label": "Not-for-profit combination carved out",
+          "verdict": "CARVE_OUT_NFP_COMBINATION_ASC958_805",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC805-L0059",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g001_no_control_obtained",
+          "label": "Acquirer does not obtain control over target",
+          "verdict": "OUT_OF_SCOPE_NO_CONTROL_ASC810",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC805-L0049",
+            "comparator": "EQ",
+            "value": "NO"
+          }
+        },
+        {
+          "branch_id": "g001_in_scope_evaluate_business",
+          "label": "Control obtained without scope carve-out",
+          "verdict": "IN_SCOPE_EVALUATE_BUSINESS_DEFINITION",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC805-G002": {
+      "gate_id": "ASC805-G002",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc805_main"
+      ],
+      "pass2_override": {
+        "handoff_id": "ASC805-H004",
+        "judgment_slot": "asc805_to_asc805_50_asset_or_carryover",
+        "valid_verdicts": [
+          "BUSINESS_COMBINATION_IN_SCOPE",
+          "ROUTE_ASSET_ACQUISITION_ASC805_50"
+        ]
+      },
+      "branches": [
+        {
+          "branch_id": "g002_screen_met_single_asset",
+          "label": "Single-asset concentration screen met",
+          "verdict": "ROUTE_ASSET_ACQUISITION_ASC805_50",
+          "emitted_handoff_id": "ASC805-H004",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC805-L0062",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g002_screen_met_similar_group",
+          "label": "Similar-asset concentration screen met without dissimilar overrides",
+          "verdict": "ROUTE_ASSET_ACQUISITION_ASC805_50",
+          "emitted_handoff_id": "ASC805-H004",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0061",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0054",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0052",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0053",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0051",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_business_without_outputs",
+          "label": "No outputs yet but organized workforce can convert inputs to outputs",
+          "verdict": "BUSINESS_COMBINATION_IN_SCOPE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0048",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0047",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0056",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0060",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_business_with_outputs",
+          "label": "Outputs present with inputs and a substantive process",
+          "verdict": "BUSINESS_COMBINATION_IN_SCOPE",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0048",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0047",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC805-L0056",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC805-L0057",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC805-L0055",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_substantive_process_unclear",
+          "label": "Organized workforce or input conversion capability unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC805-H004",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0056",
+                "comparator": "EQ",
+                "value": "UNCLEAR"
+              },
+              {
+                "op": "ALL_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC805-L0048",
+                    "comparator": "EQ",
+                    "value": "NO"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC805-L0060",
+                    "comparator": "EQ",
+                    "value": "UNCLEAR"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g002_lacks_substantive_process",
+          "label": "Acquired set lacks a substantive process and routes to asset acquisition",
+          "verdict": "ROUTE_ASSET_ACQUISITION_ASC805_50",
+          "emitted_handoff_id": "ASC805-H004",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC805-G003": {
+      "gate_id": "ASC805-G003",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc805_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g003_vie_equity_exchange_reverse_acq",
+          "label": "Variable interest entity equity-exchange policy override indicates reverse acquisition",
+          "verdict": "REVERSE_ACQUISITION_LEGAL_ACQUIREE_IS_ACQUIRER",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0004",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0006",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0020",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "ANY_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC805-L0003",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC805-L0002",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC805-L0005",
+                    "comparator": "EQ",
+                    "value": "YES"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_vie_equity_exchange_standard_acq",
+          "label": "Variable interest entity equity-exchange policy override resolves to legal acquirer",
+          "verdict": "STANDARD_ACQUISITION_LEGAL_ACQUIRER_IS_ACQUIRER",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0004",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0006",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0020",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_vie_primary_beneficiary",
+          "label": "Primary beneficiary is accounting acquirer for non-equity variable interest acquisition",
+          "verdict": "VIE_PRIMARY_BENEFICIARY_IS_ACQUIRER",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0004",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0001",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_reverse_acquisition",
+          "label": "Voting, governance, or shell indicators identify legal acquiree as accounting acquirer",
+          "verdict": "REVERSE_ACQUISITION_LEGAL_ACQUIREE_IS_ACQUIRER",
+          "when": {
+            "op": "ANY_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0003",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0002",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0005",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g003_standard_acquisition_default",
+          "label": "Legal acquirer is accounting acquirer",
+          "verdict": "STANDARD_ACQUISITION_LEGAL_ACQUIRER_IS_ACQUIRER",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC805-G004": {
+      "gate_id": "ASC805-G004",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc805_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g004_earnout_auto_forfeiture_override",
+          "label": "Automatic forfeiture upon employment termination forces post-combination compensation",
+          "verdict": "EARNOUT_AUTO_FORFEITURE_100PCT_POST_COMBO_COMPENSATION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0011",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0008",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_contingent_consideration_liability",
+          "label": "Earnout settled in cash or variable shares classified as liability",
+          "verdict": "CONTINGENT_CONSIDERATION_LIABILITY",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0011",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0009",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g004_contingent_consideration_equity",
+          "label": "Earnout classified in equity",
+          "verdict": "CONTINGENT_CONSIDERATION_EQUITY",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC805-L0011",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g004_standard_consideration_default",
+          "label": "Standard consideration without contingent earnout",
+          "verdict": "STANDARD_CONSIDERATION_NO_EARNOUT",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC805-G005": {
+      "gate_id": "ASC805-G005",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc805_main"
+      ],
+      "pass2_override": {
+        "handoff_id": "ASC805-H001",
+        "judgment_slot": "asc805_to_asc718_replacement_awards",
+        "valid_verdicts": [
+          "OBLIGATED_SPLIT_CONSIDERATION_AND_ASC718",
+          "VOLUNTARY_100PCT_POST_COMBO_ASC718",
+          "NO_REPLACEMENT_AWARDS"
+        ]
+      },
+      "branches": [
+        {
+          "branch_id": "g005_no_replacement_awards",
+          "label": "No replacement share-based awards issued",
+          "verdict": "NO_REPLACEMENT_AWARDS",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC805-L0013",
+            "comparator": "EQ",
+            "value": "NO"
+          }
+        },
+        {
+          "branch_id": "g005_voluntary_replacement_awards",
+          "label": "Voluntary replacement awards recognized fully as post-combination compensation",
+          "verdict": "VOLUNTARY_100PCT_POST_COMBO_ASC718",
+          "emitted_handoff_id": "ASC805-H001",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0013",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0007",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g005_obligated_replacement_awards",
+          "label": "Obligated replacement awards split between consideration and post-combination compensation",
+          "verdict": "OBLIGATED_SPLIT_CONSIDERATION_AND_ASC718",
+          "emitted_handoff_id": "ASC805-H001",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0013",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0007",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g005_ambiguous_obligation",
+          "label": "Replacement award obligation unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC805-H001",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC805-G006": {
+      "gate_id": "ASC805-G006",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc805_main"
+      ],
+      "pass2_override": {
+        "handoff_id": "ASC805-H005",
+        "judgment_slot": "asc805_downstream_and_ppa_judgment",
+        "valid_verdicts": [
+          "RECOGNIZE_GOODWILL_RESIDUAL",
+          "RECOGNIZE_BARGAIN_PURCHASE_GAIN_AFTER_REASSESSMENT",
+          "BARGAIN_PURCHASE_REASSESSMENT_REQUIRED"
+        ]
+      },
+      "branches": [
+        {
+          "branch_id": "g006_bargain_purchase_reassessment_required",
+          "label": "Net identifiable assets exceed consideration without mandatory reassessment",
+          "verdict": "BARGAIN_PURCHASE_REASSESSMENT_REQUIRED",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0046",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0045",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_bargain_purchase_gain_confirmed",
+          "label": "Bargain purchase gain permitted after mandatory reassessment confirmation",
+          "verdict": "RECOGNIZE_BARGAIN_PURCHASE_GAIN_AFTER_REASSESSMENT",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0046",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0045",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_bargain_purchase_reassessment_unclear",
+          "label": "Bargain purchase reassessment status unclear",
+          "verdict": "AMBIGUOUS_NEEDS_JUDGMENT",
+          "emitted_handoff_id": "ASC805-H005",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0046",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0045",
+                "comparator": "EQ",
+                "value": "UNCLEAR"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g006_goodwill_residual_default",
+          "label": "Recognize residual goodwill",
+          "verdict": "RECOGNIZE_GOODWILL_RESIDUAL",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC805-G007": {
+      "gate_id": "ASC805-G007",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc805_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g007_no_acquired_leases",
+          "label": "No acquired leases present",
+          "verdict": "NO_ACQUIRED_LEASES",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC805-L0041",
+            "comparator": "EQ",
+            "value": "NO"
+          }
+        },
+        {
+          "branch_id": "g007_modified_lease_reassess",
+          "label": "Acquired lease modified at acquisition triggers full lease reassessment",
+          "verdict": "MODIFIED_LEASE_REASSESS_UNDER_ASC842",
+          "emitted_handoff_id": "ASC805-H002",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0041",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0034",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_short_term_lease_exemption",
+          "label": "Lessee acquired lease with 12 months or less remaining applies short-term policy election",
+          "verdict": "SHORT_TERM_LEASE_EXEMPTION_APPLIED",
+          "emitted_handoff_id": "ASC805-H002",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0041",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0036",
+                "comparator": "EQ",
+                "value": "LESSEE"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0035",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0016",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g007_retain_classification_remeasure_ibr",
+          "label": "Unmodified acquired lease retains classification and remeasures at acquirer borrowing rate",
+          "verdict": "RETAIN_CLASSIFICATION_REMEASURE_ACQUIRER_IBR",
+          "emitted_handoff_id": "ASC805-H002",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC805-G008": {
+      "gate_id": "ASC805-G008",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc805_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g008_no_acquired_revenue_contracts",
+          "label": "No acquired customer revenue contracts present",
+          "verdict": "NO_ACQUIRED_REVENUE_CONTRACTS",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC805-L0040",
+            "comparator": "EQ",
+            "value": "NO"
+          }
+        },
+        {
+          "branch_id": "g008_measure_under_revenue_standard",
+          "label": "Measure acquired contract assets and liabilities under revenue accounting exception",
+          "verdict": "MEASURE_CONTRACT_BALANCES_UNDER_ASC606_ASU2021_08",
+          "emitted_handoff_id": "ASC805-H003",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC805-G009": {
+      "gate_id": "ASC805-G009",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc805_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g009_no_mp_adjustment_event",
+          "label": "No measurement period adjustment event",
+          "verdict": "NO_MEASUREMENT_PERIOD_ADJUSTMENT",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC805-L0018",
+            "comparator": "EQ",
+            "value": "NO"
+          }
+        },
+        {
+          "branch_id": "g009_error_correction",
+          "label": "Prior period accounting error routed to error correction",
+          "verdict": "ERROR_CORRECTION_ASC250",
+          "when": {
+            "op": "LEAF",
+            "leaf_id": "ASC805-L0028",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g009_adjust_goodwill_in_period_identified",
+          "label": "Within 365-day cap with acquisition-date facts unavailable at close adjusts goodwill",
+          "verdict": "ADJUST_GOODWILL_IN_PERIOD_IDENTIFIED_NO_RESTATEMENT",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0026",
+                "comparator": "LTE",
+                "value": 365
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0025",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0027",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g009_post_acquisition_earnings",
+          "label": "Outside measurement period or post-close event recognized in earnings",
+          "verdict": "RECOGNIZE_IN_POST_ACQUISITION_EARNINGS",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    },
+    "ASC805-G010": {
+      "gate_id": "ASC805-G010",
+      "evaluation_mode": "FIRST_MATCH_PRECEDENCE",
+      "scope": "CONTRACT",
+      "applicable_entrypoints": [
+        "asc805_main"
+      ],
+      "branches": [
+        {
+          "branch_id": "g010_pbe_pcc_violation",
+          "label": "Public entity attempting to elect private-company intangible alternative",
+          "verdict": "PBE_PCC_ALTERNATIVE_INELIGIBLE_VIOLATION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "SHARED_CONTEXT",
+                "path": "shared_context.entity.entity_is_pbe",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0030",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g010_pbe_not_eligible",
+          "label": "Public entity not eligible for private-company intangible alternative",
+          "verdict": "PBE_NOT_ELIGIBLE",
+          "when": {
+            "op": "SHARED_CONTEXT",
+            "path": "shared_context.entity.entity_is_pbe",
+            "comparator": "EQ",
+            "value": "YES"
+          }
+        },
+        {
+          "branch_id": "g010_pcc_missing_goodwill_pairing_violation",
+          "label": "Private-company intangible alternative requires paired goodwill amortization election",
+          "verdict": "PCC_INTANGIBLE_REQUIRES_ASC350_GOODWILL_AMORTIZATION_VIOLATION",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "SHARED_CONTEXT",
+                "path": "shared_context.entity.entity_is_pbe",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0030",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0029",
+                "comparator": "EQ",
+                "value": "NO"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g010_pcc_subsume_into_goodwill",
+          "label": "Nonpublic entity with paired goodwill amortization subsumes noncompetes and non-separable customer intangibles",
+          "verdict": "NON_PBE_PCC_SUBSUME_NONCOMPETE_AND_NONSEPARABLE_CRI_INTO_GOODWILL",
+          "when": {
+            "op": "ALL_OF",
+            "operands": [
+              {
+                "op": "SHARED_CONTEXT",
+                "path": "shared_context.entity.entity_is_pbe",
+                "comparator": "EQ",
+                "value": "NO"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0030",
+                "comparator": "EQ",
+                "value": "YES"
+              },
+              {
+                "op": "LEAF",
+                "leaf_id": "ASC805-L0029",
+                "comparator": "EQ",
+                "value": "YES"
+              }
+            ]
+          }
+        },
+        {
+          "branch_id": "g010_non_pbe_standard_default",
+          "label": "Nonpublic entity applying standard identifiable intangible recognition",
+          "verdict": "NON_PBE_STANDARD_INTANGIBLE_RECOGNITION",
+          "when": {
+            "op": "ELSE"
+          }
+        }
+      ]
+    }
+  }
+}

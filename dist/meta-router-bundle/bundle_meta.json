@@ -2,13 +2,13 @@
   "schema_version": "2.2.0",
   "bundle_scope": "usgaap.meta.precedence",
   "engine_version": "0.1.0",
-  "engine_git_sha": "54e4b4b4184b8706ab5c5f2c2782846827f9a3b8",
+  "engine_git_sha": "fe4ee8e78872177fc47a2a57ef2fc5e06a30cba0",
   "opa_version": "1.23.1",
   "entrypoints": [
     "usgaap/meta/precedence/decision"
   ],
-  "wasm_bytes": 155175,
-  "wasm_sha256": "a2e7a965e8b8cfe6a43e09a2b7533dac9342cb7630a314e32ec8667b74a99f1d",
+  "wasm_bytes": 156912,
+  "wasm_sha256": "58da93285020c1903fb95742b0cb105b9dc28fd08e37cad6fc17bf555da6c254",
   "data_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
-  "built_at_utc": "2026-12-15T22:34:56.290095+00:00"
+  "built_at_utc": "2026-12-17T15:28:11.672292+00:00"
 }

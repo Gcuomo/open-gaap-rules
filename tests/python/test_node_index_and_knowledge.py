@@ -190,7 +190,7 @@ def test_starter_knowledge_cards_validate_link_and_pass_ip_linter() -> None:
 
     loader = KnowledgeBaseLoader()
     cards = loader.get_all_active_cards()
-    assert len(cards) == 16
+    assert len(cards) == 21
     assert len(loader.get_all_active_cards(namespace="ASC606")) == 5
     assert len(loader.get_all_active_cards(namespace="ASC842")) == 6
 

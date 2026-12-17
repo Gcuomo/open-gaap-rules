@@ -117,7 +117,7 @@ def test_repo_contributors_json_conforms_to_schema_and_seeds_gcuomo() -> None:
         "tier_a_moderator",
         "schema_maintainer",
     }
-    assert set(gcuomo["topics"]) == {"asc606", "asc842", "asc718"}
+    assert set(gcuomo["topics"]) == {"asc606", "asc842", "asc718", "asc805"}
 
 
 def test_submitter_authorized_and_case_insensitive_matching() -> None:

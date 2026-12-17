@@ -1,0 +1,132 @@
+{
+  "example_id": "EX-805-03-ASSET-ACQ-NO-OUTPUTS-NO-WORKFORCE",
+  "title": "Pre-Revenue Asset Set Lacking Organized Workforce Routed to ASC 805-50",
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "target_entrypoint": "asc805_main",
+  "expected_outcome": {
+    "pipeline_status": "ROUTE_ASSET_ACQUISITION_ASC805_50",
+    "business_definition_status": "ROUTE_ASSET_ACQUISITION_ASC805_50",
+    "accounting_acquirer_status": "SHORT_CIRCUITED"
+  },
+  "linked_asc_pointers": [
+    "ASC 805-10-55-5D",
+    "ASU 2017-01"
+  ],
+  "shared_context": {
+    "entity": {
+      "entity_id": "ENT-PBE-ACQ-01",
+      "entity_is_pbe": "YES",
+      "functional_currency": "USD",
+      "reporting_basis": "US_GAAP",
+      "industry_classification": "ENTERPRISE_SAAS",
+      "company_policy_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "transaction": {
+      "transaction_id": "TXN-805-001",
+      "transaction_date": "2026-07-01",
+      "counterparty_is_related_party": "NO",
+      "entities_under_common_control": "NO",
+      "total_consideration_usd": 50000000,
+      "contains_noncash_equity_consideration": "NO",
+      "involves_identified_physical_asset": "NO",
+      "counterparty_entity_id": "TARGET-CO-01"
+    },
+    "cohorts": {
+      "asset_class_id": "MA-DEAL-2026"
+    }
+  },
+  "input": {
+    "case_id": "EX-805-03-ASSET-ACQ-NO-OUTPUTS-NO-WORKFORCE",
+    "as_of_date": "2026-07-01",
+    "reporting_framework": "US_GAAP",
+    "entity_type": "PBE",
+    "facts": {
+      "header": {
+        "transaction_id": "TXN-805-003",
+        "transaction_date_iso": "2026-07-01",
+        "policy_effective_asu_2025_03": "YES",
+        "elects_short_term_acquired_lease_policy": "NO",
+        "has_acquisition_deferred_tax_impact": "YES",
+        "triggers_asc810_consolidation_entry": "YES",
+        "meets_sec_reg_sx_rule_3_05_significance": "NO",
+        "has_measurement_period_adjustment_event": "NO"
+      },
+      "scope_business": {
+        "acquirer_obtains_control_over_target": "YES",
+        "entities_under_common_control_transfer": "NO",
+        "is_joint_venture_formation_entity": "NO",
+        "is_not_for_profit_combination": "NO",
+        "substantially_all_gross_fv_in_single_asset": "NO",
+        "substantially_all_gross_fv_in_similar_asset_group": "NO",
+        "group_mixes_tangible_and_intangible_assets": "NO",
+        "group_mixes_different_major_intangible_classes": "NO",
+        "group_mixes_financial_and_nonfinancial_assets": "NO",
+        "group_assets_have_significantly_different_risk_profiles": "NO",
+        "acquired_set_has_inputs": "YES",
+        "acquired_set_has_outputs": "NO",
+        "has_organized_workforce_performing_critical_process": "NO",
+        "has_unique_or_scarce_or_costly_to_replace_process": "NO",
+        "has_acquired_contract_continuing_revenue_production": "NO",
+        "no_outputs_inputs_convertible_to_outputs_by_workforce": "NO"
+      },
+      "acquirer": {
+        "legal_acquiree_is_vie": "NO",
+        "acquirer_is_vie_primary_beneficiary": "NO",
+        "transaction_effected_primarily_by_exchanging_equity": "NO",
+        "legal_acquiree_former_owners_hold_majority_voting_rights": "NO",
+        "legal_acquiree_controls_combined_board_or_senior_mgmt": "NO",
+        "legal_acquirer_is_nonoperating_shell_or_spac": "NO"
+      },
+      "consideration": {
+        "has_acquisition_related_transaction_costs": "YES",
+        "has_preexisting_relationship_settled_at_close": "NO",
+        "has_contingent_consideration_earnout": "NO",
+        "earnout_automatically_forfeited_upon_employment_termination": "NO",
+        "earnout_settled_in_cash_or_variable_share_quantity": "NO",
+        "has_replacement_share_based_awards": "NO",
+        "acquirer_obligated_to_replace_acquiree_awards": "NO",
+        "replacement_award_has_pre_combination_service_portion": "NO",
+        "replacement_award_fv_exceeds_acquiree_award_fv": "NO"
+      },
+      "recognition": {
+        "intangible_arises_from_contractual_or_legal_rights": "YES",
+        "intangible_is_capable_of_separation_or_transfer": "YES",
+        "candidate_item_is_assembled_workforce": "NO",
+        "is_step_acquisition_with_previously_held_equity": "NO",
+        "net_identifiable_assets_exceed_consideration_transferred": "NO",
+        "mandatory_bargain_purchase_reassessment_completed": "NO",
+        "has_acquired_leases": "NO",
+        "acquired_lease_role": "NONE",
+        "acquired_lease_modified_at_acquisition": "NO",
+        "acquired_lease_remaining_term_12m_or_less": "NO",
+        "acquired_lease_has_off_market_terms": "NO",
+        "has_acquired_customer_revenue_contracts": "NO",
+        "elects_asu_2021_08_aggregate_modifications_expedient": "NO",
+        "elects_asu_2021_08_acquisition_date_ssp_expedient": "NO"
+      },
+      "measurement_period": {
+        "days_elapsed_since_acquisition_date": 0,
+        "adjustment_facts_existed_at_acquisition_date": "NO",
+        "information_unavailable_at_acquisition_close": "NO",
+        "prior_period_error_in_initial_accounting": "NO",
+        "acquiree_elects_standalone_pushdown_accounting": "NO"
+      },
+      "private_entity": {
+        "elects_pcc_intangible_accounting_alternative": "NO",
+        "elects_pcc_goodwill_amortization_asc350_20": "NO",
+        "has_noncompete_agreements_acquired": "NO",
+        "has_non_separable_customer_related_intangibles": "NO"
+      }
+    },
+    "evidence_map": [
+      {
+        "fact_id": "F-01",
+        "source_doc_id": "STOCK-PURCHASE-AGREEMENT-01",
+        "section_or_page": "Article II",
+        "verbatim_quote": "Acquirer acquires 100% of Target voting equity including customer contracts, technology platform, and engineering workforce."
+      }
+    ],
+    "computed": {},
+    "resolved_judgments": {}
+  }
+}

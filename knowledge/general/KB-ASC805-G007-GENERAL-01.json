@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC805-G007-GENERAL-01",
+  "node_id": "ASC805-G007",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS",
+    "INDUSTRIAL_MANUFACTURING"
+  ],
+  "entry_type": "PRACTICE_TRAP",
+  "title": "KC-805-04: Acquired Leases & Customer Contracts (ASC 842 & ASU 2021-08 / ASC 606)",
+  "human_discovery_playbook": [
+    "For acquired leases in ASC805-G007, retain the acquiree's lease classification unless the lease is modified at acquisition, check whether the acquirer elected the 12-month remaining-term short-term lease policy, remeasure at the acquirer's incremental borrowing rate, and fold lessee off-market terms into the ROU asset rather than recording a separate in-place intangible (which applies to asset acquisitions, not business combinations).",
+    "For acquired customer revenue contracts in ASC805-G008, override acquisition-date fair value for contract assets and contract liabilities (deferred revenue) under ASU 2021-08 and measure them using ASC 606 carryover principles—eliminating legacy deferred-revenue haircuts while continuing to measure customer-relationship intangibles at fair value.",
+    "Verify whether either ASU 2021-08 practical expedient (aggregating pre-acquisition modifications or using acquisition-date SSP) is elected and route contract measurement via ASC805-H003."
+  ],
+  "agent_prompt_hint": "Keep lessee off-market lease adjustments folded into the ROU asset in business combinations (handoff ASC805-H002 to ASC 842), and override fair value for acquired deferred revenue under ASU 2021-08 (handoff ASC805-H003 to ASC 606).",
+  "common_traps": [
+    "Applying a legacy fair-value haircut to acquired SaaS deferred revenue instead of measuring contract liabilities under ASC 606 per ASU 2021-08.",
+    "Recording a separate favorable or unfavorable lease intangible for an acquired lessee operating lease in a business combination instead of adjusting the ROU asset."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}

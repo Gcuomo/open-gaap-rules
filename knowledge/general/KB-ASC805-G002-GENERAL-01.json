@@ -1,0 +1,23 @@
+{
+  "kb_id": "KB-ASC805-G002-GENERAL-01",
+  "node_id": "ASC805-G002",
+  "industry_scope": [
+    "GENERAL",
+    "ENTERPRISE_SAAS",
+    "PHARMA_LIFE_SCIENCES"
+  ],
+  "entry_type": "DISCOVERY_AND_INTERPRETATION",
+  "title": "KC-805-01: Screen Test & Substantive Process Framework (ASU 2017-01)",
+  "human_discovery_playbook": [
+    "Run the concentration screen first using exogenous gross fair-value estimates (excluding cash, deferred taxes, and goodwill from deferred taxes) to see whether substantially all gross fair value sits in a single identifiable asset or a group of similar identifiable assets.",
+    "Reject the similar-asset grouping whenever dissimilar-asset overrides trigger: mixing tangible and intangible assets, mixing different major intangible classes (such as a trademark and patented technology), mixing financial and nonfinancial assets, or combining assets with significantly different risk characteristics.",
+    "When the screen is not met, branch strictly on whether the acquired set currently generates outputs: without outputs, an organized workforce with critical skills capable of converting acquired inputs into outputs is required; with outputs, an organized workforce, a unique/scarce/costly-to-replace process, or an acquired contract continuing revenue production suffices."
+  ],
+  "agent_prompt_hint": "Always test ASC805-G002's dissimilar-asset overrides before concluding the similar-asset screen is met, and verify acquired_set_has_outputs before checking whether an organized workforce is strictly mandatory.",
+  "common_traps": [
+    "Grouping a biotech patent and a brand trademark as similar assets when different major intangible classes cannot be combined under the screen test.",
+    "Concluding a pre-revenue R&D acquisition without an organized workforce is a business merely because it includes lab equipment and IP."
+  ],
+  "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+  "status": "ACTIVE"
+}
