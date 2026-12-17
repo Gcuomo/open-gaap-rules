@@ -2,7 +2,7 @@
   "schema_version": "2.2.0",
   "ip_provenance": "ORIGINAL_CPA_AUTHORED",
   "engine_version": "0.1.0",
-  "generated_at_utc": "2026-12-15T22:34:53.726147+00:00",
+  "generated_at_utc": "2026-12-17T15:42:56.222242+00:00",
   "summary": {
     "total_nodes": 81,
     "total_edges": 80,
@@ -5657,7 +5657,7 @@
         "Assuming all partnership profits interest grants fall inside ASC 718 even when payouts are capped cash bonuses linked purely to annual EBITDA.",
         "Failing to route mixed or conflicting profits-interest terms to Pass-2 judgment handoff ASC718-H001."
       ],
-      "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+      "ip_provenance": "AI_DRAFT_SEED",
       "status": "ACTIVE"
     },
     {
@@ -5680,7 +5680,7 @@
         "Applying ASC 606 variable consideration constraint rules on top of ASC 718 grant-date fair value measurement after adopting ASU 2025-04.",
         "Allowing an entity-wide as-incurred forfeiture election to carry over to customer service-condition awards when ASU 2025-04 requires forfeiture estimation."
       ],
-      "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+      "ip_provenance": "AI_DRAFT_SEED",
       "status": "ACTIVE"
     },
     {
@@ -5702,7 +5702,7 @@
         "Treating a Type III improbable-to-probable performance reset as an incremental-cost Type I modification instead of replacing original grant-date cost with new modification-date fair value.",
         "Applying modification accounting to an equity restructuring anti-dilution adjustment that leaves fair value, vesting conditions, and classification unchanged."
       ],
-      "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+      "ip_provenance": "AI_DRAFT_SEED",
       "status": "ACTIVE"
     },
     {
@@ -5724,7 +5724,7 @@
         "Attempting to approximate fair value with hardcoded volatility or expected-term formulas inside policy rules.",
         "Applying a grant-date Black-Scholes value to a market-condition TSR award without verifying that the market condition was incorporated into the exogenous valuation model."
       ],
-      "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+      "ip_provenance": "AI_DRAFT_SEED",
       "status": "ACTIVE"
     },
     {
@@ -5747,7 +5747,7 @@
         "Hardcoding business-combination allocation or diluted EPS formulas directly inside ASC 718 modules instead of emitting structured cross-topic hook signals.",
         "Omitting tax-deduction or dilutive-share flags on equity-classified employee RSU and stock option grants."
       ],
-      "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+      "ip_provenance": "AI_DRAFT_SEED",
       "status": "ACTIVE"
     }
   ],

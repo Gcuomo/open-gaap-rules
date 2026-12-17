@@ -40,6 +40,17 @@ def test_gate_logic_referential_integrity_and_predicate_labels(topic: str) -> No
     assert errors == [], f"{topic} gate_logic integrity errors: {errors}"
 
 
+@pytest.mark.parametrize("topic", list(active_topic_ids()))
+def test_active_topic_self_scaling_invariants(topic: str) -> None:
+    cfg = get_topic(topic)
+    idx_schema = json.loads(PATHS.node_index_schema.read_text(encoding="utf-8"))
+    Draft202012Validator(idx_schema).validate(
+        json.loads(cfg.node_index_file.read_text(encoding="utf-8"))
+    )
+    assert validate_topic_descriptions(topic) == []
+    assert lint_paths([cfg.node_index_file, cfg.gate_logic_file, cfg.descriptions_file]) == []
+
+
 @pytest.mark.parametrize(
     ("topic", "min_checks"),
     [

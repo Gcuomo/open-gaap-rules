@@ -188,18 +188,26 @@ def test_starter_knowledge_cards_validate_link_and_pass_ip_linter() -> None:
         active_ids.update(n["node_id"] for n in reg["nodes"] if n["status"] == "ACTIVE")
         active_ids.update(l["node_id"] for l in reg["leaves"] if l["status"] == "ACTIVE")
 
+    disk_active_cards = [
+        p
+        for p in sorted((PATHS.knowledge_dir / "general").glob("*.json"))
+        if json.loads(p.read_text(encoding="utf-8")).get("status") == "ACTIVE"
+    ]
+
     loader = KnowledgeBaseLoader()
     cards = loader.get_all_active_cards()
-    assert len(cards) == 16
+    assert len(cards) == len(disk_active_cards)
     assert len(loader.get_all_active_cards(namespace="ASC606")) == 5
     assert len(loader.get_all_active_cards(namespace="ASC842")) == 6
+    assert len(loader.get_all_active_cards(namespace="ASC718")) == 5
 
     card_schema = json.loads(PATHS.knowledge_card_schema.read_text(encoding="utf-8"))
+    allowed_provenance = set(card_schema["properties"]["ip_provenance"]["enum"])
     validator = Draft202012Validator(card_schema)
     for card in cards:
         validator.validate(card)
         assert card["node_id"] in active_ids
-        assert card["ip_provenance"] == "ORIGINAL_CPA_AUTHORED"
+        assert card["ip_provenance"] in allowed_provenance
 
     # IP linter passes cleanly across metadata/ and knowledge/
     assert lint_paths([PATHS.metadata_dir, PATHS.knowledge_dir]) == []
