@@ -94,7 +94,7 @@ def test_asc805_five_knowledge_cards_validate_link_ip_clean_and_format_hints() -
     for card in asc805_cards:
         validator.validate(card)
         assert card["node_id"] in active_ids
-        assert card["ip_provenance"] == "ORIGINAL_CPA_AUTHORED"
+        assert card["ip_provenance"] == "AI_DRAFT_SEED"
         assert card["status"] == "ACTIVE"
 
     assert lint_paths([PATHS.knowledge_dir, PATHS.metadata_dir]) == []
@@ -157,6 +157,7 @@ def test_asc805_isolated_wasm_bundle_manifest_and_static_topic_isolation(tmp_pat
     assert manifest["summary"]["total_edges"] == 83
     assert manifest["summary"]["total_leaves"] == 62
     assert manifest["summary"]["total_knowledge_cards"] == 5
+    assert all(c["ip_provenance"] == "AI_DRAFT_SEED" for c in manifest["knowledge_cards"])
     assert all(ASC805_ID_RE.match(n["id"]) for n in manifest["nodes"])
     assert lint_file(manifest_path) == []
 

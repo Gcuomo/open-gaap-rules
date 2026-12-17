@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 from typing import Any
 
 import pytest
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, ValidationError
 
 from open_gaap_rules.paths import (
     active_topic_ids,
@@ -51,6 +52,25 @@ def test_topics_json_conforms_to_schema_with_unique_ids_and_order() -> None:
     # All-status loader returns at least all active topics
     all_topics = load_topics(status=None, repo_root=REPO_ROOT)
     assert len(all_topics) == len(topics)
+
+    # Every topic exposes valid FASB category and maturity metadata
+    allowed_categories = set(schema["properties"]["topics"]["items"]["properties"]["category"]["enum"])
+    allowed_maturities = set(schema["properties"]["topics"]["items"]["properties"]["maturity"]["enum"])
+    by_id = {t.id: t for t in all_topics}
+    for t in all_topics:
+        assert t.category in allowed_categories
+        assert t.maturity in allowed_maturities
+    assert (by_id["asc606"].category, by_id["asc606"].maturity) == ("Revenue", "v0.1_draft")
+    assert (by_id["asc842"].category, by_id["asc842"].maturity) == ("Broad Transactions", "v0.1_draft")
+    assert (by_id["asc718"].category, by_id["asc718"].maturity) == ("Expenses", "v0.1_draft")
+    assert (by_id["asc805"].category, by_id["asc805"].maturity) == ("Broad Transactions", "v0.1_draft")
+
+    # Invalid category or maturity is rejected by schema
+    for field, bad_val in (("category", "Invalid Area"), ("maturity", "beta")):
+        bad_doc = copy.deepcopy(doc)
+        bad_doc["topics"][0][field] = bad_val
+        with pytest.raises(ValidationError):
+            Draft202012Validator(schema).validate(bad_doc)
 
 
 def test_every_active_topic_paths_exist_on_disk() -> None:

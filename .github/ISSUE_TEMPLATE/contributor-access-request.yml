@@ -32,6 +32,8 @@ body:
           required: false
         - label: asc805
           required: false
+        - label: Other / Upcoming Topics (specify in background below)
+          required: false
 
   - type: checkboxes
     id: contribution_scope

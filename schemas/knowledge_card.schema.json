@@ -89,7 +89,7 @@
     },
     "ip_provenance": {
       "type": "string",
-      "enum": ["ORIGINAL_CPA_AUTHORED", "PUBLIC_DOMAIN_US_GOV"]
+      "enum": ["ORIGINAL_CPA_AUTHORED", "AI_DRAFT_SEED", "PUBLIC_DOMAIN_US_GOV"]
     },
     "status": {
       "type": "string",

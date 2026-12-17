@@ -22,6 +22,7 @@ VALID_IP_PROVENANCE: frozenset[str] = frozenset(
     {
         "PUBLIC_DOMAIN_US_GOV",
         "ORIGINAL_CPA_AUTHORED",
+        "AI_DRAFT_SEED",
         "METADATA_POINTER_ONLY",
         "COMMERCIAL_LICENSE_BOUND",
     }

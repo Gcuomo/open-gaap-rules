@@ -24,6 +24,8 @@ class TopicConfig:
     code: str
     title: str
     short_title: str
+    category: str
+    maturity: str
     status: str
     order: int
     root_node_id: str
@@ -128,6 +130,8 @@ def load_topics(
             code=str(raw["code"]),
             title=str(raw["title"]),
             short_title=str(raw["short_title"]),
+            category=str(raw["category"]),
+            maturity=str(raw["maturity"]),
             status=str(raw["status"]),
             order=order,
             root_node_id=str(raw["root_node_id"]),

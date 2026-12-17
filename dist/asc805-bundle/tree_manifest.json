@@ -2,7 +2,7 @@
   "schema_version": "2.2.0",
   "ip_provenance": "ORIGINAL_CPA_AUTHORED",
   "engine_version": "0.1.0",
-  "generated_at_utc": "2026-12-17T15:28:09.174489+00:00",
+  "generated_at_utc": "2026-12-17T16:10:44.166214+00:00",
   "summary": {
     "total_nodes": 84,
     "total_edges": 83,
@@ -5767,7 +5767,7 @@
         "Grouping a biotech patent and a brand trademark as similar assets when different major intangible classes cannot be combined under the screen test.",
         "Concluding a pre-revenue R&D acquisition without an organized workforce is a business merely because it includes lab equipment and IP."
       ],
-      "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+      "ip_provenance": "AI_DRAFT_SEED",
       "status": "ACTIVE"
     },
     {
@@ -5789,7 +5789,7 @@
         "Automatically assigning the primary beneficiary as accounting acquirer in a post-ASU 2025-03 equity-exchanged SPAC or Up-C acquisition of a VIE business.",
         "Assuming an ASU 2017-01 asset acquisition conclusion automatically exempts an SEC registrant from Reg S-X Rule 3-05 financial statements."
       ],
-      "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+      "ip_provenance": "AI_DRAFT_SEED",
       "status": "ACTIVE"
     },
     {
@@ -5811,7 +5811,7 @@
         "Treating a founder earnout that forfeits upon voluntary resignation as contingent purchase consideration instead of post-combination compensation.",
         "Including voluntary replacement share-based awards or excess replacement fair value inside goodwill purchase consideration."
       ],
-      "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+      "ip_provenance": "AI_DRAFT_SEED",
       "status": "ACTIVE"
     },
     {
@@ -5834,7 +5834,7 @@
         "Applying a legacy fair-value haircut to acquired SaaS deferred revenue instead of measuring contract liabilities under ASC 606 per ASU 2021-08.",
         "Recording a separate favorable or unfavorable lease intangible for an acquired lessee operating lease in a business combination instead of adjusting the ROU asset."
       ],
-      "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+      "ip_provenance": "AI_DRAFT_SEED",
       "status": "ACTIVE"
     },
     {
@@ -5857,7 +5857,7 @@
         "Recording a bargain purchase gain directly from an unreviewed preliminary valuation model without completing the mandatory reassessment gate in ASC805-G006.",
         "Treating post-acquisition valuation adjustments triggered by post-close operational events as measurement-period goodwill adjustments."
       ],
-      "ip_provenance": "ORIGINAL_CPA_AUTHORED",
+      "ip_provenance": "AI_DRAFT_SEED",
       "status": "ACTIVE"
     }
   ],
