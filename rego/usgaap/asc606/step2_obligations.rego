@@ -12,7 +12,7 @@ valid_distinctness_verdicts := {
 	"NON_DISTINCT",
 }
 
-_items := input.facts.promised_items
+_items := object.get(object.get(input, "facts", {}), "promised_items", [])
 
 _is_wr_handled(item) if {
 	wr.item_results[item.item_id]
@@ -27,10 +27,7 @@ _effective_series(item) := sc.evaluate(item, {}, {}) if {
 	sc.has_facts(item)
 } else := common.tri_state(item.part_of_single_series_under_25_14b)
 
-_std_item_raw(item) := "DISTINCT_SERIES_PO_25_14B" if {
-	distinctness.classify_item(item) == "DISTINCT"
-	_effective_series(item) == "YES"
-} else := "DISTINCT_PO" if {
+_std_item_raw(item) := "DISTINCT_PO" if {
 	distinctness.classify_item(item) == "DISTINCT"
 } else := "BUNDLED_NON_DISTINCT" if {
 	distinctness.classify_item(item) == "NON_DISTINCT"
@@ -79,9 +76,15 @@ _bool_rejected(item) := wr.item_results[item.item_id].override_rejected if {
 	_std_override_rejected(item)
 } else := false
 
+_bool_series(item) := true if {
+	_item_effective_status(item) == "DISTINCT_PO"
+	_effective_series(item) == "YES"
+} else := false
+
 item_results[item.item_id] := {
 	"raw_status": _item_raw_status(item),
 	"effective_status": _item_effective_status(item),
+	"is_series_25_14b": _bool_series(item),
 	"override_applied": _bool_applied(item),
 	"override_rejected": _bool_rejected(item),
 } if {
@@ -94,14 +97,14 @@ excluded_non_po_ids := wr.excluded_non_po_ids
 
 series_po_ids contains item.item_id if {
 	some item in _items
-	_item_effective_status(item) == "DISTINCT_SERIES_PO_25_14B"
+	_item_effective_status(item) == "DISTINCT_PO"
+	_effective_series(item) == "YES"
 }
 
 distinct_po_ids contains item.item_id if {
 	some item in _items
 	_item_effective_status(item) in {
 		"DISTINCT_PO",
-		"DISTINCT_SERIES_PO_25_14B",
 		"SERVICE_WARRANTY_DISTINCT_PO",
 		"MATERIAL_RIGHT_DISTINCT_PO",
 	}
@@ -112,8 +115,15 @@ bundled_item_ids contains item.item_id if {
 	_item_effective_status(item) == "BUNDLED_NON_DISTINCT"
 }
 
-effective_distinct_po_ids := distinct_po_ids | {"COMBINED_BUNDLE_PO"} if {
+default is_all_bundled_single_po := false
+
+is_all_bundled_single_po if {
+	count(distinct_po_ids) == 0
 	count(bundled_item_ids) > 0
+}
+
+effective_distinct_po_ids := {"COMBINED_BUNDLE_PO"} if {
+	is_all_bundled_single_po
 } else := distinct_po_ids
 
 effective_po_count := count(effective_distinct_po_ids)
@@ -197,6 +207,17 @@ policy_violations contains violation if {
 		"gate": "step2_item_distinctness",
 		"item_id": item.item_id,
 		"pointers": ["ASC 606-10-25-19", "ASC 606-10-25-21"],
+	}
+}
+
+policy_violations contains violation if {
+	effective_status == "OBLIGATIONS_IDENTIFIED"
+	count(_items) > 0
+	effective_po_count == 0
+	violation := {
+		"code": "NO_PERFORMANCE_OBLIGATIONS_IDENTIFIED",
+		"gate": "step2_obligations",
+		"pointers": ["ASC 606-10-25-14", "ASC 606-10-25-22"],
 	}
 }
 

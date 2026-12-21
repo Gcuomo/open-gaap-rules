@@ -667,106 +667,105 @@
         "handoff_id": "ASC606-H014",
         "judgment_slot": "step2_item_distinctness",
         "valid_verdicts": [
-          "DISTINCT_SINGLE_PO",
-          "DISTINCT_SERIES_PO",
-          "COMBINED_BUNDLE_PO"
+          "DISTINCT_PO",
+          "BUNDLED_NON_DISTINCT"
         ],
         "per_item": true
       },
       "branches": [
         {
-          "branch_id": "g005_series_distinct",
-          "label": "Item forms a separately identifiable series of distinct transfers",
-          "verdict": "DISTINCT_SERIES_PO",
+          "branch_id": "g005_distinct_po",
+          "label": "Item is capable of being distinct and separately identifiable (series qualification evaluated orthogonally)",
+          "verdict": "DISTINCT_PO",
           "when": {
-            "op": "ALL_OF",
+            "op": "ANY_OF",
             "operands": [
               {
-                "op": "LEAF",
-                "leaf_id": "ASC606-L0145",
-                "comparator": "EQ",
-                "value": "YES",
-                "quantifier": "CURRENT_ITEM"
+                "op": "ALL_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC606-L0145",
+                    "comparator": "EQ",
+                    "value": "YES",
+                    "quantifier": "CURRENT_ITEM"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC606-L0184",
+                    "comparator": "EQ",
+                    "value": "NO",
+                    "quantifier": "CURRENT_ITEM"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC606-L0188",
+                    "comparator": "EQ",
+                    "value": "NO",
+                    "quantifier": "CURRENT_ITEM"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC606-L0114",
+                    "comparator": "EQ",
+                    "value": "NO",
+                    "quantifier": "CURRENT_ITEM"
+                  }
+                ]
               },
               {
-                "op": "LEAF",
-                "leaf_id": "ASC606-L0184",
-                "comparator": "EQ",
-                "value": "NO",
-                "quantifier": "CURRENT_ITEM"
-              },
-              {
-                "op": "LEAF",
-                "leaf_id": "ASC606-L0188",
-                "comparator": "EQ",
-                "value": "NO",
-                "quantifier": "CURRENT_ITEM"
-              },
-              {
-                "op": "LEAF",
-                "leaf_id": "ASC606-L0114",
-                "comparator": "EQ",
-                "value": "NO",
-                "quantifier": "CURRENT_ITEM"
+                "op": "ALL_OF",
+                "operands": [
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC606-L0145",
+                    "comparator": "EQ",
+                    "value": "NO",
+                    "quantifier": "CURRENT_ITEM"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC606-L0189",
+                    "comparator": "IS_TRUTHY",
+                    "quantifier": "CURRENT_ITEM"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC606-L0112",
+                    "comparator": "EQ",
+                    "value": "YES",
+                    "quantifier": "CURRENT_ITEM"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC606-L0184",
+                    "comparator": "EQ",
+                    "value": "NO",
+                    "quantifier": "CURRENT_ITEM"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC606-L0188",
+                    "comparator": "EQ",
+                    "value": "NO",
+                    "quantifier": "CURRENT_ITEM"
+                  },
+                  {
+                    "op": "LEAF",
+                    "leaf_id": "ASC606-L0114",
+                    "comparator": "EQ",
+                    "value": "NO",
+                    "quantifier": "CURRENT_ITEM"
+                  }
+                ]
               }
             ]
           }
         },
         {
-          "branch_id": "g005_distinct_single",
-          "label": "Item is sold standalone, usable with readily available resources, and separately identifiable",
-          "verdict": "DISTINCT_SINGLE_PO",
-          "when": {
-            "op": "ALL_OF",
-            "operands": [
-              {
-                "op": "LEAF",
-                "leaf_id": "ASC606-L0145",
-                "comparator": "EQ",
-                "value": "NO",
-                "quantifier": "CURRENT_ITEM"
-              },
-              {
-                "op": "LEAF",
-                "leaf_id": "ASC606-L0189",
-                "comparator": "IS_TRUTHY",
-                "quantifier": "CURRENT_ITEM"
-              },
-              {
-                "op": "LEAF",
-                "leaf_id": "ASC606-L0112",
-                "comparator": "EQ",
-                "value": "YES",
-                "quantifier": "CURRENT_ITEM"
-              },
-              {
-                "op": "LEAF",
-                "leaf_id": "ASC606-L0184",
-                "comparator": "EQ",
-                "value": "NO",
-                "quantifier": "CURRENT_ITEM"
-              },
-              {
-                "op": "LEAF",
-                "leaf_id": "ASC606-L0188",
-                "comparator": "EQ",
-                "value": "NO",
-                "quantifier": "CURRENT_ITEM"
-              },
-              {
-                "op": "LEAF",
-                "leaf_id": "ASC606-L0114",
-                "comparator": "EQ",
-                "value": "NO",
-                "quantifier": "CURRENT_ITEM"
-              }
-            ]
-          }
-        },
-        {
-          "branch_id": "g005_combined_non_distinct",
-          "label": "Item lacks standalone benefit or is integrated with other promises",
-          "verdict": "COMBINED_BUNDLE_PO",
+          "branch_id": "g005_bundled_non_distinct",
+          "label": "Item lacks standalone benefit or is integrated with other promises (non-distinct; excluded from allocation unless all promises are non-distinct)",
+          "verdict": "BUNDLED_NON_DISTINCT",
           "when": {
             "op": "ALL_OF",
             "operands": [

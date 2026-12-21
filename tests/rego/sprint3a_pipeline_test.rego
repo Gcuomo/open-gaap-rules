@@ -8,6 +8,7 @@ import data.usgaap.asc606.overlays.warranties_and_rights as wr
 import data.usgaap.asc606.pipeline
 import data.usgaap.asc606.step2_obligations as s2
 import data.usgaap.asc606.step4_allocation as s4
+import data.usgaap.asc606.step5_recognition as s5
 
 _base_policy := {
 	"policy_id": "POL-REV-606-001",
@@ -251,15 +252,215 @@ test_step2_assurance_warranty_excluded_drives_step4_single_po_short_circuit if {
 
 test_step2_series_and_bundled_obligations if {
 	series_item := object.union(_std_item("SER-1"), {"part_of_single_series_under_25_14b": true})
-	non_dist_1 := object.union(_std_item("INT-1"), {"customer_can_benefit_with_readily_available_resources": false})
-	non_dist_2 := object.union(_std_item("INT-2"), {"customer_can_benefit_with_readily_available_resources": false})
-	inp := object.union(_base_input, {"facts": object.union(_base_input.facts, {"promised_items": [series_item, non_dist_1, non_dist_2]})})
+	non_dist_1 := object.union(_std_item("INT-1"), {
+		"customer_can_benefit_with_readily_available_resources": false,
+		# Even ambiguous Step 5 facts on a non-distinct promise must be ignored by Step 5
+		"over_time_facts": object.union(_std_item("INT-1").over_time_facts, {"customer_simultaneously_receives_and_consumes_benefits": "UNCLEAR"}),
+	})
+	non_dist_2 := object.union(_std_item("INT-2"), {
+		"customer_can_benefit_with_readily_available_resources": false,
+		"point_in_time_facts": object.union(_std_item("INT-2").point_in_time_facts, {"has_customer_acceptance_clause": "UNCLEAR"}),
+	})
+	inp := object.union(_base_input, {"facts": object.union(_base_input.facts, {
+		"promised_items": [series_item, non_dist_1, non_dist_2],
+		"allocation_terms": {
+			"ssp_observations": [
+				{
+					"item_id": "SER-1",
+					"has_observable_standalone_sales": true,
+					"observable_ssp_usd": 100000,
+					"standalone_price_variability": "NARROW_CORRIDOR",
+					"proposed_estimation_method": "OBSERVABLE_SSP",
+				},
+				{
+					"item_id": "INT-1",
+					"has_observable_standalone_sales": false,
+					"observable_ssp_usd": null,
+					"standalone_price_variability": "UNCERTAIN_NEVER_SOLD_STANDALONE",
+					"proposed_estimation_method": "RESIDUAL_APPROACH",
+				},
+			],
+			"bundle_discount_terms": {
+				"has_bundle_discount": false,
+				"regularly_sells_each_distinct_item_standalone": false,
+				"regularly_sells_subset_at_discount": false,
+				"subset_item_ids": [],
+				"discount_substantially_same_as_standalone_subset_discount": "NOT_APPLICABLE",
+			},
+			"variable_allocation_terms": {
+				"has_variable_consideration_to_allocate": false,
+				"variable_terms_relate_specifically_to_subset": "NOT_APPLICABLE",
+				"target_item_ids": [],
+				"allocation_consistent_with_objective_32_28": "NOT_APPLICABLE",
+			},
+		},
+	})})
 	s2.effective_status == "OBLIGATIONS_IDENTIFIED" with input as inp
 	"SER-1" in s2.series_po_ids with input as inp
-	s2.effective_distinct_po_ids == {"SER-1", "COMBINED_BUNDLE_PO"} with input as inp
-	s2.effective_po_count == 2 with input as inp
+	s2.bundled_item_ids == {"INT-1", "INT-2"} with input as inp
+	s2.effective_distinct_po_ids == {"SER-1"} with input as inp
+	s2.effective_po_count == 1 with input as inp
 	"ASC 606-10-25-14(b)" in s2.cited_asc_pointers with input as inp
 	"ASC 606-10-25-22" in s2.cited_asc_pointers with input as inp
+	# Step 4 short-circuits: only 1 distinct PO exists; non-distinct promises require no allocation or SSP method
+	s4.effective_status == "SINGLE_PO_NO_ALLOCATION_NEEDED" with input as inp with data.company_policy as _base_policy
+	s4.ssp_item_results == {} with input as inp with data.company_policy as _base_policy
+	count(s4.active_judgment_handoffs) == 0 with input as inp with data.company_policy as _base_policy
+	count(s4.policy_violations) == 0 with input as inp with data.company_policy as _base_policy
+	# Step 5 evaluates ONLY the distinct PO; non-distinct items are excluded
+	s5.effective_status == "ALL_ITEMS_RESOLVED" with input as inp with data.company_policy as _base_policy
+	count(s5.item_results) == 1 with input as inp with data.company_policy as _base_policy
+	s5.item_results["SER-1"].effective_status == "POINT_IN_TIME_25_30" with input as inp with data.company_policy as _base_policy
+	count(s5.active_judgment_handoffs) == 0 with input as inp with data.company_policy as _base_policy
+	# End-to-end pipeline resolves cleanly with ONLY SER-1 in item_recognition_outcomes
+	dec := pipeline.decision with input as inp with data.company_policy as _base_policy
+	dec.pipeline_status == "RESOLVED_END_TO_END"
+	dec.item_recognition_outcomes == {"SER-1": "POINT_IN_TIME_25_30"}
+}
+
+test_step4_and_step5_exclude_bundled_non_distinct_items_multi_po_and_zero_distinct if {
+	# Case 1: 2 distinct POs + 1 BUNDLED_NON_DISTINCT item (with unobservable SSP, prohibited residual attempt, and unclear Step 5 facts)
+	po_a := _std_item("PO-A")
+	po_b := _std_item("PO-B")
+	non_dist := object.union(_std_item("INT-1"), {
+		"customer_can_benefit_with_readily_available_resources": false,
+		"over_time_facts": object.union(_std_item("INT-1").over_time_facts, {"customer_simultaneously_receives_and_consumes_benefits": "UNCLEAR"}),
+	})
+	inp_multi := object.union(_base_input, {"facts": object.union(_base_input.facts, {
+		"promised_items": [po_a, po_b, non_dist],
+		"allocation_terms": {
+			"ssp_observations": [
+				{
+					"item_id": "PO-A",
+					"has_observable_standalone_sales": true,
+					"observable_ssp_usd": 60000,
+					"standalone_price_variability": "NARROW_CORRIDOR",
+					"proposed_estimation_method": "OBSERVABLE_SSP",
+				},
+				{
+					"item_id": "PO-B",
+					"has_observable_standalone_sales": true,
+					"observable_ssp_usd": 40000,
+					"standalone_price_variability": "NARROW_CORRIDOR",
+					"proposed_estimation_method": "OBSERVABLE_SSP",
+				},
+				{
+					"item_id": "INT-1",
+					"has_observable_standalone_sales": false,
+					"observable_ssp_usd": null,
+					"standalone_price_variability": "NARROW_CORRIDOR",
+					"proposed_estimation_method": "RESIDUAL_APPROACH",
+				},
+			],
+			"bundle_discount_terms": {
+				"has_bundle_discount": false,
+				"regularly_sells_each_distinct_item_standalone": false,
+				"regularly_sells_subset_at_discount": false,
+				"subset_item_ids": [],
+				"discount_substantially_same_as_standalone_subset_discount": "NOT_APPLICABLE",
+			},
+			"variable_allocation_terms": {
+				"has_variable_consideration_to_allocate": false,
+				"variable_terms_relate_specifically_to_subset": "NOT_APPLICABLE",
+				"target_item_ids": [],
+				"allocation_consistent_with_objective_32_28": "NOT_APPLICABLE",
+			},
+		},
+	})})
+	s2.effective_distinct_po_ids == {"PO-A", "PO-B"} with input as inp_multi
+	s2.effective_po_count == 2 with input as inp_multi
+	s2.bundled_item_ids == {"INT-1"} with input as inp_multi
+	# Step 4 allocates strictly to PO-A and PO-B; INT-1 produces zero SSP results, handoffs, or violations
+	s4.effective_status == "ALLOCATION_METHOD_RESOLVED" with input as inp_multi with data.company_policy as _base_policy
+	s4.ssp_item_results["PO-A"].effective_status == "OBSERVABLE_SSP_32_32" with input as inp_multi with data.company_policy as _base_policy
+	s4.ssp_item_results["PO-B"].effective_status == "OBSERVABLE_SSP_32_32" with input as inp_multi with data.company_policy as _base_policy
+	count(s4.ssp_item_results) == 2 with input as inp_multi with data.company_policy as _base_policy
+	count(s4.active_judgment_handoffs) == 0 with input as inp_multi with data.company_policy as _base_policy
+	count(s4.policy_violations) == 0 with input as inp_multi with data.company_policy as _base_policy
+	# Step 5 evaluates strictly PO-A and PO-B; INT-1 is ignored
+	s5.effective_status == "ALL_ITEMS_RESOLVED" with input as inp_multi with data.company_policy as _base_policy
+	count(s5.item_results) == 2 with input as inp_multi with data.company_policy as _base_policy
+	dec_multi := pipeline.decision with input as inp_multi with data.company_policy as _base_policy
+	dec_multi.pipeline_status == "RESOLVED_END_TO_END"
+	dec_multi.item_recognition_outcomes == {"PO-A": "POINT_IN_TIME_25_30", "PO-B": "POINT_IN_TIME_25_30"}
+
+	# Case 2: All promised items are BUNDLED_NON_DISTINCT -> single COMBINED_BUNDLE_PO (ASC 606-10-25-22)
+	# 2a. Unanimous over-time bundled constituents -> resolves deterministically as one COMBINED_BUNDLE_PO
+	ot_bundle_1 := object.union(_std_item("FAB-1"), {
+		"customer_can_benefit_with_readily_available_resources": false,
+		"over_time_facts": object.union(_std_item("FAB-1").over_time_facts, {"entity_creates_or_enhances_asset_customer_controls": true}),
+	})
+	ot_bundle_2 := object.union(_std_item("ASM-1"), {
+		"customer_can_benefit_with_readily_available_resources": false,
+		"over_time_facts": object.union(_std_item("ASM-1").over_time_facts, {"entity_creates_or_enhances_asset_customer_controls": true}),
+	})
+	inp_all_ot := object.union(_base_input, {"facts": object.union(_base_input.facts, {"promised_items": [ot_bundle_1, ot_bundle_2]})})
+	s2.is_all_bundled_single_po == true with input as inp_all_ot
+	s2.effective_po_count == 1 with input as inp_all_ot
+	s2.effective_distinct_po_ids == {"COMBINED_BUNDLE_PO"} with input as inp_all_ot
+	s4.effective_status == "SINGLE_PO_NO_ALLOCATION_NEEDED" with input as inp_all_ot with data.company_policy as _base_policy
+	count(s4.active_judgment_handoffs) == 0 with input as inp_all_ot with data.company_policy as _base_policy
+	s5.effective_status == "ALL_ITEMS_RESOLVED" with input as inp_all_ot with data.company_policy as _base_policy
+	count(s5.item_results) == 1 with input as inp_all_ot with data.company_policy as _base_policy
+	s5.item_results["COMBINED_BUNDLE_PO"].effective_status == "OVER_TIME_25_27B" with input as inp_all_ot with data.company_policy as _base_policy
+	dec_all_ot := pipeline.decision with input as inp_all_ot with data.company_policy as _base_policy
+	dec_all_ot.pipeline_status == "RESOLVED_END_TO_END"
+	dec_all_ot.item_recognition_outcomes == {"COMBINED_BUNDLE_PO": "OVER_TIME_25_27B"}
+
+	# 2b. Conflicting Step 5 timing among all-bundled constituents -> single COMBINED_BUNDLE_PO judgment handoff + Pass-2 override
+	pit_bundle := object.union(_std_item("MAT-1"), {"customer_can_benefit_with_readily_available_resources": false})
+	inp_conflict := object.union(_base_input, {"facts": object.union(_base_input.facts, {"promised_items": [ot_bundle_1, pit_bundle]})})
+	s5.effective_status == "AMBIGUOUS_NEEDS_JUDGMENT" with input as inp_conflict with data.company_policy as _base_policy
+	s5.item_results["COMBINED_BUNDLE_PO"].effective_status == "AMBIGUOUS_NEEDS_JUDGMENT" with input as inp_conflict with data.company_policy as _base_policy
+	conflict_handoffs := s5.active_judgment_handoffs with input as inp_conflict with data.company_policy as _base_policy
+	some h in conflict_handoffs
+	h.item_id == "COMBINED_BUNDLE_PO"
+	h.code == "COMBINED_BUNDLE_RECOGNITION_JUDGMENT"
+
+	inp_conflict_ok := object.union(inp_conflict, {"resolved_judgments": {"step5_items": {"COMBINED_BUNDLE_PO": {
+		"verdict": "OVER_TIME_25_27B",
+		"verified_gates_passed": true,
+	}}}})
+	s5.effective_status == "ALL_ITEMS_RESOLVED" with input as inp_conflict_ok with data.company_policy as _base_policy
+	s5.item_results["COMBINED_BUNDLE_PO"].effective_status == "OVER_TIME_25_27B" with input as inp_conflict_ok with data.company_policy as _base_policy
+
+	# Case 3: Principal vs. Agent ignores BUNDLED_NON_DISTINCT items (even with 3rd-party supplier & gray facts)
+	non_dist_3p := object.union(_std_item("INT-3P"), {
+		"customer_can_benefit_with_readily_available_resources": false,
+		"involves_third_party_supplier": true,
+		"principal_agent": {
+			"entity_is_sole_contracting_party": true,
+			"third_party_controls_core_fulfillment": true,
+			"entity_holds_pre_sale_inventory_risk": false,
+			"pass_through_refund_on_cancellation": false,
+			"entity_has_pricing_discretion": true,
+			"entity_bears_customer_credit_risk": true,
+			"entity_can_unilaterally_substitute_supplier": false,
+			"proposed_role": "PRINCIPAL",
+			"proposed_relies_on_credit_risk": true,
+			"proposed_uses_indicator_counting_only": true,
+		},
+	})
+	inp_pa := object.union(_base_input, {"facts": object.union(_base_input.facts, {"promised_items": [po_a, non_dist_3p]})})
+	pa.effective_status == "NOT_APPLICABLE_NO_THIRD_PARTY" with input as inp_pa
+	count(pa.active_judgment_handoffs) == 0 with input as inp_pa
+	count(pa.policy_violations) == 0 with input as inp_pa
+
+	# Case 4: Contract with ONLY excluded assurance warranty (0 distinct POs, 0 bundled items) flags NO_PERFORMANCE_OBLIGATIONS_IDENTIFIED
+	only_war := object.union(_std_item("WAR-ONLY"), {
+		"item_category": "WARRANTY",
+		"warranty_and_option_terms": {
+			"customer_can_purchase_warranty_separately": false,
+			"warranty_provides_service_beyond_spec_assurance": false,
+			"grants_future_discount_option": false,
+			"option_discount_is_incremental_to_similar_customers": false,
+		},
+	})
+	inp_zero := object.union(_base_input, {"facts": object.union(_base_input.facts, {"promised_items": [only_war]})})
+	s2.effective_po_count == 0 with input as inp_zero
+	zero_violations := s2.policy_violations with input as inp_zero
+	some v in zero_violations
+	v.code == "NO_PERFORMANCE_OBLIGATIONS_IDENTIFIED"
 }
 
 # ---------------------------------------------------------------------------

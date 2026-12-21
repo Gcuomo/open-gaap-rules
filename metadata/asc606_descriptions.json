@@ -114,8 +114,8 @@
     "ASC606-G005": {
       "display_label": "Obligations Gate",
       "predicate_label": "obligations",
-      "what_it_is": "Deterministic rule gate evaluating obligations across 4 ordered first-match precedence branches.",
-      "why_it_matters": "Routes transaction attributes to an explicit verdict (AMBIGUOUS_NEEDS_JUDGMENT, COMBINED_BUNDLE_PO, DISTINCT_SERIES_PO, DISTINCT_SINGLE_PO) and isolates unresolved edge cases without silent fallback.",
+      "what_it_is": "Deterministic rule gate evaluating promise distinctness across 3 ordered first-match precedence branches.",
+      "why_it_matters": "Routes promised items to an explicit verdict (AMBIGUOUS_NEEDS_JUDGMENT, BUNDLED_NON_DISTINCT, DISTINCT_PO) so only distinct performance obligations enter allocation and recognition unless all promises combine into one single bundle.",
       "goal": "Produce a verifiable obligations outcome that downstream stages and proof verifiers can trace deterministically.",
       "provenance": "REGO_DERIVED_AI_DRAFT",
       "source_rego_sha256": "2f0172c10256b3e2df5bcee2d26518dc485a7de2efecb7c76cd0c4f5902d6673"

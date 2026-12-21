@@ -8,6 +8,7 @@ import data.usgaap.asc606.predicates.customer_acceptance as cust_acc
 import data.usgaap.asc606.predicates.ip_functionality as ip_func
 import data.usgaap.asc606.predicates.over_time_transfer as ot_xfer
 import data.usgaap.asc606.predicates.right_to_payment_margin as rtp_margin
+import data.usgaap.asc606.step2_obligations
 
 valid_item_verdicts := {
 	"ROYALTY_EXCEPTION_DEFER_UNTIL_SALE_OR_USAGE",
@@ -22,7 +23,78 @@ valid_item_verdicts := {
 	"DEFER_PENDING_CUSTOMER_ACCEPTANCE",
 }
 
-_items := input.facts.promised_items
+_items := object.get(object.get(input, "facts", {}), "promised_items", [])
+
+_excluded_step5_ids := step2_obligations.excluded_non_po_ids | step2_obligations.bundled_item_ids
+
+_active_items := [item |
+	some item in _items
+	not step2_obligations.is_all_bundled_single_po
+	not item.item_id in _excluded_step5_ids
+]
+
+_bundled_items := [item |
+	some item in _items
+	step2_obligations.is_all_bundled_single_po
+	item.item_id in step2_obligations.bundled_item_ids
+]
+
+_bundled_raw_statuses := {_item_raw_status(item) | some item in _bundled_items}
+
+_single_unanimous_bundled_status := st if {
+	count(_bundled_raw_statuses) == 1
+	some st in _bundled_raw_statuses
+	st != "AMBIGUOUS_NEEDS_JUDGMENT"
+}
+
+_combined_bundle_raw_status := _single_unanimous_bundled_status if {
+	_single_unanimous_bundled_status
+} else := "AMBIGUOUS_NEEDS_JUDGMENT"
+
+_combined_bundle_override_applied if {
+	step2_obligations.is_all_bundled_single_po
+	_combined_bundle_raw_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+	slot := input.resolved_judgments.step5_items.COMBINED_BUNDLE_PO
+	_valid_item_override(slot)
+}
+
+_combined_bundle_override_rejected if {
+	step2_obligations.is_all_bundled_single_po
+	slot := input.resolved_judgments.step5_items.COMBINED_BUNDLE_PO
+	not _valid_item_override(slot)
+}
+
+_combined_bundle_effective_status := _combined_bundle_raw_status if {
+	_combined_bundle_raw_status != "AMBIGUOUS_NEEDS_JUDGMENT"
+} else := input.resolved_judgments.step5_items.COMBINED_BUNDLE_PO.verdict if {
+	_combined_bundle_override_applied
+} else := "AMBIGUOUS_NEEDS_JUDGMENT"
+
+_combined_bundle_ambiguities := {{
+	"gate": "step5_items",
+	"item_id": "COMBINED_BUNDLE_PO",
+	"code": "COMBINED_BUNDLE_RECOGNITION_JUDGMENT",
+	"pointers": ["ASC 606-10-25-22", "ASC 606-10-25-27", "ASC 606-10-25-30"],
+	"question": "Determine the single recognition pattern (over-time vs. point-in-time) for the combined bundle performance obligation under ASC 606-10-25-22, 25-27, and 25-30.",
+}} if {
+	step2_obligations.is_all_bundled_single_po
+	_combined_bundle_raw_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+} else := set()
+
+_combined_bundle_traps := {t |
+	some item in _bundled_items
+	some t in _item_traps(item)
+}
+
+_combined_bundle_pointers := _pointers_for_status(_combined_bundle_effective_status) | {"ASC 606-10-25-22"}
+
+_bool_combined_applied := true if {
+	_combined_bundle_override_applied
+} else := false
+
+_bool_combined_rejected := true if {
+	_combined_bundle_override_rejected
+} else := false
 
 # ---------------------------------------------------------------------------
 # Per-Item Pure Classification Functions (Mutually Exclusive Chains)
@@ -362,25 +434,53 @@ item_results[item.item_id] := {
 	"traps_detected": _item_traps(item),
 	"cited_asc_pointers": _item_cited_pointers(item),
 } if {
-	some item in _items
+	some item in _active_items
+}
+
+item_results["COMBINED_BUNDLE_PO"] := {
+	"raw_status": _combined_bundle_raw_status,
+	"ambiguity_reasons": _combined_bundle_ambiguities,
+	"effective_status": _combined_bundle_effective_status,
+	"override_applied": _bool_combined_applied,
+	"override_rejected": _bool_combined_rejected,
+	"traps_detected": _combined_bundle_traps,
+	"cited_asc_pointers": _combined_bundle_pointers,
+} if {
+	step2_obligations.is_all_bundled_single_po
 }
 
 ambiguity_reasons contains h if {
-	some item in _items
+	some item in _active_items
 	_item_effective_status(item) == "AMBIGUOUS_NEEDS_JUDGMENT"
 	some h in _item_ambiguities(item)
+}
+
+ambiguity_reasons contains h if {
+	step2_obligations.is_all_bundled_single_po
+	_combined_bundle_effective_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+	some h in _combined_bundle_ambiguities
 }
 
 active_judgment_handoffs := ambiguity_reasons
 
 _any_item_raw_ambiguous if {
-	some item in _items
+	some item in _active_items
 	_item_raw_status(item) == "AMBIGUOUS_NEEDS_JUDGMENT"
 }
 
+_any_item_raw_ambiguous if {
+	step2_obligations.is_all_bundled_single_po
+	_combined_bundle_raw_status == "AMBIGUOUS_NEEDS_JUDGMENT"
+}
+
 _any_item_effective_ambiguous if {
-	some item in _items
+	some item in _active_items
 	_item_effective_status(item) == "AMBIGUOUS_NEEDS_JUDGMENT"
+}
+
+_any_item_effective_ambiguous if {
+	step2_obligations.is_all_bundled_single_po
+	_combined_bundle_effective_status == "AMBIGUOUS_NEEDS_JUDGMENT"
 }
 
 raw_status := "AMBIGUOUS_NEEDS_JUDGMENT" if {
@@ -392,7 +492,7 @@ effective_status := "AMBIGUOUS_NEEDS_JUDGMENT" if {
 } else := "ALL_ITEMS_RESOLVED"
 
 policy_violations contains violation if {
-	some item in _items
+	some item in _active_items
 	_item_override_rejected(item)
 	violation := {
 		"code": "UNVERIFIED_OVERRIDE_REJECTED",
@@ -402,36 +502,50 @@ policy_violations contains violation if {
 	}
 }
 
+policy_violations contains violation if {
+	_combined_bundle_override_rejected
+	violation := {
+		"code": "UNVERIFIED_OVERRIDE_REJECTED",
+		"gate": "step5_items",
+		"item_id": "COMBINED_BUNDLE_PO",
+		"pointers": ["ASC 606-10-25-22", "ASC 606-10-25-23", "ASC 606-10-25-30"],
+	}
+}
+
 
 # ---------------------------------------------------------------------------
 # Structured Proof Trace (Wave A1)
 # ---------------------------------------------------------------------------
 
+_pt_eval_items := _bundled_items if {
+	step2_obligations.is_all_bundled_single_po
+} else := _active_items
+
 _pt_has_ip_item if {
-	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	some item in _pt_eval_items
 	item.item_category == "IP_LICENSE"
 }
 
 _pt_has_alt_use_facts if {
-	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	some item in _pt_eval_items
 	otf := object.get(item, "over_time_facts", {})
 	object.get(otf, "alternative_use_facts", null) != null
 }
 
 _pt_has_payment_margin_facts if {
-	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	some item in _pt_eval_items
 	otf := object.get(item, "over_time_facts", {})
 	object.get(otf, "payment_margin_facts", null) != null
 }
 
 _pt_has_over_time_ab_facts if {
-	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	some item in _pt_eval_items
 	otf := object.get(item, "over_time_facts", {})
 	object.get(otf, "over_time_ab_facts", null) != null
 }
 
 _pt_has_acceptance_clause if {
-	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	some item in _pt_eval_items
 	pit := object.get(item, "point_in_time_facts", {})
 	object.get(pit, "has_customer_acceptance_clause", false) == true
 }

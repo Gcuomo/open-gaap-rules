@@ -169,7 +169,7 @@ test_wave3_series_and_context_distinctness_rollups if {
 		"part_of_single_series_under_25_14b": "NO",
 	}
 
-	# Continuous stand-ready + config-only separate implementation -> DISTINCT_SERIES_PO_25_14B
+	# Continuous stand-ready + config-only separate implementation -> DISTINCT_PO with orthogonal series flag
 	series_sep := object.union(base_item, {
 		"series_facts": {
 			"delivery_cadence": "CONTINUOUS_STAND_READY",
@@ -183,7 +183,9 @@ test_wave3_series_and_context_distinctness_rollups if {
 			"single_combined_acceptance_milestone": "NO",
 		},
 	})
-	step2_obligations.item_results["SVC-1"].raw_status == "DISTINCT_SERIES_PO_25_14B" with input as {"facts": {"promised_items": [series_sep]}, "resolved_judgments": {}} with data.company_policy as _policy
+	step2_obligations.item_results["SVC-1"].raw_status == "DISTINCT_PO" with input as {"facts": {"promised_items": [series_sep]}, "resolved_judgments": {}} with data.company_policy as _policy
+	step2_obligations.item_results["SVC-1"].is_series_25_14b == true with input as {"facts": {"promised_items": [series_sep]}, "resolved_judgments": {}} with data.company_policy as _policy
+	"SVC-1" in step2_obligations.series_po_ids with input as {"facts": {"promised_items": [series_sep]}, "resolved_judgments": {}} with data.company_policy as _policy
 
 	# Core source rewrite + cannot go live independently -> BUNDLED_NON_DISTINCT
 	integrated := object.union(base_item, {

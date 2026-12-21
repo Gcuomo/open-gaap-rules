@@ -4,15 +4,19 @@ import rego.v1
 
 import data.usgaap.asc606.predicates.common
 import data.usgaap.asc606.predicates.pa_inventory_and_pricing as pa_ip
+import data.usgaap.asc606.step2_obligations
 
 valid_verdicts := {
 	"PRINCIPAL_GROSS",
 	"AGENT_NET",
 }
 
-_items := input.facts.promised_items
+_items := object.get(object.get(input, "facts", {}), "promised_items", [])
+
+_excluded_pa_ids := step2_obligations.excluded_non_po_ids | step2_obligations.bundled_item_ids
 
 _is_target_item(item) if {
+	not item.item_id in _excluded_pa_ids
 	object.get(item, "involves_third_party_supplier", false) == true
 	item.principal_agent != null
 }
@@ -235,12 +239,14 @@ policy_violations contains violation if {
 # ---------------------------------------------------------------------------
 
 _pt_has_third_party if {
-	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	some item in _items
+	not item.item_id in _excluded_pa_ids
 	object.get(item, "involves_third_party_supplier", false) == true
 }
 
 _pt_has_inv_pricing_facts if {
-	some item in object.get(object.get(input, "facts", {}), "promised_items", [])
+	some item in _items
+	not item.item_id in _excluded_pa_ids
 	object.get(item, "involves_third_party_supplier", false) == true
 	pa := object.get(item, "principal_agent", {})
 	object.get(pa, "inventory_and_pricing_facts", null) != null
