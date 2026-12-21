@@ -25,14 +25,26 @@ _alloc := object.get(input.facts, "allocation_terms", {
 	},
 })
 
+_excluded_step4_ids := step2_obligations.excluded_non_po_ids | step2_obligations.bundled_item_ids
+
 _ssp_obs := [obs |
 	some obs in _alloc.ssp_observations
-	not obs.item_id in step2_obligations.excluded_non_po_ids
+	not obs.item_id in _excluded_step4_ids
 ]
 
 _disc := _alloc.bundle_discount_terms
 
+_disc_subset_ids := {id |
+	some id in _disc.subset_item_ids
+	not id in _excluded_step4_ids
+}
+
 _var := _alloc.variable_allocation_terms
+
+_var_target_ids := {id |
+	some id in _var.target_item_ids
+	not id in _excluded_step4_ids
+}
 
 _valid_slot(slot, allowed) if {
 	slot.verified_gates_passed == true
@@ -49,7 +61,7 @@ is_single_po if {
 
 is_single_po if {
 	step2_obligations.effective_status == "OBLIGATIONS_IDENTIFIED"
-	step2_obligations.effective_po_count == 1
+	step2_obligations.effective_po_count <= 1
 }
 
 # ---------------------------------------------------------------------------
@@ -168,8 +180,8 @@ _active_po_count := step2_obligations.effective_po_count if {
 } else := count(_items)
 
 _valid_discount_subset_size if {
-	count(_disc.subset_item_ids) > 0
-	count(_disc.subset_item_ids) < _active_po_count
+	count(_disc_subset_ids) > 0
+	count(_disc_subset_ids) < _active_po_count
 }
 
 discount_raw_status := "SKIPPED_SINGLE_PO" if {
@@ -236,7 +248,7 @@ variable_raw_status := "SKIPPED_SINGLE_PO" if {
 } else := "ALLOCATE_VARIABLE_TO_SUBSET_32_40" if {
 	_var.variable_terms_relate_specifically_to_subset == "YES"
 	_var.allocation_consistent_with_objective_32_28 == "YES"
-	count(_var.target_item_ids) > 0
+	count(_var_target_ids) > 0
 } else := "ALLOCATE_VARIABLE_PRO_RATA" if {
 	_var.variable_terms_relate_specifically_to_subset == "NO"
 } else := "ALLOCATE_VARIABLE_PRO_RATA" if {
@@ -480,8 +492,7 @@ _pt_emitted_handoffs(target_gates) := sort([hid |
 ])
 
 _pt_has_ssp_variability_facts if {
-	at := object.get(object.get(input, "facts", {}), "allocation_terms", {})
-	some obs in object.get(at, "ssp_observations", [])
+	some obs in _ssp_obs
 	object.get(obs, "ssp_variability_facts", null) != null
 }
 

@@ -189,10 +189,12 @@ test_distinctness_all_five_tier2_fields_unclear_route_to_ambiguous if {
 	})
 	distinctness.classify_item(series_unclear) == "AMBIGUOUS"
 
-	# Series = "YES" with all 25-21 = "NO" resolves DISTINCT_SERIES_PO_25_14B in Step 2
+	# Series = "YES" with all 25-21 = "NO" resolves DISTINCT_PO with orthogonal is_series_25_14b == true
 	series_clean := object.union(_base_distinct_item, {"part_of_single_series_under_25_14b": "YES"})
 	step2_in := {"facts": {"promised_items": [series_clean]}, "resolved_judgments": {}}
-	step2_obligations.item_results["ITEM-1"].raw_status == "DISTINCT_SERIES_PO_25_14B" with input as step2_in with data.company_policy as _policy
+	step2_obligations.item_results["ITEM-1"].raw_status == "DISTINCT_PO" with input as step2_in with data.company_policy as _policy
+	step2_obligations.item_results["ITEM-1"].is_series_25_14b == true with input as step2_in with data.company_policy as _policy
+	"ITEM-1" in step2_obligations.series_po_ids with input as step2_in with data.company_policy as _policy
 }
 
 # ---------------------------------------------------------------------------
